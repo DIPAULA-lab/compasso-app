@@ -220,6 +220,7 @@ compasso/
 │   ├── compasso-tasks.js e .css    ← adicionar rápido, prazo na pílula, reagendar e arrastar
 │   ├── compasso-motion.js e .css   ← movimento aprovado (padrão em docs/PADRAO_DE_INTERACOES.md)
 │   ├── logo.svg, ícones, manifest
+├── supabase/                       ← schema, RLS e Edge Functions (variáveis em docs/DEPLOY.md)
 ├── server/compasso.py              ← servidor + banco SQLite + Strava + backups (só Python padrão)
 ├── scripts/compasso-mac.sh         ← instalador e controle no Mac (LaunchAgent)
 ├── scripts/compasso-windows.ps1    ← instalador e controle no Windows (pasta Inicializar)
