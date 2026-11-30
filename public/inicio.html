@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; form-action 'none'">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Compasso">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Compasso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="inicio.css?b=1796002432">
+</head>
+<body>
+<main id="stage" aria-live="polite">
+
+  <!-- Welcome: símbolo, nome e frases -->
+  <div id="logo" class="logo" aria-hidden="true">
+    <div class="mark">
+      <img src="inicio-mark.svg" alt="">
+      <svg class="energy" viewBox="1 31.5 104.5 78.75" aria-hidden="true">
+        <g id="orbits"></g>
+      </svg>
+    </div>
+    <div class="word" id="word">Compasso</div>
+  </div>
+  <h1 class="sr" id="brand">Compasso</h1>
+
+  <section class="scr" id="s-w" data-screen="w">
+    <p class="wtext" id="wtext"></p>
+  </section>
+
+  <section class="scr" id="s-a" data-screen="a">
+    <h2 class="ttl" style="top:136px">Quais áreas você quer <br>organizar?</h2>
+    <p class="sub rise" style="top:227px">Cada área vira uma categoria com sua <br>cor. Ela se aplicará para tudo <br>relacionado àquela área.</p>
+    <div class="scroll" id="a-scroll">
+      <div class="areas" id="areas" role="group" aria-label="Áreas"></div>
+      <p class="outra-l rise" id="outra-l">Outra área</p>
+      <form class="acard outra rise" id="outra" autocomplete="off">
+        <button class="ipill plus" type="submit" aria-label="Adicionar área"></button>
+        <input id="outra-in" maxlength="28" placeholder="Ex: Meus Estudos" aria-labelledby="outra-l" enterkeyhint="done">
+      </form>
+    </div>
+  </section>
+
+  <section class="scr" id="s-b" data-screen="b">
+    <h2 class="ttl" style="top:230px">Consistência é a chave, <br>que tal criar...</h2>
+    <p class="hab" id="hab">hábitos?</p>
+    <div class="orbit" id="orbit" aria-hidden="true"></div>
+  </section>
+
+  <section class="scr" id="s-c" data-screen="c">
+    <h2 class="ttl" style="top:135px">Constância é a chave, que <br>tal criar hábitos?</h2>
+    <p class="sub rise" style="top:221px">Crie hábitos para suas áreas, eles serão <br>automaticamente categorizados.</p>
+    <div class="scroll" id="c-scroll"><div class="sections" id="c-list"></div></div>
+  </section>
+
+  <section class="scr" id="s-d" data-screen="d">
+    <h2 class="ttl" style="top:135px">Excelente! Quantas vezes <br>vai praticar esses hábitos?</h2>
+    <p class="sub rise" style="top:221px">Defina uma frequência, isso vai te <br>ajudar a manter constância.</p>
+    <div class="scroll" id="d-scroll"><div class="sections" id="d-list"></div></div>
+  </section>
+
+  <section class="scr" id="s-e" data-screen="e">
+    <div class="perfect">
+      <p class="ttl-e" id="e1">Perfeito!</p>
+      <p class="ttl-e" id="e2">Arrumando <b>tudo</b> para você!</p>
+    </div>
+    <p class="sub rise" style="top:543px">Você também pode criar tarefas, <br>compromissos e metas! Tudo fica <br>interligado no seu Compasso</p>
+  </section>
+
+  <section class="scr" id="s-f" data-screen="f">
+    <h2 class="ttl ttl-f" style="top:118px">Para finalizar, crie uma conta!</h2>
+    <form class="account rise" id="account" autocomplete="on" novalidate>
+      <div class="acc-logo" aria-hidden="true"><img src="inicio-mark.svg" alt=""><span>Compasso</span></div>
+      <p class="acc-sub" id="acc-sub">Envie um link de acesso para seu <br>melhor e-mail para começar a usar!</p>
+      <label class="acc-l" for="mail">E-mail</label>
+      <input class="acc-in" id="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+      <button class="acc-btn" id="send" type="submit">Enviar link</button>
+    </form>
+    <button class="again" id="again" type="button">Recomeçar a prévia</button>
+  </section>
+
+  <!-- Camada dos ícones das áreas (Perfeito → Conta) -->
+  <div class="chips" id="chips" aria-hidden="true"></div>
+
+  <nav class="top" id="top" aria-label="Navegação da trilha">
+    <button class="back" id="back" type="button"><span class="chev"></span>Voltar</button>
+    <button class="skip" id="skip" type="button">Pular</button>
+  </nav>
+
+  <button class="cta" id="cta" type="button">Próximo</button>
+</main>
+<script>window.COMPASSO_INICIO=true</script>
+<script src="compasso-motion.js?b=1796002432"></script>
+<script src="inicio.js?b=1796002432"></script>
+</body>
+</html>

@@ -1020,6 +1020,34 @@ function putMeta(name,data){
   if(db)queue('meta/'+name,()=>db.doc('meta/'+name).set(data));
 }
 const strip=o=>{const {id,...r}=o;return r};
+/* ============ trilha de início ============
+   As escolhas feitas na trilha (inicio.html) ficam neste aparelho até o login. Viram categorias e hábitos
+   só se a conta ainda não tiver hábitos, para nunca duplicar os dados de quem já usa o Compasso. */
+const INICIO_COR={fin:6,saude:1,vida:5,trab:4,casa:8,estudo:2,lazer:7};
+function applyInicio(){
+  let p=null;try{p=JSON.parse(localStorage.getItem('compasso:inicio:escolhas')||'null');localStorage.removeItem('compasso:inicio:escolhas')}catch{}
+  if(!p||!Array.isArray(p.habitos)||!p.habitos.length||S.habits.length)return;
+  const cats=S.cats.slice(),t=today(),now=new Date().toISOString();
+  const catFor=h=>{const name=String(h.area||'Geral').slice(0,60);let c=cats.find(x=>String(x.name).toLowerCase()===name.toLowerCase());
+    if(!c){c={id:uid(),name,c:INICIO_COR[h.pal]||1};cats.push(c)}return c.id};
+  const days=a=>(Array.isArray(a)?a:[]).map(Number).filter(d=>Number.isInteger(d));
+  p.habitos.slice(0,50).forEach((h,i)=>{
+    const name=String(h.nome||'').trim().slice(0,120);if(!name)return;
+    let freq='daily',rec=null;const wd=days(h.dias).filter(d=>d>=0&&d<7);
+    if(h.freq==='weekly'&&wd.length&&wd.length<7){freq='sched';rec={freq:'weekly',every:1,days:[...new Set(wd)].sort((a,b)=>a-b),start:t,until:''}}
+    else if(h.freq==='monthly'){
+      // o app repete num dia do mês: usa o primeiro dia escolhido, a partir da próxima vez que ele chegar
+      const md=days(h.diasMes).filter(d=>d>=1&&d<=31),day=md.length?Math.min(...md):pd(t).getDate(),now0=pd(t);
+      let s=new Date(now0.getFullYear(),now0.getMonth(),Math.min(day,new Date(now0.getFullYear(),now0.getMonth()+1,0).getDate()));
+      if(dk(s)<t)s=new Date(now0.getFullYear(),now0.getMonth()+1,Math.min(day,new Date(now0.getFullYear(),now0.getMonth()+2,0).getDate()));
+      freq='sched';rec={freq:'monthly',every:1,days:[],start:dk(s),until:''}}
+    const time=/^([01]\d|2[0-3]):[0-5]\d$/.test(h.horario)?h.horario:notificationPrefs().habitTime;
+    put('habits',uid(),{name,freq,rec,target:3,cat:catFor(h),autoW:'',c:7,goalId:'',goalW:1,goalTarget:null,archived:false,order:i,reminderEnabled:!!h.lembrete,reminderTime:time,createdAt:now});
+  });
+  if(cats.length!==S.cats.length)putMeta('categories',{items:cats});
+  toast('Seus hábitos da trilha de início foram criados.');
+}
+let inicioChecked=false;
 
 /* ============ habits ============ */
 const activeHabits=()=>S.habits.filter(h=>!h.archived).sort((a,b)=>(a.order??0)-(b.order??0)||String(a.createdAt).localeCompare(String(b.createdAt)));
@@ -2527,6 +2555,7 @@ render();
       db.collection(col).onSnapshot(snap=>{
         S[col]=snap.docs.filter(x=>x.exists).map(x=>({id:x.id,...x.data()})).map(col==='workouts'?normW:x=>x);
         if(!snap.metadata.fromCache){loadedCols.add(col);if(loadedCols.size>=5)dbState='ok';
+          if(dbState==='ok'&&!inicioChecked){inicioChecked=true;setTimeout(applyInicio,400)}
           if(col==='workouts'&&!SV.auto&&mcp){SV.auto=true;syncStrava(false)}}
         schedule();
       },onErr);

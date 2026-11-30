@@ -130,7 +130,7 @@
       let { data: { session }, error } = await this.sb.auth.getSession();
       if (error) throw fail('server_unavailable','Não foi possível retomar sua sessão. Confira a conexão e tente novamente.');
       if (!session) session = await Installation.resume(this.sb);
-      if (!session) session = await loginOverlay(this.sb);
+      if (!session) session = await (CFG.authMethod === 'otp' ? loginOverlay(this.sb) : inicioOverlay(this.sb));
       const { data: { user }, error: userError } = await this.sb.auth.getUser();
       if (userError || !user || user.id !== session.user.id) throw fail('not_authenticated', 'Sua sessão expirou. Recarregue a página para entrar novamente.');
       this.session = session;
@@ -593,7 +593,50 @@
               : '<p style="margin:0;color:var(--ink-3);font-size:13px">Confira o config.js e o README (etapa correspondente). Depois recarregue a página.</p>'}`);
     const b = o.querySelector('button'); if (b) b.addEventListener('click', () => location.reload());
   }
-  function loginOverlay(sb) {
+  /* Trilha de início (inicio.html): quem abre o app sem sessão conhece o Compasso, escolhe áreas e hábitos
+     e pede o link de acesso no último passo. Num aparelho que já fez a trilha, ela abre direto nesse passo.
+     O pedido do link é feito aqui, com as mesmas regras da tela de login; "Colar o link do e-mail" (app
+     instalado) passa para a tela de login, que tem essa opção. */
+  function inicioOverlay(sb) {
+    return new Promise(resolve => {
+      let feito = false; try { feito = localStorage.getItem('compasso:inicio:feito') === '1'; } catch {}
+      const f = document.createElement('iframe');
+      f.src = 'inicio.html' + (feito ? '?etapa=conta' : ''); f.title = 'Início do Compasso';
+      f.setAttribute('style', 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100;background:#fff');
+      document.body.appendChild(f);
+      // a trilha é desenhada no tamanho da tela: sem o zoom automático do Safari ao tocar no e-mail
+      const vp = document.querySelector('meta[name=viewport]'), vp0 = vp && vp.content;
+      if (vp) vp.content = vp0 + ',maximum-scale=1';
+      // ao fechar o teclado, a página volta ao lugar (o Safari a deixava rolada)
+      const settle = () => setTimeout(() => { if (scrollY) scrollTo(0, 0); }, 80);
+      window.visualViewport && visualViewport.addEventListener('resize', settle);
+      let finished = false;
+      const close = () => {
+        finished = true; removeEventListener('message', onMessage); listener.data.subscription.unsubscribe(); f.remove();
+        if (vp) vp.content = vp0; window.visualViewport && visualViewport.removeEventListener('resize', settle); scrollTo(0, 0);
+      };
+      const listener = sb.auth.onAuthStateChange((_event, session) => { if (session && !finished) { close(); resolve(session); } });
+      const reply = (id, data) => f.contentWindow && f.contentWindow.postMessage({ ...data, id }, location.origin);
+      const onMessage = async e => {
+        if (finished || e.origin !== location.origin || e.source !== f.contentWindow || !e.data) return;
+        if (e.data.type === 'compasso-inicio:colar') { close(); resolve(await loginOverlay(sb, { email: e.data.email, colar: true })); return; }
+        if (e.data.type !== 'compasso-inicio:enviar') return;
+        const email = String(e.data.email || '').trim().slice(0, 254);
+        try {
+          const options = { shouldCreateUser: CFG.authAllowSignup === true, emailRedirectTo: location.origin + location.pathname };
+          const { error } = await sb.auth.signInWithOtp({ email, options });
+          if (!error) return reply(e.data.id, { ok: true, colar: Installation.standalone() });
+          const code = error.code || error.message || '';
+          const message = /signup|not_allowed|otp_disabled|user_not_found/i.test(code) ? 'Este e-mail ainda não tem acesso ao Compasso.\nConfira o endereço.'
+            : /rate|limit/i.test(code) ? 'Muitos envios seguidos. Aguarde um pouco\ne confira a pasta de spam.'
+            : 'Não foi possível enviar o link.\nConfira o e-mail e tente de novo.';
+          reply(e.data.id, { ok: false, message });
+        } catch { reply(e.data.id, { ok: false, message: 'Sem conexão. Confira sua internet\ne tente de novo.' }); }
+      };
+      addEventListener('message', onMessage);
+    });
+  }
+  function loginOverlay(sb, opts = {}) {
     return new Promise(resolve => {
       const otp = CFG.authMethod === 'otp';
       const requestName = otp ? 'código' : 'link de acesso';
@@ -674,7 +717,9 @@
           done(data.session);
         }catch {button.disabled=false;msg('Esse link não é válido ou já foi usado. Peça um novo e copie-o do e-mail sem abrir.');}
       });
-      $('#lg-e').focus();
+      if (opts.email) $('#lg-e').value = opts.email;
+      const pasteBox = !otp && opts.colar && o.querySelector('details');
+      if (pasteBox) { pasteBox.open = true; $('#lg-link').focus(); } else $('#lg-e').focus();
     });
   }
   async function waitForAccess(sb, userId) {
