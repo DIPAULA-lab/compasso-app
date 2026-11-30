@@ -25,31 +25,144 @@ const SOFT=springCurve(.72,11,40,EZ.standard);
 const springAt=(p,z=.58,w=10)=>{const wd=w*Math.sqrt(1-z*z);return 1-Math.exp(-z*w*p)*(Math.cos(wd*p)+(z*w/wd)*Math.sin(wd*p))};
 const easeInOut=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
 
-/* ---------- ícones (Fluent e Hugeicons, como no Figma) ---------- */
+/* ---------- ícones Lucide (lucide-static 1.84.0, traço 2, licença ISC) ----------
+   Copyright (c) 2026 Lucide Icons and Contributors. ISC: pode usar, copiar, modificar
+   e distribuir, desde que este aviso permaneça. check, chevron-left e chevron-right
+   derivam do Feather (MIT, Copyright (c) 2013-present Cole Bemis).
+   viewBox 24, fill none, stroke currentColor, stroke-width 2, linecap e linejoin round.
+   A trilha desenha as 7 áreas atuais e os controles. AREA_ICONES guarda as outras 49
+   no mesmo formato, sem mostrá-las. inkIcon é o forte escurecido até ≥ 3:1 sobre o suave. */
 const IC={
-  heart:'<path fill="currentColor" d="m12.82 5.58l-.82.822l-.824-.824a5.375 5.375 0 1 0-7.601 7.602l7.895 7.895a.75.75 0 0 0 1.06 0l7.902-7.897a5.376 5.376 0 0 0-.001-7.599a5.38 5.38 0 0 0-7.611 0m6.548 6.54L12 19.485L4.635 12.12a3.875 3.875 0 1 1 5.48-5.48l1.358 1.357a.75.75 0 0 0 1.073-.012L13.88 6.64a3.88 3.88 0 0 1 5.487 5.48"/>',
-  person:'<path fill="currentColor" d="M17.755 14a2.25 2.25 0 0 1 2.248 2.25v.575c0 .894-.32 1.759-.9 2.438c-1.57 1.833-3.957 2.738-7.103 2.738s-5.532-.905-7.098-2.74a3.750 3.750 0 0 1-.898-2.434v-.578A2.250 2.250 0 0 1 6.253 14zm0 1.5H6.252a.75.75 0 0 0-.75.75v.577c0 .535.192 1.053.54 1.460c1.253 1.469 3.220 2.214 5.957 2.214c2.739 0 4.706-.745 5.963-2.213a2.250 2.250 0 0 0 .54-1.463v-.576a.75.75 0 0 0-.748-.749M12 2.005a5 5 0 1 1 0 10a5 5 0 0 1 0-10m0 1.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7"/>',
-  briefcase:'<path fill="currentColor" d="M13.75 2A2.25 2.25 0 0 1 16 4.25V6h2.75A3.25 3.25 0 0 1 22 9.25v8.5A3.25 3.25 0 0 1 18.75 21H5.25A3.25 3.25 0 0 1 2 17.75v-8.5A3.25 3.25 0 0 1 5.25 6H8V4.25A2.25 2.25 0 0 1 10.25 2zm6.75 11.487a3.23 3.23 0 0 1-1.75.513H14a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1H5.25a3.23 3.23 0 0 1-1.75-.513v4.263c0 .966.784 1.75 1.75 1.75h13.5a1.75 1.75 0 0 0 1.75-1.75zM5.25 7.5A1.75 1.75 0 0 0 3.5 9.25v1.5c0 .966.784 1.75 1.75 1.75H10V12a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v.5h4.75a1.75 1.75 0 0 0 1.75-1.75v-1.5a1.75 1.75 0 0 0-1.75-1.75zm5-4a.75.75 0 0 0-.75.75V6h5V4.25a.75.75 0 0 0-.75-.75z"/>',
-  home:'<path fill="currentColor" d="M10.55 2.532a2.25 2.25 0 0 1 2.9 0l6.75 5.692c.507.428.8 1.057.8 1.72v9.31a1.75 1.75 0 0 1-1.75 1.75h-3.5a1.75 1.75 0 0 1-1.75-1.75v-5.007a.25.25 0 0 0-.25-.25h-3.5a.25.25 0 0 0-.25.25v5.007a1.75 1.75 0 0 1-1.75 1.75h-3.5A1.75 1.75 0 0 1 3 19.254v-9.31c0-.663.293-1.292.8-1.72zm1.933 1.147a.75.75 0 0 0-.966 0L4.767 9.370a.75.75 0 0 0-.267.573v9.310c0 .138.112.25.25.25h3.5a.25.25 0 0 0 .25-.25v-5.007c0-.967.784-1.75 1.75-1.75h3.5c.966 0 1.75.783 1.75 1.75v5.007c0 .138.112.25.25.25h3.5a.25.25 0 0 0 .25-.25v-9.310a.75.75 0 0 0-.267-.573z"/>',
-  book:'<path fill="currentColor" d="M7 6a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1zm1.5 1.5h7v-1h-7zM4 4.5A2.5 2.5 0 0 1 6.5 2H18a2.5 2.5 0 0 1 2.5 2.5v14.25a.75.75 0 0 1-.75.75H5.5a1 1 0 0 0 1 1h13.25a.75.75 0 0 1 0 1.5H6.5A2.5 2.5 0 0 1 4 19.5zM5.5 18H19V4.5a1 1 0 0 0-1-1H6.5a1 1 0 0 0-1 1z"/>',
-  ball:'<path fill="currentColor" d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10s10-4.477 10-10S17.523 2 12 2m-1.926 1.72a8.5 8.5 0 0 1 3.852 0l-1.924 1.153zm-1.83.653l3.008 1.8v2.193l-2.791 2.028l-2.044-.707l-.587-3.534a8.5 8.5 0 0 1 2.414-1.78M4.59 7.835l.358 2.157L3.52 11.42a8.45 8.45 0 0 1 1.07-3.585m-.968 5.604l2.327-2.327l2.04.705L9.07 15.15l-.97 1.575l-3.293-.194a8.5 8.5 0 0 1-1.186-3.092m2.47 4.67l1.904.112l.675 1.602a8.5 8.5 0 0 1-2.58-1.714m4.439 2.264l-1.184-2.809l.963-1.567h3.372l.912 1.581l-1.04 2.78a8.6 8.6 0 0 1-3.023.015m4.83-.563l.567-1.517l1.67.105a8.5 8.5 0 0 1-2.238 1.412m3.532-2.834l-3.024-.19l-.938-1.624l1.087-3.345l2.013-.696l2.312 2.52a8.5 8.5 0 0 1-1.45 3.335m1.598-5.391l-1.44-1.57l.362-2.178a8.45 8.45 0 0 1 1.078 3.748m-2.318-5.43l-.589 3.534l-2.04.705l-2.791-2.028V6.172l3.002-1.8a8.5 8.5 0 0 1 2.418 1.784m-8.705 5.362L12 9.676l2.535 1.842l-.968 2.98h-3.134z"/>',
-  money:'<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M12 22.001c6.93 0 9.592-2.05 8.891-7c-.495-3.5-4.08-7-6.39-8h-5c-2.311 1-5.897 4.5-6.392 8c-.7 4.95 1.96 7 8.892 7M14 6.999c1-.5 2-1.998 2-3.498c0-.83-.672-1.502-1.502-1.502H9.502C8.672 1.999 8 2.671 8 3.501c0 1.5 1 2.998 2 3.498"/><path d="M12 17.501h.5a1.5 1.5 0 0 0 0-3h-1a1.5 1.5 0 0 1 0-3h.5m0 6h-2m2 0v1m2-7h-2m0 0v-1"/></g>'
+  'wallet':'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />',
+  'heart-pulse':'<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" />',
+  'user':'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />',
+  'briefcase':'<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><rect width="20" height="14" x="2" y="6" rx="2" />',
+  'house':'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />',
+  'book':'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />',
+  'football':'<path d="m12 7.055-4.703 3.417-2.905-.944" /><path d="m15.651 21.312 1.051-2.84-1.795-2.471 1.797-5.53L12 7.056V4" /><path d="m16.702 18.472 3.026-.122" /><path d="m16.704 10.472 2.905-.944.819-2.915" /><path d="m19.609 9.528 2.376 1.877" /><path d="m3.573 6.612.819 2.916-2.376 1.877" /><path d="M7.297 10.472 9.094 16h5.813" /><path d="m8.35 21.312-1.052-2.84-3.026-.122" /><path d="m9.094 16-1.796 2.472" /><path d="M9.48 2.32 12 4l2.52-1.68" /><circle cx="12" cy="12" r="10" />',
+  'users':'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" />',
+  'heart':'<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />',
+  'handshake':'<path d="m11 17 2 2a1 1 0 1 0 3-3" /><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /><path d="m21 3 1 11h-2" /><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /><path d="M3 4h8" />',
+  'baby':'<path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5" /><path d="M15 12h.01" /><path d="M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1" /><path d="M9 12h.01" />',
+  'paw-print':'<circle cx="11" cy="4" r="2" /><circle cx="18" cy="8" r="2" /><circle cx="20" cy="16" r="2" /><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" />',
+  'sparkles':'<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" />',
+  'sparkle':'<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />',
+  'moon-star':'<path d="M18 5h4" /><path d="M20 3v4" /><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />',
+  'apple':'<path d="M12 6.528V3a1 1 0 0 1 1-1h0" /><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21" />',
+  'dumbbell':'<path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" /><path d="m2.5 21.5 1.4-1.4" /><path d="m20.1 3.9 1.4-1.4" /><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z" /><path d="m9.6 14.4 4.8-4.8" />',
+  'footprints':'<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z" /><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z" /><path d="M16 17h4" /><path d="M4 13h4" />',
+  'bike':'<circle cx="18.5" cy="17.5" r="3.5" /><circle cx="5.5" cy="17.5" r="3.5" /><circle cx="15" cy="5" r="1" /><path d="M12 17.5V14l-3-3 4-3 2 3h2" />',
+  'trophy':'<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /><path d="M4 22h16" /><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" />',
+  'brain':'<path d="M12 18V5" /><path d="M15 13a4.17 4.17 0 01-3-4 4.17 4.17 0 01-3 4" /><path d="M17.707 6.294A3 3 0 1012 5a3 3 0 10-5.707 1.294" /><path d="M17.996 5.125a4 4 0 012.526 5.77" /><path d="M18 18a4 4 0 002-7.465" /><path d="M19.967 17.482a4 4 0 11-7.967.517 4 4 0 11-7.967-.517" /><path d="M6 18a4 4 0 01-2-7.465" /><path d="M6.004 5.125a4 4 0 00-2.526 5.77" />',
+  'message-circle-heart':'<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /><path d="M7.828 13.07A3 3 0 0 1 12 8.764a3 3 0 0 1 5.004 2.224 3 3 0 0 1-.832 2.083l-3.447 3.62a1 1 0 0 1-1.45-.001z" />',
+  'book-open':'<path d="M12 5v16" /><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" />',
+  'languages':'<path d="m5 8 6 6" /><path d="m4 14 6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" /><path d="m22 22-5-10-5 10" /><path d="M14 18h6" />',
+  'graduation-cap':'<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />',
+  'pen-line':'<path d="M13 21h8" /><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />',
+  'microscope':'<path d="M6 18h8" /><path d="M3 22h18" /><path d="M14 22a7 7 0 1 0 0-14h-1" /><path d="M9 14h2" /><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" /><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" />',
+  'notebook-pen':'<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /><path d="M2 6h4" /><path d="M2 10h4" /><path d="M2 14h4" /><path d="M2 18h4" /><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" />',
+  'id-card':'<path d="M13 19a4 4 0 00-8 0" /><path d="M16 10h2" /><path d="M16 14h2" /><circle cx="9" cy="12" r="3" /><rect x="2" y="5" width="20" height="14" rx="2" />',
+  'rocket':'<path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09" /><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z" /><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05" />',
+  'layers':'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />',
+  'laptop':'<path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z" /><path d="M20.054 15.987H3.946" />',
+  'list-checks':'<path d="M13 5h8" /><path d="M13 12h8" /><path d="M13 19h8" /><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" />',
+  'lightbulb':'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" />',
+  'music-2':'<path d="m19 6-5.2-3.9a.5.5 0 0 0-.8.4V18" /><circle cx="9" cy="18" r="4" />',
+  'palette':'<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />',
+  'camera':'<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /><circle cx="12" cy="13" r="3" />',
+  'pen-tool':'<path d="m18 13-.654-4.736a4 4 0 00-2.756-3.266l-9.163-2.9a2 2 0 00-2.017.493l-.82.819a2 2 0 00-.492 2.017l2.9 9.163a4 4 0 003.266 2.756L13 18" /><path d="M18.648 12.352a1.205 1.205 0 011.704 0l1.296 1.296a1.205 1.205 0 010 1.704l-6.296 6.296a1.205 1.205 0 01-1.704 0l-1.296-1.296a1.205 1.205 0 010-1.704z" /><path d="m3 3 6.586 6.586" /><circle cx="11" cy="11" r="2" />',
+  'shirt':'<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" />',
+  'chef-hat':'<path d="M10 11v5" /><path d="M14 11v5" /><path d="M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 017.52 4.034a1.53 1.53 0 001.367-.547 4 4 0 016.225 0 1.53 1.53 0 001.367.547 4 4 0 012.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 01-2 2H8a2 2 0 01-2-2z" /><path d="M6 16h12" />',
+  'sprout':'<path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" /><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" /><path d="M5 21h14" />',
+  'car-front':'<path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8" /><path d="M7 14h.01" /><path d="M17 14h.01" /><rect width="18" height="8" x="3" y="10" rx="2" /><path d="M5 18v2" /><path d="M19 18v2" />',
+  'shopping-bag':'<path d="M16 10a4 4 0 0 1-8 0" /><path d="M3.103 6.034h17.794" /><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z" />',
+  'clipboard-list':'<rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M12 11h4" /><path d="M12 16h4" /><path d="M8 11h.01" /><path d="M8 16h.01" />',
+  'lamp':'<path d="M12 12v6" /><path d="M4.077 10.615A1 1 0 0 0 5 12h14a1 1 0 0 0 .923-1.385l-3.077-7.384A2 2 0 0 0 15 2H9a2 2 0 0 0-1.846 1.23Z" /><path d="M8 20a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z" />',
+  'trending-up':'<path d="M16 7h6v6" /><path d="m22 7-8.5 8.5-5-5L2 17" />',
+  'piggy-bank':'<path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z" /><path d="M16 10h.01" /><path d="M2 8v1a2 2 0 0 0 2 2h1" />',
+  'plane-takeoff':'<path d="M2 22h20" /><path d="M6.36 17.4 4 17l-2-4 1.1-.55a2 2 0 0 1 1.8 0l.17.1a2 2 0 0 0 1.8 0L8 12 5 6l.9-.45a2 2 0 0 1 2.09.2l4.02 3a2 2 0 0 0 2.1.2l4.19-2.06a2.41 2.41 0 0 1 1.73-.17L21 7a1.4 1.4 0 0 1 .87 1.99l-.38.76c-.23.46-.6.84-1.07 1.08L7.58 17.2a2 2 0 0 1-1.22.18Z" />',
+  'gamepad-2':'<line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />',
+  'trees':'<path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z" /><path d="M7 16v6" /><path d="M13 19v3" /><path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5" />',
+  'users-round':'<path d="M18 21a8 8 0 0 0-16 0" /><circle cx="10" cy="8" r="5" /><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />',
+  'hand-helping':'<path d="M11 12h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 14" /><path d="m7 18 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9" /><path d="m2 13 6 6" />',
+  'flame':'<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" />',
+  'clapperboard':'<path d="m12.296 3.464 3.02 3.956" /><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z" /><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="m6.18 5.276 3.1 3.899" />',
+  'ticket':'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" /><path d="M13 5v2" /><path d="M13 17v2" /><path d="M13 11v2" />',
+  'recycle':'<path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5" /><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12" /><path d="m14 16-3 3 3 3" /><path d="M8.293 13.596 7.196 9.5 3.1 10.598" /><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843" /><path d="m13.378 9.633 4.096 1.098 1.097-4.096" />',
+  'pencil':'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" />',
+  'check':'<path d="M20 6 9 17l-5-5" />',
+  'chevron-left':'<path d="m15 18-6-6 6-6" />',
+  'chevron-right':'<path d="m9 18 6-6-6-6" />',
 };
-const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
-IC.edit='<path fill="currentColor" d="M20.952 3.048a3.58 3.58 0 0 0-5.06 0L3.94 15a3.1 3.1 0 0 0-.825 1.476L2.02 21.078a.75.75 0 0 0 .904.903l4.601-1.096a3.1 3.1 0 0 0 1.477-.825l11.95-11.95a3.58 3.58 0 0 0 0-5.06m-4 1.06a2.078 2.078 0 1 1 2.94 2.94L19 7.939L16.06 5zM15 6.062L17.94 9l-10 10c-.21.21-.474.357-.763.426l-3.416.814l.813-3.416c.069-.29.217-.554.427-.764z"/>';
-IC.check='<path fill="currentColor" d="M19.707 6.293a1 1 0 0 1 0 1.414l-10 10a1 1 0 0 1-1.414 0l-4-4a1 1 0 1 1 1.414-1.414L9 15.586l9.293-9.293a1 1 0 0 1 1.414 0"/>';
-IC.left='<path fill="currentColor" d="M15.53 4.22a.75.75 0 0 1 0 1.06L8.81 12l6.72 6.72a.75.75 0 1 1-1.06 1.06l-7.25-7.25a.75.75 0 0 1 0-1.06l7.25-7.25a.75.75 0 0 1 1.06 0"/>';
-IC.right='<path fill="currentColor" d="M8.47 4.22a.75.75 0 0 0 0 1.06L15.19 12l-6.72 6.72a.75.75 0 1 0 1.06 1.06l7.25-7.25a.75.75 0 0 0 0-1.06L9.53 4.22a.75.75 0 0 0-1.06 0"/>';
+const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+const AREA_ICONES={
+  'financas':'wallet',
+  'saude':'heart-pulse',
+  'vida-pessoal':'user',
+  'trabalho':'briefcase',
+  'casa':'house',
+  'estudo':'book',
+  'lazer':'football',
+  'familia':'users',
+  'relacionamento':'heart',
+  'amizades':'handshake',
+  'filhos':'baby',
+  'pets':'paw-print',
+  'autocuidado':'sparkles',
+  'beleza':'sparkle',
+  'sono':'moon-star',
+  'alimentacao':'apple',
+  'treino':'dumbbell',
+  'corrida':'footprints',
+  'ciclismo':'bike',
+  'esportes':'trophy',
+  'meditacao':'brain',
+  'terapia':'message-circle-heart',
+  'leitura':'book-open',
+  'idiomas':'languages',
+  'faculdade':'graduation-cap',
+  'escrita':'pen-line',
+  'pesquisa':'microscope',
+  'diario':'notebook-pen',
+  'carreira':'id-card',
+  'negocio':'rocket',
+  'projetos-paralelos':'layers',
+  'tecnologia':'laptop',
+  'produtividade':'list-checks',
+  'criatividade':'lightbulb',
+  'musica':'music-2',
+  'arte':'palette',
+  'fotografia':'camera',
+  'design':'pen-tool',
+  'moda':'shirt',
+  'cozinhar':'chef-hat',
+  'jardim':'sprout',
+  'carro':'car-front',
+  'compras':'shopping-bag',
+  'organizacao':'clipboard-list',
+  'decoracao':'lamp',
+  'investimentos':'trending-up',
+  'economia':'piggy-bank',
+  'viagens':'plane-takeoff',
+  'games':'gamepad-2',
+  'natureza':'trees',
+  'comunidade':'users-round',
+  'voluntariado':'hand-helping',
+  'espiritualidade':'flame',
+  'cinema':'clapperboard',
+  'eventos':'ticket',
+  'sustentabilidade':'recycle',
+};
 
 /* ---------- áreas, cores e sugestões (cores medidas nas telas do Figma) ---------- */
 const PAL={
-  fin:{icon:'money',pill:'#8dcbad',ink:'#008947',light:'#a6d6bf'},
-  saude:{icon:'heart',pill:'#cde5ff',ink:'#4589d1',light:'#97caff'},
-  vida:{icon:'person',pill:'#ffd9e4',ink:'#d6003d',light:'#ffbed0'},
-  trab:{icon:'briefcase',pill:'#fff2c9',ink:'#f2ba00',light:'#f9d978'},
-  casa:{icon:'home',pill:'#ffc4c5',ink:'#ff2729',light:'#ffa1a2'},
-  estudo:{icon:'book',pill:'#ffe1b5',ink:'#ff9900',light:'#ffc878'},
-  lazer:{icon:'ball',pill:'#c5c5ff',ink:'#7c7aff',light:'#a7a6ff'}
+  fin:{icon:'wallet',pill:'#8dcbad',ink:'#008947',inkIcon:'#00783e',light:'#a6d6bf'},
+  saude:{icon:'heart-pulse',pill:'#cde5ff',ink:'#4589d1',inkIcon:'#4384ca',light:'#97caff'},
+  vida:{icon:'user',pill:'#ffd9e4',ink:'#d6003d',light:'#ffbed0'},
+  trab:{icon:'briefcase',pill:'#fff2c9',ink:'#f2ba00',inkIcon:'#af8600',light:'#f9d978'},
+  casa:{icon:'house',pill:'#ffc4c5',ink:'#ff2729',inkIcon:'#e62325',light:'#ffa1a2'},
+  estudo:{icon:'book',pill:'#ffe1b5',ink:'#ff9900',inkIcon:'#bd7100',light:'#ffc878'},
+  lazer:{icon:'football',pill:'#c5c5ff',ink:'#7c7aff',inkIcon:'#6563d0',light:'#a7a6ff'}
 };
 const SUG={
   fin:['Revisar gastos do dia','Guardar dinheiro','Anotar despesas'],
@@ -69,7 +182,8 @@ let uidN=0;const uid=p=>p+(++uidN);
 const areaOf=id=>st.areas.find(a=>a.id===id);
 const habit=id=>st.habits.find(h=>h.id===id);
 const palOf=a=>PAL[a.pal];
-const vars=a=>{const p=palOf(a);return `--pill:${p.pill};--ink-a:${p.ink};--light:${p.light}`};
+const iconInk=p=>p.inkIcon||p.ink;
+const vars=a=>{const p=palOf(a);return `--pill:${p.pill};--ink-a:${p.ink};--ink-icon:${iconInk(p)};--light:${p.light}`};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function palFor(name){
   const n=name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -410,7 +524,7 @@ SCR.w.addEventListener('click',()=>{if(st.cur!=='w'||st.wstep>=5)return;const id
 /* ---------- Áreas ---------- */
 function areaCard(a){
   const p=palOf(a),on=st.sel.has(a.id);
-  return `<button type="button" class="acard${on?' sel':''}" data-area="${a.id}" aria-pressed="${on}" style="${vars(a)}"><span class="ipill" style="background:${p.pill};color:${p.ink}">${icon(p.icon)}</span><span class="lbl">${esc(a.name)}</span></button>`;
+  return `<button type="button" class="acard${on?' sel':''}" data-area="${a.id}" aria-pressed="${on}" style="${vars(a)}"><span class="ipill" style="background:${p.pill};color:${iconInk(p)}">${icon(p.icon)}</span><span class="lbl">${esc(a.name)}</span></button>`;
 }
 function renderAreas(){$('#areas').innerHTML=st.areas.map(areaCard).join('')}
 $('#areas').addEventListener('click',e=>{
@@ -433,7 +547,7 @@ $('#outra').addEventListener('submit',e=>{
 });
 
 /* ---------- Hábitos: criar, marcar e editar nomes ---------- */
-const editBtn=a=>`<button type="button" class="add edit" data-edit="${a.id}" aria-label="Editar nomes dos hábitos de ${esc(a.name)}">${icon('edit')}</button>`;
+const editBtn=a=>`<button type="button" class="add edit" data-edit="${a.id}" aria-label="Editar nomes dos hábitos de ${esc(a.name)}">${icon('pencil')}</button>`;
 const addBtn=a=>`<button type="button" class="add" data-add="${a.id}" aria-label="Criar hábito em ${esc(a.name)}"></button>`;
 function pillsC(a){return habitsFor(a.id).map(h=>`<button type="button" class="hp${h.on?' on':''}" data-h="${h.id}" aria-pressed="${h.on}">${esc(h.name)}</button>`).join('')+`<span class="pbtns">${addBtn(a)}${editBtn(a)}</span>`}
 function pillsD(a){return chosen().filter(h=>h.area===a.id).map(h=>`<button type="button" class="hp on" data-h="${h.id}" aria-expanded="false">${esc(h.name)}</button>`).join('')}
@@ -480,7 +594,7 @@ function toggleEdit(sec){
     sec.classList.remove('editing');
     if(ctx==='c'){row.innerHTML=pillsC(a)}
     else if(!chosen().some(h=>h.area===a.id)){sec.remove()}
-    else{btn.innerHTML=icon('edit');btn.setAttribute('aria-label',`Editar nomes dos hábitos de ${a.name}`);add.hidden=false;row.innerHTML=pillsD(a)}
+    else{btn.innerHTML=icon('pencil');btn.setAttribute('aria-label',`Editar nomes dos hábitos de ${a.name}`);add.hidden=false;row.innerHTML=pillsD(a)}
     $$('.hp',row).forEach((p,k)=>popIn(p,k*25,.85));
   }
 }
@@ -508,7 +622,7 @@ function monthHTML(h){
     Array.from({length:len},(_,i)=>i+1).map(n=>`<button type="button" class="${h.mdays.has(n)?'on':''}" data-mday="${n}" aria-pressed="${h.mdays.has(n)}" aria-label="dia ${n}">${n}</button>`).join('');
   return `<p class="mlabel">Meses</p>
   <div class="months" role="group" aria-label="Meses">${MES.map((x,i)=>`<button type="button" class="${h.months.has(i)?'on':''}" data-month="${i}" aria-pressed="${h.months.has(i)}" aria-label="${MESN[i]}">${x}</button>`).join('')}</div>
-  <div class="calh"><button type="button" data-cal="-1" aria-label="Mês anterior">${icon('left')}</button><span>${MESN[m]} de ${y}</span><button type="button" data-cal="1" aria-label="Próximo mês">${icon('right')}</button></div>
+  <div class="calh"><button type="button" data-cal="-1" aria-label="Mês anterior">${icon('chevron-left')}</button><span>${MESN[m]} de ${y}</span><button type="button" data-cal="1" aria-label="Próximo mês">${icon('chevron-right')}</button></div>
   <div class="mdays${on?'':' off'}" role="group" aria-label="Dias de ${MESN[m]}">${cells}</div>${on?'':'<p class="mnote">Este mês não está entre os meses escolhidos.</p>'}`;
 }
 /* ---------- Horário: caixas fixas e régua num pop-up ----------
@@ -692,7 +806,7 @@ const ORBIT_KEYS=['casa','estudo','fin','saude','vida','trab','lazer'];
 const E_POS={estudo:[135,213,8],saude:[228.5,236.5,-8],casa:[72.5,286,-10],lazer:[297.5,294.5,8],trab:[81.5,414,-15],vida:[175,434,-11],fin:[279.5,392.5,5]};
 // espalhados nos espaços livres da tela da conta: entre o título e o cartão, e abaixo do cartão
 const F_POS={estudo:[34,178,-8],saude:[300,170,7],vida:[158,226,-5],fin:[318,240,6],casa:[48,250,9],trab:[74,712,-7],lazer:[284,748,8]};
-const chipHTML=k=>{const p=PAL[k];return `<div class="chip" style="--bg-c:${p.pill};--ink-c:${p.ink}">${icon(p.icon)}</div>`};
+const chipHTML=k=>{const p=PAL[k];return `<div class="chip" style="--bg-c:${p.pill};--ink-c:${iconInk(p)}">${icon(p.icon)}</div>`};
 const ORBIT={rx:106,ry:84,period:22000};
 let orbitRAF=0;
 function stopOrbit(){cancelAnimationFrame(orbitRAF);orbitRAF=0}
