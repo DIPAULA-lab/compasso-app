@@ -4,6 +4,8 @@
 
 GitHub é a fonte do código. O workflow `.github/workflows/pages.yml` verifica branches e pull requests. Depois do merge de um PR na `main`, repete as verificações e envia somente `public/` ao projeto Cloudflare Pages existente `compasso-dipaula`. Não há compilação de frontend. O backend Supabase e a instalação Python/SQLite não são publicados nem modificados pelo pipeline.
 
+O schema, as políticas de RLS e as Edge Functions estão em `supabase/`: os SQL `app-schema.sql`, `cloud-services.sql`, `import-schema.sql`, `installation-login.sql`, `link-account.sql` e `test-access.sql`, mais `functions/compasso-cloud` e `functions/compasso-installation`. As duas funções esperam apenas `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`. Este pipeline não aplica esse SQL nem publica as funções.
+
 O projeto usa Direct Upload, sem integração Git nativa. GitHub Actions mantém o projeto e seu domínio, sem migração ou recriação. O tipo de trigger no Cloudflare pode continuar aparecendo como `ad_hoc`: isso descreve o upload via API, mesmo quando iniciado automaticamente pelo Actions.
 
 ## Ativação inicial (administrador)
