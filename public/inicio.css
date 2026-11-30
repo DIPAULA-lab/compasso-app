@@ -38,7 +38,7 @@ button{cursor:pointer;touch-action:manipulation}
 .top{position:absolute;left:20px;right:20px;top:25px;height:16px;display:flex;justify-content:space-between;align-items:center;z-index:5;visibility:hidden}
 .top.on{visibility:visible}
 .top button{color:var(--gray);font-size:15px;line-height:16px;display:flex;align-items:center;gap:6px;padding:12px;margin:-12px}
-.chev{width:7px;height:13px;display:inline-block;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='6.8 4 9 16'%3E%3Cpath d='M15.53 4.22a.75.75 0 0 1 0 1.06L8.81 12l6.72 6.72a.75.75 0 1 1-1.06 1.06l-7.25-7.25a.75.75 0 0 1 0-1.06l7.25-7.25a.75.75 0 0 1 1.06 0'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='6.8 4 9 16'%3E%3Cpath d='M15.53 4.22a.75.75 0 0 1 0 1.06L8.81 12l6.72 6.72a.75.75 0 1 1-1.06 1.06l-7.25-7.25a.75.75 0 0 1 0-1.06l7.25-7.25a.75.75 0 0 1 1.06 0'/%3E%3C/svg%3E") center/contain no-repeat}
+.chev{width:7px;height:13px;display:inline-block;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='8 5 8 14'%3E%3Cpath d='m15 18-6-6 6-6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='8 5 8 14'%3E%3Cpath d='m15 18-6-6 6-6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .skip.off{visibility:hidden}
 .back{translate:4px 0}
 .cta{position:absolute;left:35px;top:754px;width:332px;height:41px;border-radius:20.5px;background:#000;color:#fff;font-family:var(--f-brand);font-weight:500;font-size:18px;letter-spacing:.1px;box-shadow:var(--shadow-btn);z-index:5;visibility:hidden;display:flex;align-items:center;justify-content:center}
@@ -89,7 +89,7 @@ button{cursor:pointer;touch-action:manipulation}
 .sec:last-child{margin-bottom:0}
 .ah{position:relative;display:flex;align-items:center;height:24px;margin-bottom:15px}
 .ah .ipill{position:static;width:35px;height:24px;border-radius:12px;background:var(--pill)}
-.ah .ipill svg{color:var(--ink-a)}
+.ah .ipill svg{color:var(--ink-icon,var(--ink-a))}
 .ah .lbl{margin-left:8px;font-size:14px;line-height:20px;white-space:nowrap}
 .ah .tools{position:absolute;right:0;top:0;display:flex;gap:6px}
 .pills{display:flex;flex-wrap:wrap;gap:7px 4.5px;align-items:center}
@@ -102,7 +102,7 @@ button{cursor:pointer;touch-action:manipulation}
 .pbtns{display:inline-flex;gap:5px;margin-left:4px}
 .add.edit{display:grid;place-items:center}
 .add.edit::before,.add.edit::after{display:none}
-.add.edit svg{width:12px;height:12px;display:block}
+.add.edit svg{width:12px;height:12px;display:block;color:var(--ink-icon,var(--ink-a))}
 .hp-edit{box-shadow:0 0 0 1.5px var(--light),0 1px 3px rgba(0,0,0,.08)}
 .hp-edit.on{box-shadow:0 0 0 1.5px var(--ink-a),0 1px 3px rgba(0,0,0,.08)}
 .hp-in{height:28px;width:160px;padding:0 14px;border-radius:14px;background:#fff;color:#000;font-size:11px;font-weight:500;box-shadow:0 0 0 1px var(--light),0 1px 3px rgba(0,0,0,.08)}
@@ -127,7 +127,7 @@ button{cursor:pointer;touch-action:manipulation}
 .months button{height:24px;border-radius:12px;font-size:11.5px}
 .calh{display:flex;align-items:center;justify-content:space-between;width:246px;margin-top:12px;font-size:13px;line-height:16px}
 .calh button{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--ink-a)}
-.calh svg{width:14px;height:14px;display:block}
+.calh svg{width:14px;height:14px;display:block;color:var(--ink-icon,var(--ink-a))}
 .mdays button{width:30px;height:30px;border-radius:50%;font-size:11.5px}
 .mlabel{font-size:11.5px;color:var(--gray);margin:10px 0 6px}
 .prow{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;margin-top:14px}
