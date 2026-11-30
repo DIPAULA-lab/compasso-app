@@ -594,7 +594,7 @@
     const b = o.querySelector('button'); if (b) b.addEventListener('click', () => location.reload());
   }
   /* Trilha de início (inicio.html): quem abre o app sem sessão conhece o Compasso, escolhe áreas e hábitos
-     e pede o link de acesso no último passo. Num aparelho que já fez a trilha, ela abre direto nesse passo.
+     e pede o código de acesso no último passo. Num aparelho que já fez a trilha, ela abre direto nesse passo.
      O pedido do link é feito aqui, com as mesmas regras da tela de login; "Colar o link do e-mail" (app
      instalado) passa para a tela de login, que tem essa opção. */
   function inicioOverlay(sb) {
@@ -612,6 +612,7 @@
       window.visualViewport && visualViewport.addEventListener('resize', settle);
       let finished = false;
       const close = () => {
+        try { localStorage.removeItem('compasso:inicio:codigo'); } catch {}
         finished = true; removeEventListener('message', onMessage); listener.data.subscription.unsubscribe(); f.remove();
         if (vp) vp.content = vp0; window.visualViewport && visualViewport.removeEventListener('resize', settle); scrollTo(0, 0);
       };
@@ -620,6 +621,15 @@
       const onMessage = async e => {
         if (finished || e.origin !== location.origin || e.source !== f.contentWindow || !e.data) return;
         if (e.data.type === 'compasso-inicio:colar') { close(); resolve(await loginOverlay(sb, { email: e.data.email, colar: true })); return; }
+        if (e.data.type === 'compasso-inicio:verificar') {
+          try {
+            const { data, error } = await sb.auth.verifyOtp({ email: String(e.data.email || '').trim().slice(0, 254), token: String(e.data.code || ''), type: 'email' });
+            if (error || !data.session) return reply(e.data.id, { ok: false, message: 'Código incorreto ou expirado.\nConfira o e-mail mais recente.' });
+            try { localStorage.removeItem('compasso:inicio:codigo'); } catch {}
+            reply(e.data.id, { ok: true });
+          } catch { reply(e.data.id, { ok: false, message: 'Sem conexão. Confira sua internet\ne tente de novo.' }); }
+          return;
+        }
         if (e.data.type !== 'compasso-inicio:enviar') return;
         const email = String(e.data.email || '').trim().slice(0, 254);
         try {
@@ -629,7 +639,7 @@
           const code = error.code || error.message || '';
           const message = /signup|not_allowed|otp_disabled|user_not_found/i.test(code) ? 'Este e-mail ainda não tem acesso ao Compasso.\nConfira o endereço.'
             : /rate|limit/i.test(code) ? 'Muitos envios seguidos. Aguarde um pouco\ne confira a pasta de spam.'
-            : 'Não foi possível enviar o link.\nConfira o e-mail e tente de novo.';
+            : 'Não foi possível enviar o código.\nConfira o e-mail e tente de novo.';
           reply(e.data.id, { ok: false, message });
         } catch { reply(e.data.id, { ok: false, message: 'Sem conexão. Confira sua internet\ne tente de novo.' }); }
       };

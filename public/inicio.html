@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="inicio.css?b=1796002432">
+<link rel="stylesheet" href="inicio.css?b=1796100000">
 </head>
 <body>
 <main id="stage" aria-live="polite">
@@ -78,10 +78,12 @@
     <h2 class="ttl ttl-f" style="top:118px">Para finalizar, crie uma conta!</h2>
     <form class="account rise" id="account" autocomplete="on" novalidate>
       <div class="acc-logo" aria-hidden="true"><img src="inicio-mark.svg" alt=""><span>Compasso</span></div>
-      <p class="acc-sub" id="acc-sub">Envie um link de acesso para seu <br>melhor e-mail para começar a usar!</p>
+      <p class="acc-sub" id="acc-sub">Envie um código de acesso para seu <br>melhor e-mail para começar a usar!</p>
       <label class="acc-l" for="mail">E-mail</label>
       <input class="acc-in" id="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="send">
-      <button class="acc-btn" id="send" type="submit">Enviar link</button>
+      <label class="acc-l" for="code" id="code-l" hidden>Código do e-mail</label>
+      <input class="acc-in" id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" enterkeyhint="go" hidden>
+      <button class="acc-btn" id="send" type="submit">Enviar código</button>
     </form>
     <button class="again" id="again" type="button">Recomeçar a prévia</button>
   </section>
@@ -97,7 +99,7 @@
   <button class="cta" id="cta" type="button">Próximo</button>
 </main>
 <script>window.COMPASSO_INICIO=true</script>
-<script src="compasso-motion.js?b=1796002432"></script>
-<script src="inicio.js?b=1796002432"></script>
+<script src="compasso-motion.js?b=1796100000"></script>
+<script src="inicio.js?b=1796100000"></script>
 </body>
 </html>

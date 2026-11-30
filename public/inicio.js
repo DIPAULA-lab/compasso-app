@@ -860,7 +860,7 @@ function enterF(){
   const acc=$('#account');
   if(calm())anim(acc,[{opacity:0},{opacity:1}],{duration:T.state,fill:'backwards'});
   else anim(acc,[{opacity:0,transform:'translateY(36px) scale(.97)'},{opacity:1,transform:'none'}],{duration:900,delay:Math.min(d,300),easing:SOFT,fill:'backwards'});
-  $('#again').classList.toggle('on',!!st.sent&&(!APP||st.colar));
+  $('#again').classList.toggle('on',step==='code');
 }
 
 /* ---------- entrada de cada tela: título digitado, subtítulo num único movimento ---------- */
@@ -919,34 +919,57 @@ const ask=msg=>new Promise(res=>{const id=uid('r');
   const on=e=>{if(e.origin!==location.origin||e.source!==parent||!e.data||e.data.id!==id)return;removeEventListener('message',on);res(e.data)};
   addEventListener('message',on);parent.postMessage({...msg,id},location.origin)});
 const say=t=>{const sub=$('#acc-sub');sub.innerHTML=t;fadeIn(sub)};
-let cool=0;
-function cooldown(){
-  const b=$('#send');clearInterval(cool);let n=60;b.disabled=true;b.textContent=`Reenviar em ${n}s`;
-  cool=setInterval(()=>{n--;b.textContent=n?`Reenviar em ${n}s`:'Reenviar link';if(!n){clearInterval(cool);b.disabled=false}},1000);
+const PEND='compasso:inicio:codigo',SUB0=$('#acc-sub').innerHTML;
+let cool=0,espera=0,step='mail',busy=false;
+const request=msg=>APP?ask(msg):new Promise(res=>setTimeout(()=>res(msg.type==='compasso-inicio:verificar'&&msg.code==='000000'
+  ?{ok:false,message:'Código incorreto ou expirado.\nConfira o e-mail mais recente.'}:{ok:true}),500));
+const shake=inp=>{inp.setAttribute('aria-invalid','true');inp.focus();
+  if(!calm())anim(inp,[{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(5px)'},{transform:'translateX(-3px)'},{transform:'translateX(0)'}],{duration:380,easing:EZ.standard})};
+function paint(){
+  const b=$('#send'),code=step==='code';
+  $('#code').hidden=$('#code-l').hidden=!code;$('#mail').hidden=$('label[for="mail"]').hidden=code;
+  b.disabled=busy||(!code&&espera>0);
+  b.textContent=busy?(code?'Entrando…':'Enviando…'):code?'Entrar':espera>0?`Reenviar em ${espera}s`:'Enviar código';
+}
+function cooldown(){clearInterval(cool);espera=60;cool=setInterval(()=>{if(--espera<=0)clearInterval(cool);paint()},1000)}
+function codeStep(email){
+  st.sent=email;step='code';$('#code').value='';
+  say(`Digite o código que enviamos para<br><b>${esc(email)}</b>`);
+  $('#again').textContent='Reenviar ou trocar e-mail';$('#again').classList.add('on');paint();
+}
+function mailStep(){
+  step='mail';store(PEND,null);say(SUB0);$('#again').classList.remove('on');paint();$('#mail').focus();
 }
 $('#account').addEventListener('submit',async e=>{
-  e.preventDefault();const inp=$('#mail'),v=inp.value.trim(),btn=$('#send');
-  if(btn.disabled)return;
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){
-    inp.setAttribute('aria-invalid','true');inp.focus();
-    if(!calm())anim(inp,[{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(5px)'},{transform:'translateX(-3px)'},{transform:'translateX(0)'}],{duration:380,easing:EZ.standard});
-    return;
+  e.preventDefault();
+  if(busy||$('#send').disabled)return;
+  const inp=$(step==='code'?'#code':'#mail'),v=inp.value.trim();
+  if(step==='code'){
+    const code=v.replace(/\D/g,'');
+    if(!/^\d{6,10}$/.test(code))return shake(inp);
+    busy=true;paint();
+    const r=await request({type:'compasso-inicio:verificar',email:st.sent,code});
+    busy=false;
+    if(r.ok){store(PEND,null);if(!APP)say('Prévia: código aceito.<br>No app, o Compasso abriria aqui.')}
+    else{say(esc(r.message||'Não foi possível entrar.').replace(/\n/g,'<br>'));shake(inp)}
+    paint();return;
   }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return shake(inp);
   inp.removeAttribute('aria-invalid');
-  if(!APP){
-    st.sent=v;window.obResult=result();console.info('[prévia] o que seria criado depois do login:',window.obResult);
-    say(`Prévia: nada foi enviado. No app, o link <br>chegaria em <b>${esc(v)}</b>.`);$('#send').textContent='Link enviado';$('#again').classList.add('on');
-    return;
-  }
-  store(DONE,'1');store(KEEP,chosen().length?JSON.stringify(escolhas()):null);
-  btn.disabled=true;btn.textContent='Enviando…';
-  const r=await ask({type:'compasso-inicio:enviar',email:v});
-  if(r.ok){st.sent=v;st.colar=!!r.colar;say(`Enviamos um link para <b>${esc(v)}</b>. <br>Abra o e-mail neste aparelho para entrar.`);cooldown();$('#again').classList.toggle('on',st.colar)}
-  else{btn.disabled=false;btn.textContent='Enviar link';say(esc(r.message||'Não foi possível enviar o link.').replace(/\n/g,'<br>'))}
+  store(DONE,'1');
+  // Sem escolhas na memória (página recarregada), as já guardadas neste aparelho são preservadas.
+  if(chosen().length)store(KEEP,JSON.stringify(escolhas()));else if(st.sel.size)store(KEEP,null);
+  busy=true;paint();
+  const r=await request({type:'compasso-inicio:enviar',email:v});
+  busy=false;
+  if(r.ok){store(PEND,JSON.stringify({email:v,at:Date.now()}));cooldown();codeStep(v);$('#code').focus()}
+  else{paint();say(esc(r.message||'Não foi possível enviar o código.').replace(/\n/g,'<br>'))}
 });
-$('#mail').addEventListener('input',e=>e.target.removeAttribute('aria-invalid'));
-if(APP)$('#again').textContent='Colar o link do e-mail';
-$('#again').addEventListener('click',()=>APP?parent.postMessage({type:'compasso-inicio:colar',email:st.sent},location.origin):location.replace(location.pathname));
+['#mail','#code'].forEach(s=>$(s).addEventListener('input',e=>e.target.removeAttribute('aria-invalid')));
+$('#again').addEventListener('click',mailStep);
+// Ao ir ao app de e-mail o celular pode recarregar a página: voltar direto ao campo do código.
+try{const p=JSON.parse(localStorage.getItem(PEND)||'null');
+  if(p&&p.email&&Date.now()-p.at<3600000){$('#mail').value=p.email;codeStep(p.email)}}catch{}
 function result(){
   return{categorias:orderedSel().map(a=>({nome:a.name,cor:palOf(a).ink,icone:palOf(a).icon})),
     habitos:chosen().map(h=>({nome:h.name,area:areaOf(h.area).name,frequencia:h.freq,
