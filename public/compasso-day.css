@@ -41,7 +41,7 @@
 .dp-sum{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:14px;color:var(--ink-3)}
 .dp-sum b{display:inline-flex;align-items:baseline;gap:7px;font-weight:600;color:var(--ink)}
 .dp-sum b i{width:8px;height:8px;border-radius:50%;flex:none;align-self:center}
-.dp-sum em{font-style:normal;font-weight:600;color:var(--bad)}
+.dp-sum em{font-style:normal;font-weight:600;color:var(--ink)}
 .dp-sum .n{color:var(--ink);font-weight:600}
 /* colunas */
 .dp-body{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 32px;margin-top:20px;touch-action:pan-y}
@@ -109,8 +109,6 @@
 .dp-col+.dp-col{padding-left:0;border-left:0}
 @media (prefers-reduced-motion:reduce){.dp-day,.dp-dow{transition:none}}
 .dp-detail:not(:has(.dp-fact)){padding:0;background:none}
-/* prazo: texto preto no amarelo e no verde (14,8:1 e 10,6:1); as cores da regra não mudam */
-.due-yellow,.due-green{color:#000}
 
 /* Cores da paleta do design system, iguais nos dois temas.
    Categoria como rótulo fica em tinta; a cor vive no ponto e na barra. */

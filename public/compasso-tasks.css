@@ -31,7 +31,7 @@
 .due-btn:active{transform:scale(.95)}
 .due-btn.is-none{min-height:21px;padding:0 8px;box-shadow:inset 0 0 0 1px var(--line-2)}
 .due-btn.is-none svg{width:11px;height:11px}
-.late-all{margin-left:auto;padding:0;border:0;background:none;font:inherit;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--bad);text-decoration:underline;text-underline-offset:2px}
+.late-all{margin-left:auto;padding:0;border:0;background:none;font:inherit;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 .group-h.has-act{justify-content:flex-start}
 
 /* menu "quando" */
@@ -40,7 +40,9 @@
 .pop>button:hover,.pop>button:focus-visible,.pop-date:hover{background:var(--surface-2)}
 .pop>button:focus-visible{outline:0;box-shadow:inset 0 0 0 1.5px var(--ink)}
 .pop>button i,.pop-date>i{width:8px;height:8px;flex:none;border-radius:50%}
-.pop i.due-red{background:var(--due-red)}.pop i.due-yellow{background:var(--due-yellow)}.pop i.due-green{background:var(--due-green)}
+/* ponto neutro de urgência no menu "quando" (mesmo peso das pílulas) */
+.pop i.due-hoje{background:var(--urg-today-bg)}.pop i.due-atrasada{background:var(--urg-fill-bg)}
+.pop i.due-proxima{box-shadow:inset 0 0 0 var(--urg-strong-w) var(--urg-strong)}.pop i.due-semana{box-shadow:inset 0 0 0 var(--urg-soft-w) var(--urg-soft-border)}.pop i.due-futura{background:var(--urg-plain-fg)}
 .pop>button span,.pop-date span{flex:1}
 .pop em{font-family:var(--f-num);font-size:12px;font-style:normal;color:var(--ink-3)}
 .pop>button[aria-checked="true"]{font-weight:700}
@@ -69,8 +71,6 @@ select,.recbox select{-webkit-appearance:none;appearance:none;padding-right:30px
 .due-btn,.late-all,.qa-lit{position:relative}
 .due-btn::after,.late-all::after,.qa-lit::after{content:"";position:absolute;inset:-6px -2px}
 .due-btn::after,.late-all::after{inset:-12px -4px}
-/* vermelho de prioridade como texto: usa o tom de alerta, legível nos dois temas */
-.prio.p1{color:var(--bad)}
 .more{color:var(--ink-2)}
 .si{min-height:24px}
 .gp .check{position:relative}

@@ -59,7 +59,7 @@ function dayItem(x,k,nowMark){
 function dayTask(x,k){
  const o='t:'+x.id,open=dayOpen===o,g=goalOf(x.goalId);
  const detail=open?dayFacts([x.notes?esc(x.notes):'',x.dueTime?`Horário: ${esc(x.dueTime)}`:'',hasRec(x.rec)?`↻ ${esc(recLabel(x.rec))}`:'',g?`◎ ${esc(g.title)}`:''],`<button class="btn small" data-act="task-edit" data-id="${x.id}">${ic('edit')}Editar</button>`):'';
- return `<div class="row ${x.done?'done':''}" data-key="t:${x.id}"><button class="check" role="checkbox" aria-checked="${!!x.done}" aria-label="Concluir ${esc(x.title)}" data-act="task-toggle" data-id="${x.id}">${CHECK}</button><div class="dp-rowb"><button class="t" data-act="day-open" data-o="${o}" aria-expanded="${open}">${tn(x.title)}</button><div class="dp-sub">${catChip(x.cat)}${hasRec(x.rec)?'<span class="recic">↻</span>':''}${g?'<span class="goalic">◎</span>':''}${x.notes?'<span>nota</span>':''}</div>${detail}</div><div class="dp-side">${x.prio==1?'<span class="prio p1" title="Prioridade alta">▲</span>':''}${dueBtn(x)}</div></div>`;
+ return `<div class="row ${x.done?'done':''}" data-key="t:${x.id}"><button class="check" role="checkbox" aria-checked="${!!x.done}" aria-label="Concluir ${esc(x.title)}" data-act="task-toggle" data-id="${x.id}">${CHECK}</button><div class="dp-rowb"><button class="t" data-act="day-open" data-o="${o}" aria-expanded="${open}">${tn(x.title)}</button><div class="dp-sub">${catChip(x.cat)}${hasRec(x.rec)?'<span class="recic">↻</span>':''}${g?'<span class="goalic">◎</span>':''}${x.notes?'<span>nota</span>':''}</div>${detail}</div><div class="dp-side">${x.prio==1?`<span class="prio p1" style="color:${areaVar(catOf(x.cat).c,'ink')}">▲ Alta</span>`:''}${dueBtn(x)}</div></div>`;
 }
 function dayHabit(x,k){
  const o='h:'+x.id,open=dayOpen===o,d=doneOn(x.id,k),s=streak(x),g=goalOf(x.goalId),c=consistency(x);
@@ -87,7 +87,7 @@ function dayPlanner(k,opt={}){
  const habits=D.habits.length?(k>tk?`<div class="dp-list">${D.habits.map(x=>`<div class="row dp-planned" data-key="h:${x.id}"><i style="background:${hColor(x)}"></i><span>${tn(x.name)}</span></div>`).join('')}</div>`:`<div class="dp-list">${D.habits.map(x=>dayHabit(x,k)).join('')}</div>`):'';
  return `<section class="card agenda dp" aria-label="Plano do dia">
   ${dayStrip(k)}
-  <div class="dp-head"><div class="dp-id" aria-live="polite"><h2>${dayName(k)}</h2>${D.isToday||opt.inAgenda?'':`<span class="dp-date">${tn(`${sd.getDate()} de ${MESF[sd.getMonth()].toLowerCase()}`)}</span>`}${daysBetween(tk,k)>1?`<span class="due due-${dueLvl(k)}">${tn(`em ${daysBetween(tk,k)} dias`)}</span>`:''}</div>
+  <div class="dp-head"><div class="dp-id" aria-live="polite"><h2>${dayName(k)}</h2>${D.isToday||opt.inAgenda?'':`<span class="dp-date">${tn(`${sd.getDate()} de ${MESF[sd.getMonth()].toLowerCase()}`)}</span>`}${daysBetween(tk,k)>1?`<span class="due due-${getUrgency(k,tk).estado}">${tn(`em ${daysBetween(tk,k)} dias`)}</span>`:''}</div>
    <div class="actions">${D.isToday?'':'<button class="btn small" data-act="day-today">Voltar para hoje</button>'}${opt.inAgenda?'':`<button class="btn ghost small" data-act="day-agenda">Abrir na agenda</button>`}</div></div>
   <p class="dp-sum">${next?`<b><i style="background:${next.x.cc}"></i>${esc(next.text)}</b>`:''}<span>${summary}</span></p>
   <div class="dp-body">
@@ -160,9 +160,12 @@ document.addEventListener('pointerup',e=>{
 });
 window.addEventListener('resize',()=>requestAnimationFrame(placeDayInd));
 document.fonts?.ready.then(()=>requestAnimationFrame(placeDayInd));
-// a cada minuto: atualiza "agora" e, ao virar o dia, acompanha quem estava em hoje
+// a cada minuto: atualiza "agora" e, ao virar o dia, acompanha quem estava em hoje e recalcula os prazos em toda tela
 let dayLast=today();
-setInterval(()=>{
- const t=today();if(t!==dayLast){if(UI.calSel===dayLast)UI.calSel=t;dayLast=t}
- if($('#modal').hidden&&document.querySelector('.dp'))schedule();
-},60000);
+function dayTick(){
+ const t=today(),turned=t!==dayLast;if(turned){if(UI.calSel===dayLast)UI.calSel=t;dayLast=t}
+ if($('#modal').hidden&&(turned||document.querySelector('.dp')))schedule();
+}
+setInterval(dayTick,60000);
+// de volta do segundo plano (o celular pode ter dormido durante a virada do dia)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayTick()});

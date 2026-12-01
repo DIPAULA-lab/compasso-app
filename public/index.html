@@ -243,11 +243,11 @@ main{width:100%;max-width:var(--app-max);min-width:0;margin:0 auto;padding:6px c
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-3);white-space:nowrap}
 .chip i{width:8px;height:8px;border-radius:50%;flex:none}
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:2px 8px;border-radius:99px;background:var(--fill);color:var(--ink-3);white-space:nowrap}
-.tag.late{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.tag.late{color:var(--urg-fill-fg);background:var(--urg-fill-bg)}
 .tag.today{color:var(--blue);background:var(--accent-soft)}
 [data-area] .tag.today{color:var(--ink)}
 .prio{font-size:12px;font-weight:600}
-.prio.p1{color:var(--bad)} .prio.p2{color:var(--warn)} .prio.p3{color:var(--ink-3)}
+.prio.p1{color:var(--ink)} .prio.p2{color:var(--ink-2)} .prio.p3{color:var(--ink-3)}
 .seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--fill)}
 .seg button{border:0;background:none;padding:6px 14px;border-radius:8px;font-size:13.5px;color:var(--ink);font-weight:500}
 .seg button[aria-pressed="true"]{background:var(--surface);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -276,7 +276,8 @@ main{width:100%;max-width:var(--app-max);min-width:0;margin:0 auto;padding:6px c
 .group-h{display:flex;align-items:baseline;gap:8px;margin:20px 0 4px;font-size:13px;letter-spacing:.02em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
 .group-h:first-child{margin-top:0}
 .group-h .mono{font-family:inherit}
-.group-h.late{color:var(--bad)}
+.group-h.late{color:var(--ink);font-weight:600}
+.group-h.late .mono{color:var(--ink-3)}
 .task-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start}
 .task-list-card{min-width:0;padding:16px;border-radius:var(--r-tile);background:var(--surface-2)}
 .task-list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
@@ -490,7 +491,7 @@ details.tbl td,details.tbl th{padding:4px 12px 4px 0;text-align:left;border-bott
 .gl-bar i{display:block;height:100%;background:var(--gc);border-radius:9px}
 .gl-p{font-family:var(--f-display);font-weight:700;font-size:20px;letter-spacing:-.03em;text-align:right;font-variant-numeric:tabular-nums}
 .gl-d{font-size:12.5px;color:var(--ink-3);text-align:right;font-variant-numeric:tabular-nums}
-.gl-d.late{color:var(--bad)}
+.gl-d.late{color:var(--ink)}
 .home-mid{margin-bottom:14px;align-items:start}
 .cg{padding-top:14px;margin-top:10px;position:relative}
 .cg::before{content:"";position:absolute;top:0;left:0;right:0;height:.5px;background:var(--line-2)}
@@ -722,12 +723,26 @@ h1{font-size:30px}
 .vh-dot{display:none}
 .vh-t{flex-direction:column;align-items:flex-start}
 /* ===== Redesign v2 (PDFs Tela inicial, Hábitos, Tarefas, Treinos) ===== */
-/* pílulas de prazo */
-.due{display:inline-block;height:21px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:700;line-height:21px;color:#fff;white-space:nowrap;vertical-align:middle}
-.due .n{font-weight:700}
-.due.sm{height:18px;padding:0 8px;font-size:11px;line-height:18px}
-.due-red{background:var(--due-red)} .due-yellow{background:var(--due-yellow)} .due-green{background:var(--due-green)}
-.prio.p1{color:var(--due-red)}
+/* pílulas de prazo · urgência direção B: peso visual neutro (preenchida → contorno → só a data), nunca cor */
+.due{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:24px;padding:0 10px;border-radius:12px;font-size:13px;font-weight:600;line-height:24px;color:var(--ink);background:none;white-space:nowrap;vertical-align:middle}
+.due .n{font-weight:inherit}
+.due svg{width:12px;height:12px;flex:none}
+.due.sm{height:18px;padding:0 8px;border-radius:9px;font-size:11px;line-height:18px}
+.due.sm svg{width:10px;height:10px}
+.due-atrasada{background:var(--urg-fill-bg);color:var(--urg-fill-fg)}
+.due-hoje{background:var(--urg-today-bg);color:var(--urg-today-fg)}
+.due-proxima{box-shadow:inset 0 0 0 var(--urg-strong-w) var(--urg-strong)}
+.due-semana{box-shadow:inset 0 0 0 var(--urg-soft-w) var(--urg-soft-border);font-weight:500}
+.due-futura,.due-passado,.due.sm.due-futura,.due.sm.due-passado{height:auto;padding:2px;color:var(--urg-plain-fg);font-weight:500}
+@media (forced-colors:active){.due-atrasada,.due-hoje,.due-proxima,.due-semana{border:1px solid CanvasText}.due-atrasada,.due-hoje{background:CanvasText;color:Canvas}}
+/* texto só para leitores de tela */
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+/* seções recolhíveis da lista de tarefas: o mesmo rótulo de grupo, com a seta das opções avançadas */
+.group-fold{position:relative;display:flex;align-items:baseline;gap:8px;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer}
+.group-fold::before{content:"";width:7px;height:7px;flex:none;align-self:center;margin-right:2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform var(--m-base) var(--ez)}
+.group-fold[aria-expanded="true"]::before{transform:rotate(45deg) translate(-2px,-2px)}
+.group-fold::after{content:"";position:absolute;inset:-12px 0}
+.task-list-head .group-fold{width:auto;font:inherit;font-size:16px;font-weight:600;color:var(--ink)}
 /* títulos dos cartões do Início no tamanho do design */
 [data-area="hoje"] .card-h h2{font-size:30px}
 .home-mid .card,.strip-card{padding:24px 30px}
@@ -1163,26 +1178,48 @@ const rangeEnd=prefix=>document.getElementById(prefix+'-multi')?.checked?fv(pref
 document.addEventListener('change',e=>{for(const prefix of ['f-due','f-date','w-date'])if(e.target.id.startsWith(prefix))syncRange(prefix)});
 
 /* ============ tasks ============ */
+/* seções da lista de tarefas, pelos mesmos limites da urgência: atrasadas · hoje · amanhã · 2–5 · 6–7 · 8+ · sem data */
+const TASK_SECS=[['late','Atrasadas'],['today','Hoje'],['tomorrow','Amanhã'],['week','Esta semana'],['next','Próximas'],['later','Mais tarde'],['none','Sem data']];
 function taskBuckets(list){
-  const t=today(),n7=dk(addD(new Date(),7));
-  const b={late:[],today:[],week:[],later:[],none:[]};
-  list.forEach(x=>{if(!x.due)b.none.push(x);else if(x.due<t)b.late.push(x);else if(x.due===t)b.today.push(x);else if(x.due<=n7)b.week.push(x);else b.later.push(x)});
+  const t=today(),b=Object.fromEntries(TASK_SECS.map(([k])=>[k,[]]));
+  list.forEach(x=>{if(!x.due)return b.none.push(x);const d=daysBetween(t,x.due);b[d<0?'late':d===0?'today':d===1?'tomorrow':d<=5?'week':d<=7?'next':'later'].push(x)});
   const s=(a,b)=>(a.due||'').localeCompare(b.due||'')||(a.prio||2)-(b.prio||2);
   Object.values(b).forEach(a=>a.sort(s));return b;
 }
-// cor do prazo (vale para tudo que tem data de cumprimento): vencido ou até 5 dias → vermelho · 6 a 7 dias → amarelo · 8 ou mais → verde
-const dueLvl=k=>{const d=daysBetween(today(),k);return d<=5?'red':d<=7?'yellow':'green'};
-const dueD=k=>{const d=pd(k);return `${pad(d.getDate())} ${MES[d.getMonth()]}`};
-function dueTag(x){
+/* ===== urgência de prazo (direção B): peso visual neutro, nunca cor; limites 5/7/8 =====
+   Função pura: datas "AAAA-MM-DD" lidas como dia local. Testada em scripts/verify-ux.mjs. */
+const URG_MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const URG_MESF=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const URG_DOW=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],URG_DOWF=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+function getUrgency(dueKey,todayKey,time){
+  if(!dueKey)return null;
+  const day=k=>{const [y,m,d]=String(k).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+  const due=day(dueKey),now=day(todayKey),d=Math.round((due-now)/864e5);
+  const hm=/^(\d\d):(\d\d)/.exec(time||''),hora=hm?`${+hm[1]}h${hm[2]==='00'?'':hm[2]}`:'';
+  const ano=due.getFullYear()!==now.getFullYear()?due.getFullYear():0;
+  const longo=`${URG_DOWF[due.getDay()]}, ${due.getDate()} de ${URG_MESF[due.getMonth()]}${ano?` de ${ano}`:''}`,curto=`${due.getDate()} ${URG_MES[due.getMonth()]}`;
+  if(d<0){
+    const rotulo=d===-1?'ontem':d>=-13?`há ${-d} dias`:d>=-59?`há ${Math.floor(-d/7)} semanas`:`desde ${curto}${ano?` ${ano}`:''}`;
+    return {estado:'atrasada',rotulo,ariaLabel:d===-1?`Atrasada desde ontem, ${longo}`:d>=-59?`Atrasada ${rotulo}, desde ${longo}`:`Atrasada desde ${longo}`};
+  }
+  if(d===0)return {estado:'hoje',rotulo:hora?`Hoje ${hora}`:'Hoje',ariaLabel:`Vence hoje${hora?` às ${hora}`:''}`};
+  if(d<=5)return {estado:'proxima',rotulo:d===1?'Amanhã':URG_DOW[due.getDay()],ariaLabel:d===1?`Vence amanhã, ${longo}`:`Vence ${longo}`};
+  if(d<=7)return {estado:'semana',rotulo:`em ${d} dias`,ariaLabel:`Vence em ${d} dias, ${longo}`};
+  return {estado:'futura',rotulo:ano&&d>182?`${curto} ${ano}`:curto,ariaLabel:`Vence ${longo}`};
+}
+/* ===== fim da urgência ===== */
+const URG_ALERT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+// pílula de prazo: aria-hidden; a frase completa vai num texto só para leitores de tela (ou no aria-label do controle)
+const urgPill=(u,label,sm)=>u?`<span class="due due-${u.estado}${sm?' sm':''}" aria-hidden="true">${u.estado==='atrasada'?URG_ALERT:''}${tn(label||u.rotulo)}</span>`:'';
+function dueTag(x,opt={}){
   if(!x.due)return '';
-  if(x.startDate&&x.startDate!==x.due)return `<span class="${x.done?'tag':'due due-'+dueLvl(x.due)}">${tn(rangeLabel(x.startDate,x.due))}</span>`;
-  if(x.done)return `<span class="tag">${tn(fmtD(x.due))}</span>`;
-  const d=daysBetween(today(),x.due);
-  return `<span class="due due-${dueLvl(x.due)}">${tn(d<0?`atrasada · ${dueD(x.due)}`:d===0?'hoje':d===1?'amanhã':dueD(x.due))}</span>`;
+  if(x.done)return `<span class="tag">${tn(x.startDate&&x.startDate!==x.due?rangeLabel(x.startDate,x.due):fmtD(x.due))}</span>`;
+  const u=getUrgency(x.due,today(),x.dueTime),range=x.startDate&&x.startDate!==x.due?rangeLabel(x.startDate,x.due):'';
+  return urgPill(u,range&&u.estado!=='atrasada'?range:'',opt.sm)+(opt.noSr?'':`<span class="sr">${esc(u.ariaLabel)}</span>`);
 }
 const PRIO={1:'Alta',2:'Média',3:'Baixa'};
 function taskRow(x,showCategory=true){
-  const meta=`${showCategory?catChip(x.cat):''}${dueBtn(x)}${x.prio&&x.prio!=2?`<span class="prio p${x.prio}">${x.prio==1?'▲ Alta':'▽ Baixa'}</span>`:''}${hasRec(x.rec)?`<span class="tag rec">↻ ${esc(recLabel(x.rec))}</span>`:''}${goalOf(x.goalId)?`<span class="tag goal">◎ ${esc(goalOf(x.goalId).title)}</span>`:''}${x.notes?'<span class="muted small">· nota</span>':''}`;
+  const meta=`${showCategory?catChip(x.cat):''}${dueBtn(x)}${x.prio&&x.prio!=2?`<span class="prio p${x.prio}"${x.prio==1?` style="color:${areaVar(catOf(x.cat).c,'ink')}"`:''}>${x.prio==1?'▲ Alta':'▽ Baixa'}</span>`:''}${hasRec(x.rec)?`<span class="tag rec">↻ ${esc(recLabel(x.rec))}</span>`:''}${goalOf(x.goalId)?`<span class="tag goal">◎ ${esc(goalOf(x.goalId).title)}</span>`:''}${x.notes?'<span class="muted small">· nota</span>':''}`;
   return `<div class="row ${x.done?'done':''}" data-key="t:${x.id}">
     <button class="check" role="checkbox" aria-checked="${!!x.done}" aria-label="Concluir ${esc(x.title)}" data-act="task-toggle" data-id="${x.id}">${CHECK}</button>
     <div class="main"><button class="t" data-act="task-edit" data-id="${x.id}">${esc(x.title)}</button>
@@ -1495,7 +1532,7 @@ function goalsPanel(){
 function goalMeta(g,dd){
   const hs=S.habits.filter(h=>h.goalId===g.id&&!h.archived),ts=S.tasks.filter(x=>x.goalId===g.id);
   const per=PERN[g.period]||'';
-  const rec=isPer(g)?`<span class="gl-rec">${ic('sync',2.4)}Recorrente ${per}</span>`:`<span>Meta única</span>${dd?`<span><b class="due due-${dueLvl(dk(dd))} sm">até ${pad(dd.getDate())}/${pad(dd.getMonth()+1)}</b></span>`:''}`;
+  const rec=isPer(g)?`<span class="gl-rec">${ic('sync',2.4)}Recorrente ${per}</span>`:`<span>Meta única</span>${dd?`<span><b class="due due-${getUrgency(dk(dd),today()).estado} sm">até ${pad(dd.getDate())}/${pad(dd.getMonth()+1)}</b></span>`:''}`;
   const hab=hs.length?`<span>${hs.length>1?'Hábitos':'Hábito'}: ${hs.map(h=>tn(h.name)).join(', ')}</span>`:'<span>Sem hábito ligado</span>';
   const tk=ts.length?`<span>${ts.filter(x=>x.done).length}/${ts.length} tarefa${ts.length>1?'s':''}</span>`:'';
   const num=goalMode(g)==='manual'&&g.target>0?`<span>${tn(nf(gCur(g),gCur(g)%1?1:0)+' de '+nf(g.target,g.target%1?1:0)+(g.unit?' '+g.unit:''))}</span>`:'';
@@ -1528,7 +1565,7 @@ function tasksByCat(open){
   const sorter=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(a.prio||2)-(b.prio||2);
   h+=catGroups(open,x=>x.cat).map(gr=>{
     const items=[...gr.items].sort(sorter);const late=items.filter(x=>x.due&&x.due<t).length;
-    return `<div class="cg" data-key="cg:${gr.cat.id}" style="--gc:${cv(gr.cat.c)}"><div class="cg-h"><i></i>${esc(gr.cat.name)}<span class="mono">${items.length} aberta${items.length>1?'s':''}${late?` · <b style="color:var(--bad);font-weight:500">${late} atrasada${late>1?'s':''}</b>`:''}</span></div>
+    return `<div class="cg" data-key="cg:${gr.cat.id}" style="--gc:${cv(gr.cat.c)}"><div class="cg-h"><i></i>${esc(gr.cat.name)}<span class="mono">${items.length} aberta${items.length>1?'s':''}${late?` · <b style="color:var(--ink);font-weight:600">${late} atrasada${late>1?'s':''}</b>`:''}</span></div>
       <div class="list">${items.slice(0,5).map(x=>`<div class="row compact" data-key="t:${x.id}"><button class="check" role="checkbox" aria-checked="false" aria-label="Concluir ${esc(x.title)}" data-act="task-toggle" data-id="${x.id}">${CHECK}</button>
         <div class="main"><button class="t" data-act="task-edit" data-id="${x.id}">${esc(x.title)}</button></div>${goalOf(x.goalId)?`<span class="goalic" title="Meta: ${esc(goalOf(x.goalId).title)}">◎</span>`:''}${hasRec(x.rec)?`<span class="recic" title="${esc(recLabel(x.rec))}">↻</span>`:''}${x.prio==1?'<span class="prio p1" title="Prioridade alta">▲</span>':''}${dueTag(x)}</div>`).join('')}</div>
       ${items.length>5?`<button class="btn ghost small" data-act="task-go" data-c="${gr.cat.id}">+${items.length-5} em ${esc(gr.cat.name)}</button>`:''}</div>`}).join('');
@@ -1675,6 +1712,15 @@ function vHabitos(){
 }
 
 /* ---- Tarefas ---- */
+// "Mais tarde" e "Sem data" começam recolhidas; abrir ou fechar fica lembrado neste aparelho
+const TASK_FOLD=new Set(['later','none']);
+UI.taskFold=(()=>{try{const v=JSON.parse(localStorage.getItem('compasso:tarefas:recolhidas')||'null');if(Array.isArray(v))return new Set(v.filter(k=>TASK_FOLD.has(k)))}catch{}return new Set(TASK_FOLD)})();
+function taskSec(k,l,items,act,showCategory){
+  if(!items.length)return '';
+  const fold=TASK_FOLD.has(k),open=!fold||!UI.taskFold.has(k),n=`<span class="mono">${items.length}</span>`;
+  const head=fold?`<button type="button" class="group-h group-fold" data-key="gh:${k}" data-act="task-fold" data-s="${k}" aria-expanded="${open}">${l} ${n}</button>`:`<div class="group-h ${k==='late'?'late':''}" data-key="gh:${k}">${l} ${n}${act}</div>`;
+  return head+(open?`<div class="list" data-key="gl:${k}">${items.map(x=>taskRow(x,showCategory)).join('')}</div>`:'');
+}
 function vTarefas(){
   const all=S.tasks;const open=all.filter(x=>!x.done);
   let h=vhead(`${open.length} abertas · ${all.filter(x=>x.done&&x.doneAt&&x.doneAt.slice(0,10)>=dk(addD(new Date(),-6))).length} concluídas nos últimos 7 dias`,'Tarefas',`<button class="btn" data-act="category-new">${ic('plus')}Nova categoria</button><button class="btn primary" data-act="task-new">${ic('plus')}Nova tarefa</button>`);
@@ -1695,15 +1741,18 @@ function vTarefas(){
   const catCard=({cat,items})=>{
     const isUncat=cat.id==='__uncategorized';
     const tasks=UI.taskShow==='open'?items:shownDone.filter(x=>isUncat?!knownCats.has(x.cat):x.cat===cat.id);
-    const body=UI.taskShow==='open'?(()=>{const b=taskBuckets(tasks);const grp=(k,l,cls='')=>b[k].length?`<div class="group-h ${cls}" data-key="gh:${k}">${l} <span class="mono">${b[k].length}</span>${k==='late'&&!isUncat?lateBtn(b[k].length,cat.id):''}</div><div class="list" data-key="gl:${k}">${b[k].map(x=>taskRow(x,false)).join('')}</div>`:'';return grp('late','Atrasadas','late')+grp('today','Hoje')+grp('week','Próximos 7 dias')+grp('later','Mais adiante')+grp('none','Sem prazo')})():tasks.length?`<div class="list">${tasks.map(x=>taskRow(x,false)).join('')}</div>`:'';
+    const body=UI.taskShow==='open'?(()=>{const b=taskBuckets(tasks);return TASK_SECS.map(([k,l])=>taskSec(k,l,b[k],k==='late'&&!isUncat?lateBtn(b[k].length,cat.id):'',false)).join('')})():tasks.length?`<div class="list">${tasks.map(x=>taskRow(x,false)).join('')}</div>`:'';
     return `<article class="task-list-card" data-key="tc:${cat.id}" ${!isUncat?`data-cat="${esc(cat.id)}"`:''}><div class="task-list-head"><h2 class="task-list-title" style="--task-cat:${cv(cat.c)}"><i></i>${esc(cat.name)} <span class="mono">${items.length}</span></h2>${!isUncat?`<button class="iconbtn" aria-label="Nova tarefa em ${esc(cat.name)}" title="Nova tarefa nesta categoria" data-act="qa-cat" data-c="${cat.id}">${ic('plus')}</button>`:''}</div>${body||`<div class="empty task-empty">Nenhuma tarefa ${UI.taskShow==='open'?'aberta':'concluída'} nesta categoria.</div>`}</article>`;
   };
   const isOpen=UI.taskShow==='open',shownOf=g=>isOpen?g.items.length:shownDone.filter(x=>g.cat.id==='__uncategorized'?!knownCats.has(x.cat):x.cat===g.cat.id).length;
   // com "Todas", categorias sem tarefas viram uma linha discreta no fim (com atalho para criar)
   const full=UI.taskCat==='all'?groups.filter(g=>shownOf(g)):groups,vazias=UI.taskCat==='all'?groups.filter(g=>!shownOf(g)&&g.cat.id!=='__uncategorized'):[];
   if(isOpen&&UI.taskGroup==='due'&&list.length){
-    const b=taskBuckets(list),col=(k,l,c)=>b[k].length?`<article class="task-list-card" data-key="tb:${k}"><div class="task-list-head"><h2 class="task-list-title" style="--task-cat:${c}"><i></i>${l} <span class="mono">${b[k].length}</span></h2>${k==='late'?lateBtn(b[k].length):''}</div><div class="list">${b[k].map(x=>taskRow(x,true)).join('')}</div></article>`:'';
-    return h+`<div class="task-board">${col('late','Atrasadas','var(--due-red)')}${col('today','Hoje','var(--due-red)')}${col('week','Próximos 7 dias','var(--due-yellow)')}${col('later','Mais adiante','var(--due-green)')}${col('none','Sem prazo','var(--line-2)')}</div>`;
+    // por prazo: as mesmas seções, com o ponto neutro da urgência; a de hoje aparece mesmo vazia
+    const b=taskBuckets(list),dot={late:'var(--urg-fill-bg)',today:'var(--urg-today-bg)',tomorrow:'var(--ink)',week:'var(--ink)',next:'var(--urg-soft-border)',later:'var(--ink-3)',none:'var(--line-2)'};
+    const col=(k,l)=>{const fold=TASK_FOLD.has(k)&&b[k].length,open=!fold||!UI.taskFold.has(k);if(!b[k].length&&k!=='today')return '';
+      return `<article class="task-list-card" data-key="tb:${k}"><div class="task-list-head">${fold?`<button type="button" class="task-list-title group-fold" data-act="task-fold" data-s="${k}" aria-expanded="${open}" style="--task-cat:${dot[k]}"><i></i>${l} <span class="mono">${b[k].length}</span></button>`:`<h2 class="task-list-title" style="--task-cat:${dot[k]}"><i></i>${l} <span class="mono">${b[k].length}</span></h2>`}${k==='late'?lateBtn(b[k].length):''}</div>${!b[k].length?'<div class="empty task-empty">Nada para hoje.</div>':open?`<div class="list" data-key="tl:${k}">${b[k].map(x=>taskRow(x,true)).join('')}</div>`:''}</article>`};
+    return h+`<div class="task-board">${TASK_SECS.map(([k,l])=>col(k,l)).join('')}</div>`;
   }
   if(!full.length)h+=emptyBox('check',isOpen?'Tudo em dia':'Nada concluído ainda',isOpen?`Nenhuma tarefa aberta${UI.taskCat!=='all'?' nesta categoria':''}.`:'As tarefas concluídas aparecem aqui.',isOpen?emptyBtn('task-new','Nova tarefa'):'');
   else h+=`<div class="task-board">${full.map(catCard).join('')}</div>`;

@@ -127,7 +127,7 @@ function openPop(anchor,html,label){
 }
 function whenMenu(ids,opt={}){
  const one=ids.length===1?S.tasks.find(x=>x.id===ids[0]):null,cur=one?.due||'';
- const rows=whenOptions().map(([l,v])=>`<button role="menuitemradio" aria-checked="${v===cur}" data-act="when-set" data-v="${v}" data-ids="${ids.join(',')}"><i class="due-${dueLvl(v)}"></i><span>${l}</span><em>${fmtD(v)}</em></button>`).join('');
+ const rows=whenOptions().map(([l,v])=>`<button role="menuitemradio" aria-checked="${v===cur}" data-act="when-set" data-v="${v}" data-ids="${ids.join(',')}"><i class="due-dot due-${getUrgency(v,today()).estado}"></i><span>${l}</span><em>${fmtD(v)}</em></button>`).join('');
  const prio=one?`<div class="pop-seg" role="group" aria-label="Prioridade">${[[1,'▲ Alta'],[2,'Média'],[3,'▽ Baixa']].map(([p,l])=>`<button aria-pressed="${(+one.prio||2)===p}" data-act="prio-set" data-id="${one.id}" data-p="${p}">${l}</button>`).join('')}</div>`:'';
  const none=one?.due&&!hasRec(one.rec)?`<button role="menuitem" data-act="when-set" data-v="" data-ids="${ids.join(',')}"><i></i><span>Sem prazo</span></button>`:'';
  return `${opt.title?`<div class="pop-t">${esc(opt.title)}</div>`:''}${rows}<label class="pop-date"><i></i><span>Outra data</span><input type="date" data-ids="${ids.join(',')}" value="${esc(cur)}" aria-label="Escolher data"></label>${none}${prio}`;
@@ -157,7 +157,8 @@ document.addEventListener('keydown',e=>{
 },true);
 function dueBtn(x){
  if(x.done)return dueTag(x);
- return `<button class="due-btn ${x.due?'':'is-none'}" data-act="task-when" data-id="${x.id}" aria-haspopup="menu" aria-label="Prazo e prioridade de ${esc(x.title)}" title="Mudar prazo ou prioridade">${x.due?dueTag(x):`${ic('cal')}<span>Prazo</span>`}</button>`;
+ const u=x.due?getUrgency(x.due,today(),x.dueTime):null;
+ return `<button class="due-btn ${x.due?'':'is-none'}" data-act="task-when" data-id="${x.id}" aria-haspopup="menu" aria-label="${u?esc(u.ariaLabel)+'. ':''}Mudar prazo e prioridade de ${esc(x.title)}" title="Mudar prazo ou prioridade">${x.due?dueTag(x,{noSr:true}):`${ic('cal')}<span>Prazo</span>`}</button>`;
 }
 const lateBtn=(n,c='')=>n>1?`<button class="late-all" data-act="when-late" ${c?`data-c="${esc(c)}"`:''}>Reagendar</button>`:'';
 // atalhos de data no formulário completo
@@ -168,5 +169,6 @@ document.addEventListener('input',e=>{if(e.target.id==='f-due')formWhenSync()});
 const taskModalBase=taskModal;
 taskModal=(...a)=>{taskModalBase(...a);formWhenSync()};
 
+A['task-fold']=d=>{const f=UI.taskFold;f.has(d.s)?f.delete(d.s):f.add(d.s);try{localStorage.setItem('compasso:tarefas:recolhidas',JSON.stringify([...f]))}catch{};render()};
 A['task-group']=d=>{UI.taskGroup=d.g;try{localStorage.setItem('compasso:taskgroup',d.g)}catch{};quietRender()};
 try{UI.taskGroup=localStorage.getItem('compasso:taskgroup')||'cat'}catch{UI.taskGroup='cat'}

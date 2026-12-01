@@ -105,8 +105,9 @@ A['habit-toggle']=(d,el)=>{
  toggleHabit(d.id,d.k);
 };
 
-// Keep the original dueLvl()/dueTag() thresholds and the original badge palette.
-// Event dates use the same existing badge component; category colors stay separate.
+// Event dates use the neutral deadline pill (getUrgency, same 5/7/8 limits); category colors stay separate.
+// Events never become "late": a past date is plain secondary text.
+function compassoEventUrgency(key){const u=getUrgency(key,today());return u.estado==='atrasada'?{estado:'passado',rotulo:fmtD(key),ariaLabel:`Evento em ${fmtD(key)}, já passou`}:u}
 const compassoAgendaDayOriginal=agendaDay;
 agendaDay=(key,label)=>{
  const t=compassoTemplate(compassoAgendaDayOriginal(key,label));
@@ -114,8 +115,8 @@ agendaDay=(key,label)=>{
   if(!row.querySelector('[data-act="event-edit"],a[href]'))return;
   const source=row.querySelector('.src');if(!source)return;
   const event=S.events.find(e=>e.id===row.querySelector('[data-act="event-edit"]')?.dataset.id);const deadline=event?.endDate||event?.date||key;
-  const badge=compassoTemplate(dueTag({due:deadline}).replace('atrasada','atrasado')).content.firstElementChild;
-  if(badge){badge.classList.add('sm');badge.dataset.deadline=deadline;badge.setAttribute('aria-label','Prazo do evento: '+fmtD(deadline));source.append(' · ',badge);}
+  const u=compassoEventUrgency(deadline),badge=compassoTemplate(urgPill(u,'',true)).content.firstElementChild;
+  if(badge){badge.dataset.deadline=deadline;badge.removeAttribute('aria-hidden');badge.setAttribute('aria-label','Prazo do evento: '+u.ariaLabel);source.append(' · ',badge);}
  });return t.innerHTML;
 };
 function compassoEventTimeBadges(html){
@@ -123,7 +124,7 @@ function compassoEventTimeBadges(html){
  t.content.querySelectorAll('.cday[data-k],.sd').forEach(day=>{
   const key=day.dataset.k||day.querySelector('.sd-h')?.dataset.k;if(!key)return;
   day.querySelectorAll('.ci:not(.task):not(.plan)>.mono,.si[data-act="event-edit"]>.mono,.si[href]>.mono').forEach(time=>{
-   time.className='due sm due-'+dueLvl(key);time.dataset.deadline=key;
+   time.className='due sm due-'+compassoEventUrgency(key).estado;time.dataset.deadline=key;
   });
  });return t.innerHTML;
 }
