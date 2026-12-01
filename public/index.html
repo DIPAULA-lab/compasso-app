@@ -468,7 +468,6 @@ details.tbl td,details.tbl th{padding:4px 12px 4px 0;text-align:left;border-bott
 .set input{width:100%}
 .conn-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;flex-wrap:wrap}
 .conn-row b{font-weight:600}
-.cat-edit{display:grid;grid-template-columns:1fr 120px 32px;gap:6px;align-items:center}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;background:var(--surface);color:var(--ink);padding:11px 18px;border-radius:99px;font-size:14px;font-weight:500;box-shadow:var(--shadow);max-width:min(calc(100% - 32px),calc(var(--app-max) - 32px))}
 
 /* Home: rings, widgets, goals, groups, two-week strip */
@@ -946,6 +945,7 @@ const I={
   settings:'<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0a2.34 2.34 0 0 0 3.319 1.915a2.34 2.34 0 0 1 2.33 4.033a2.34 2.34 0 0 0 0 3.831a2.34 2.34 0 0 1-2.33 4.033a2.34 2.34 0 0 0-3.319 1.915a2.34 2.34 0 0 1-4.659 0a2.34 2.34 0 0 0-3.32-1.915a2.34 2.34 0 0 1-2.33-4.033a2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
   'moon-star':'<path d="M18 5h4"/><path d="M20 3v4"/><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
+  layers:'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
   moon:'<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
 };
 const ic=(n,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
@@ -2136,7 +2136,7 @@ window.addEventListener('compasso:cloud',()=>{
   schedule();
 });
 function settingsModal(){
-  UI.catDraft=catList().map(c=>({...c}));UI.connDraft=null;
+  UI.connDraft=null;UI.wtDraft='';
   renderSettings();
   const L=window.CompassoLocal;
   if(L&&L.server)L.server.refresh().then(()=>{if($('#sheet form[data-form="settings"]')){readCatDraft();renderSettings()}}).catch(()=>{});
@@ -2145,10 +2145,10 @@ function settingsModal(){
 function renderSettings(){
   openModal(`<h2>Ajustes</h2><form class="form" data-form="settings">
    <div class="lbl">Categorias (tarefas, eventos e metas)</div>
-   ${UI.catDraft.map((c,i)=>`<div class="cat-edit"><input type="text" id="cat-n-${i}" value="${esc(c.name)}" aria-label="Nome da categoria"><select id="cat-c-${i}" aria-label="Cor">${AREA_COLORS.map(([id,n])=>`<option value="${id}" ${areaColorId(c)===id?'selected':''}>${n}</option>`).join('')}</select><button type="button" class="iconbtn" aria-label="Remover" data-act="cat-del" data-i="${i}">${ic('x')}</button></div>`).join('')}
-   <div><button type="button" class="btn" data-act="cat-add">${ic('plus')}Categoria</button></div>
+   <div class="cat-list">${catList().map(c=>`<button type="button" class="cat-row" data-act="category-edit" data-id="${esc(c.id)}" aria-label="Editar categoria ${esc(c.name)}"><span class="area-pill" style="--ap:${areaVar(c,'pill')};--ai:${areaVar(c,'ink')}">${lucide(areaIconOf(c))}</span><span class="cat-row-n">${esc(c.name)}</span>${ic('right')}</button>`).join('')}</div>
+   <div><button type="button" class="btn" data-act="category-new" data-from="settings">${ic('plus')}Categoria</button></div>
    <div class="field"><span class="lbl" id="f-theme-l">Aparência</span><div class="seg" role="group" aria-labelledby="f-theme-l">${THEMES.map(([v,l])=>`<button type="button" aria-pressed="${getTheme()===v}" data-act="theme-set" data-v="${v}">${l}</button>`).join('')}</div><input type="hidden" id="f-theme" value="${getTheme()}"></div>
-   <div class="frow" style="max-width:480px"><div class="field"><label for="f-wt">Meta de treinos por semana</label><input type="number" id="f-wt" min="1" max="14" value="${weekTarget()}"></div>
+   <div class="frow" style="max-width:480px"><div class="field"><label for="f-wt">Meta de treinos por semana</label><input type="number" id="f-wt" min="1" max="14" value="${UI.wtDraft||weekTarget()}"></div>
    </div>
    ${localPanel()}
    <div class="sheet-foot"><div class="r"><button type="button" class="btn" data-act="close">Cancelar</button><button type="submit" class="btn primary">Salvar</button></div></div></form>`);
@@ -2198,7 +2198,8 @@ async function saveConn(d){
 }
 function rerenderSettings(){if($('#sheet form[data-form="settings"]')){readCatDraft();renderSettings()}}
 // a cor só é regravada se a pessoa trocar: número antigo com a mesma cor v4 fica como está
-function readCatDraft(){UI.catDraft=UI.catDraft.map((c,i)=>{const v=fv('cat-c-'+i);return {...c,name:fv('cat-n-'+i)||c.name,c:v&&v!==areaColorId(c)?v:c.c}});readConnDraft()}
+// as categorias agora se editam no seletor (categoryModal), que grava na hora; aqui só sobra o rascunho das conexões
+function readCatDraft(){readConnDraft()}
 
 /* ---- workout modal ---- */
 function workoutModal(w,date,mode){
@@ -2389,7 +2390,6 @@ const A={
   'st-per':d=>{UI.stPer=d.v;quietRender()},'st-type':d=>{UI.stType=d.v;quietRender()},'ex-pick':d=>{UI.exSel=d.v;quietRender()},
   'rhy-hide':d=>{try{localStorage.setItem('compasso:rhythm-hide',JSON.stringify([...rhyHidden(),d.id].slice(-40)))}catch{}quietRender()},'pw-nav':d=>{UI.progOff=+d.d===0?0:(UI.progOff||0)+(+d.d);quietRender()},'plan-edit':d=>planModal((S.plans||[]).find(x=>x.id===d.id)),'plan-del':d=>delUndo('plans',d.id,'Treino recorrente excluído'),
   'plan-log':d=>planLog((S.plans||[]).find(x=>x.id===d.id),d.k),
-  'cat-add':()=>{readCatDraft();const used=UI.catDraft.map(c=>areaColorId(c));const c=AREA_IDS.find(i=>!used.includes(i))||'azul';UI.catDraft.push({id:'c'+uid(),name:'Nova categoria',c});renderSettings()},
   'g-connect':()=>{const L=window.CompassoLocal;if(!L)return;L.google.connect().then(()=>{toast('Google Calendar conectado');if($('#sheet form[data-form="settings"]')){readCatDraft();renderSettings()}}).catch(e=>toast(e.message||'Não foi possível conectar ao Google'))},
   'lc-export':()=>{window.CompassoLocal&&window.CompassoLocal.download()},
   'lc-import':()=>{const L=window.CompassoLocal;if(!L)return;const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
@@ -2403,7 +2403,6 @@ const A={
   'sv-authorize':async()=>{const L=window.CompassoLocal;if(!L||!L.server)return;const id=fv('f-svid'),sec=fv('f-svsec'),st=(L.server.info()||{}).strava||{};
     try{if(sec||id!==st.clientId||!st.hasCredentials)await L.server.saveStrava(id,sec);L.server.authorizeStrava()}catch(e){toast(e.message||'Não foi possível salvar o Strava.')}},
   'sv-disconnect':()=>{const L=window.CompassoLocal;if(!L||!L.server)return;L.server.disconnectStrava().then(()=>{SV.off=true;SV.err=null;SV.at=0;schedule();toast('Strava desconectado.');rerenderSettings()}).catch(e=>toast(e.message))},
-  'cat-del':d=>{readCatDraft();UI.catDraft.splice(+d.i,1);renderSettings()},
 };
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');
@@ -2443,7 +2442,7 @@ document.addEventListener('submit',async e=>{
   if(k==='goal'){const old=S.goals.find(x=>x.id===id)||{};const tg=fv('f-target');
     const per=fv('f-period')||old.period||'none';const cv0=document.getElementById('f-current')?(+fv('f-current')||0):(old.id?gCur(old):0);const prog={...(old.prog||{})};if(per!=='none')prog[perRange(per).key]=cv0;
     put('goals',id,{mode:fv('f-mode')||(old.id?goalMode(old):'manual'),start:fv('f-start')||String(old.start||old.createdAt||now).slice(0,10),title:fv('f-title'),cat:fv('f-cat')||old.cat||catList()[0].id,period:per,prog,deadline:per==='none'?fv('f-deadline'):'',current:per==='none'?cv0:(+old.current||0),target:tg===''?(document.getElementById('f-target')?null:(old.target??null)):+tg,unit:document.getElementById('f-unit')?fv('f-unit'):(old.unit||''),notes:document.getElementById('f-notes')?fv('f-notes'):(old.notes||''),done:!!(document.getElementById('f-done')||{}).checked,createdAt:old.createdAt||now})}
-  if(k==='settings'){applyTheme(fv('f-theme')||getTheme());const sk=document.getElementById('f-skey');if(sk&&sk.value.trim()&&window.CompassoLocal)window.CompassoLocal.strava.setKey(sk.value);readCatDraft();saveConn(UI.connDraft);putMeta('categories',{items:UI.catDraft.filter(c=>c.name)});putMeta('settings',{...S.settings,workoutTarget:clamp(+fv('f-wt')||4,1,14)})}
+  if(k==='settings'){applyTheme(fv('f-theme')||getTheme());const sk=document.getElementById('f-skey');if(sk&&sk.value.trim()&&window.CompassoLocal)window.CompassoLocal.strava.setKey(sk.value);saveConn(UI.connDraft);UI.wtDraft='';putMeta('settings',{...S.settings,workoutTarget:clamp(+fv('f-wt')||4,1,14)})}
   if(k==='workout'){readDraft();const w=UI.draft;
     const exs=w.type==='strength'?w.exercises.filter(e=>e.name.trim()).map(e=>({name:e.name.trim(),sets:(e.sets||[]).filter(s=>s.reps!==''||s.kg!=='').map(s=>({reps:s.reps===''?'':+s.reps,kg:s.kg===''?'':+s.kg}))})):[];
     if(UI.draftMode==='plan'){
@@ -2502,7 +2501,7 @@ function vProgresso(){const s=UI.prSub||'resumo';
 A.sub=d=>{UI[d.k]=d.v;quietRender();window.scrollTo(0,0)};
 A['add-menu']=()=>{const it=(act,icon,t,sub,date)=>`<button type="button" class="add-it" data-act="${act}"${date?` data-date="${UI.calSel}"`:''}><span class="add-ic">${ic(icon)}</span><b>${t}</b><small>${sub}</small></button>`;
   openModal(`<div class="add-h"><h2>Adicionar</h2><button type="button" class="add-x" data-act="close" aria-label="Fechar">${ic('x')}</button></div><div class="add-grid">
-  ${it('task-new','tasks','Tarefa','Algo para fazer',1)}${it('habit-new','habits','Hábito','Uma rotina')}${it('event-new','cal','Compromisso','Um horário',1)}${it('goal-new','flag','Meta','Um alvo')}</div>`)};
+  ${it('task-new','tasks','Tarefa','Algo para fazer',1)}${it('habit-new','habits','Hábito','Uma rotina')}${it('event-new','cal','Compromisso','Um horário',1)}${it('goal-new','flag','Meta','Um alvo')}${it('category-new','layers','Categoria','Cor e ícone').replace('class="add-it"','class="add-it add-wide"')}</div>`)};
 A['bf-go']=d=>{
   if(d.t==='__treinos')return switchView('treinos');
   const go=()=>{const h=[...document.querySelectorAll('.dp .dp-sec h3')].find(x=>x.textContent.trim().startsWith(d.t));if(!h)return;
@@ -2646,6 +2645,16 @@ main{padding-bottom:calc(12px + 62px + 36px + 24px + env(safe-area-inset-bottom,
 /* pílula de área: fundo pill, texto e ícone em ink (41×28, raio 14, ícone Lucide 16) */
 .area-pill{display:inline-flex;align-items:center;justify-content:center;flex:none;width:41px;height:28px;border-radius:14px;background:var(--ap,var(--fill));color:var(--ai,var(--ink))}
 .area-pill svg{display:block;width:16px;height:16px}
+/* Ajustes › Categorias: cada área numa linha (pílula da área, nome e seta); o toque abre o seletor de cor e ícone */
+.cat-list{display:flex;flex-direction:column}
+.cat-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:17px;font-weight:500;text-align:left;cursor:pointer;transition:transform var(--m-fast) var(--ez)}
+.cat-row+.cat-row{border-top:.5px solid var(--line-2)}
+.cat-row-n{flex:1;min-width:0;overflow-wrap:anywhere}
+.cat-row>svg{width:20px;height:20px;flex:none;color:var(--ink-3)}
+.cat-row:active{transform:scale(.98)}
+.cat-row:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:12px}
+/* menu do +: a quinta opção (Categoria) ocupa a linha inteira */
+.add-it.add-wide{grid-column:1/-1}
 /* seletor de cor da área: 16 amostras (a cor base), alvo de 44px */
 .sw-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px 0;justify-items:center}
 .sw{position:relative;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--sw);cursor:pointer;transition:transform var(--m-fast) var(--ez)}
