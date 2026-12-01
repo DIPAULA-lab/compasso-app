@@ -413,7 +413,7 @@ function buildEnergy(){
     const mk=(len,w,color,op,shift)=>{const e=document.createElementNS(ns,'ellipse');
       Object.entries({cx:o.cx,cy:o.cy,rx:o.rx,ry:o.ry,pathLength:100,'stroke-dasharray':`${len} ${100-len}`,'stroke-width':w,stroke:color,opacity:op,fill:'none','stroke-linecap':'round',transform:`${shift?'translate(0 -.45) ':''}rotate(${o.rot} ${o.cx} ${o.cy})`}).forEach(([k,v])=>e.setAttribute(k,v));
       grp.append(e);return{e,len}};
-    pu.parts=SWELL.map(l=>mk(l.len,l.w,'#000',1,false));
+    pu.parts=SWELL.map(l=>mk(l.len,l.w,'currentColor',1,false));
   });
 }
 function startEnergy(){
