@@ -20,11 +20,12 @@ function compassoAnnounce(text){
   const live=document.getElementById('sr-live');if(!live)return;
   live.textContent='';setTimeout(()=>{live.textContent=text;setTimeout(()=>{if(live.textContent===text)live.textContent=''},4000)},60);
 }
-/* física: partículas sobem 25–35% da altura da tela no centro do leque e terminam dentro de celebrate ms.
-   g = 2,96·H px/s² e v0 = 1,33·H px/s × [0,88; 1,05] → pico de v²/2g ≈ 23–33% de H (H = altura da janela). */
+/* física: no centro do leque as partículas sobem 23–33% da altura da tela, com o pico perto de 0,6 s, e caem até o fim.
+   g = 1,67·H px/s² e v0 = 1,0·H px/s × [0,88; 1,05] → pico de v²/2g = 0,3·f²·H (H = altura da janela).
+   Nas bordas do leque (±55°) sobem menos. Aos 1600 ms estão abaixo da origem e já sumiram pelo fade. */
 function compassoConfetti(x,y,colors){
   const M=COMPASSO_MOTION.duration,D=M.celebrate,F=M.celebrateFade,n=(navigator.hardwareConcurrency||8)<=4?40:M.celebrateParticles;
-  const dpr=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight,g=2.96*H,v0=1.33*H;
+  const dpr=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight,g=1.67*H,v0=1*H;
   const canvas=document.createElement('canvas');canvas.className='confetti';canvas.setAttribute('aria-hidden','true');
   canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);document.body.append(canvas);
   const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
