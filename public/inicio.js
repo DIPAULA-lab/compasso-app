@@ -7,6 +7,8 @@ const T=MO.duration,EZ=MO.easing;
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const Q=new URLSearchParams(location.search);
 const STILL=Q.has('still');
+// tela opcional de prova social, atrás da flag (?prova=1); sem ela a trilha segue com as 7 telas
+const PROVA=Q.get('prova')==='1';
 // no app (public/inicio.html) a trilha envia o link de verdade pela página do Compasso; na prévia nada sai daqui
 const APP=!!window.COMPASSO_INICIO;
 const calm=()=>STILL||RM.matches;
@@ -435,7 +437,7 @@ function stopEnergy(now){
 
 /* ---------- navegação ---------- */
 const top=$('#top'),cta=$('#cta'),skip=$('#skip'),logo=$('#logo');
-const SCR={w:$('#s-w'),a:$('#s-a'),b:$('#s-b'),c:$('#s-c'),d:$('#s-d'),e:$('#s-e'),f:$('#s-f')};
+const SCR={w:$('#s-w'),a:$('#s-a'),b:$('#s-b'),c:$('#s-c'),d:$('#s-d'),e:$('#s-e'),p:$('#s-p'),f:$('#s-f')};
 function chrome(name){
   top.classList.toggle('on',name!=='w'&&name!=='e');
   skip.classList.toggle('off',name==='f');
@@ -894,7 +896,7 @@ function organize(){
   // se ainda havia ícone por aparecer, ele termina de aparecer já flutuando
   $$('#chips .chip').forEach(c=>c.getAnimations().forEach(a=>{if(!(window.CSSAnimation&&a instanceof CSSAnimation))a.finish()}));
   wander();
-  setTimeout(()=>{organize.busy=false;if(alive(id))go('f',{keepChips:true})},calm()?0:120);
+  setTimeout(()=>{organize.busy=false;if(alive(id))go(PROVA?'p':'f',{keepChips:!PROVA})},calm()?0:120);
 }
 let wanderRAF=0;
 function stopWander(){cancelAnimationFrame(wanderRAF);wanderRAF=0}
@@ -1001,6 +1003,7 @@ const ENTER={
   c:(id,dir,cont)=>{renderC();const d=enterStd(SCR.c,cont),secs=$$('#c-list .sec');secs.forEach((s,i)=>riseIn(s,(calm()?0:d+300)+i*90));revealCta(d+300+secs.length*90+450)},
   d:()=>{renderD();const d=enterStd(SCR.d),secs=$$('#d-list .sec');secs.forEach((s,i)=>riseIn(s,(calm()?0:d+300)+i*90));revealCta(d+300+secs.length*90+450)},
   e:id=>enterE(id),
+  p:()=>{const d=enterStd(SCR.p);fadeIn($('.src',SCR.p),d+360);revealCta(d+900)},
   f:()=>enterF()
 };
 
@@ -1017,9 +1020,10 @@ cta.addEventListener('click',()=>{
   else if(c==='c'){commitEdits();go(chosen().length?'d':'e')}
   else if(c==='d')go('e');
   else if(c==='e')organize();
+  else if(c==='p')go('f');
 });
 $('#back').addEventListener('click',()=>{
-  const c=st.cur,back=chosen().length?'d':st.sel.size?'c':'a',to={a:'w',b:'a',c:'b',d:'c',e:back,f:back}[c];
+  const c=st.cur,back=chosen().length?'d':st.sel.size?'c':'a',to={a:'w',b:'a',c:'b',d:'c',e:back,p:back,f:back}[c];
   if(to)go(to,{dir:-1});
 });
 skip.addEventListener('click',()=>go('f'));

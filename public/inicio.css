@@ -244,6 +244,10 @@ button{cursor:pointer;touch-action:manipulation}
 .radio i::after{content:"";width:9px;height:5px;border-left:1.6px solid var(--on-a);border-bottom:1.6px solid var(--on-a);transform:translateY(-1px) rotate(-45deg) scale(0);transition:transform 360ms cubic-bezier(.34,1.56,.64,1)}
 .radio[aria-checked="true"] i::after{transform:translateY(-1px) rotate(-45deg) scale(1)}
 
+/* Prova social (opcional): fonte em 12px, cinza */
+.sub.src{font-size:12px}
+.sub.src i{font-style:italic}
+
 /* Perfeito */
 .perfect{position:absolute;left:0;right:0;top:290px;text-align:center}
 .ttl-e{font-size:20px;line-height:24px;white-space:nowrap}
