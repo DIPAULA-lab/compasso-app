@@ -52,7 +52,8 @@
 .dp-col+.dp-col{padding-left:32px;border-left:1px solid var(--line)}
 .dp-sec-h{display:flex;align-items:center;justify-content:space-between;min-height:30px;margin-bottom:6px}
 .dp-sec-h h3{font-family:var(--f-display);font-size:17px;font-weight:700;letter-spacing:-.01em}
-.dp-sec-h .mono{margin-left:3px;font-size:13px;font-weight:600;color:var(--ink-3)}
+/* contagem da seção: bolinha preta à direita, como no Figma */
+.dp-badge{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:auto;padding:0 6px;border-radius:11px;background:var(--ink);color:var(--bg);font-family:var(--f-num);font-size:12px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums lining-nums}
 .dp-sec-h .iconbtn{width:28px;height:28px;background:none}
 .dp-sec-h .iconbtn:hover{background:var(--fill)}
 .dp-empty{margin:6px 0;font-size:14px;color:var(--ink-3)}

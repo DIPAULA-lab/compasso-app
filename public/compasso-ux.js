@@ -117,10 +117,12 @@ function saveCategory(){
  if(UI.catFrom==='settings'){UI.catFrom='';renderSettings();toast(msg);return true}
  closeModal();toast(msg);return true;
 }
-// Ajustes guarda o que ainda não foi salvo (conexões e meta de treinos) antes de abrir o seletor
-function settingsStash(){if(!$('#sheet form[data-form="settings"]'))return;readCatDraft();const w=document.getElementById('f-wt');if(w)UI.wtDraft=w.value}
+// Ajustes guarda o que ainda não foi salvo (conexões) antes de abrir o seletor
+function settingsStash(){if($('#sheet form[data-form="settings"]'))readCatDraft()}
 A['category-new']=d=>{const from=d&&d.from==='settings'?'settings':'';if(from)settingsStash();categoryModal(null,from)};
 A['category-edit']=d=>{const c=catList().find(x=>x.id===d.id);if(!c)return;settingsStash();categoryModal(c,'settings')};
+// Resumo › Consistência por área: troca a área mostrada
+A['cons-area']=d=>{UI.consArea=d.v;quietRender()};
 A['settings-back']=()=>{UI.catFrom='';renderSettings()};
 // excluir: o mesmo "Confirmar exclusão" dos outros formulários; as tarefas da área ficam sem categoria, como antes
 A['cat-arm']=(d,el)=>{

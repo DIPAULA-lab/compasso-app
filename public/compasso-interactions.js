@@ -15,8 +15,8 @@ function compassoPlaceSegInd(seg){
  let ind=seg.querySelector(':scope>.seg-ind');
  if(!ind){ind=document.createElement('i');ind.className='seg-ind';ind.setAttribute('aria-hidden','true');ind.setAttribute('data-persist','');seg.prepend(ind);}
  const on=seg.querySelector(':scope>button[aria-pressed="true"]');
- if(!on||!on.offsetWidth){ind.style.visibility='hidden';return;}
- ind.style.visibility='';
+ if(!on||!on.offsetWidth){ind.style.visibility='hidden';seg.classList.remove('has-ind');return;}
+ ind.style.visibility='';seg.classList.add('has-ind');
  const x=on.offsetLeft,w=on.offsetWidth,placed=!!ind.dataset.x;
  if(ind.dataset.x===String(x)&&ind.dataset.w===String(w))return;
  const cs=getComputedStyle(ind),from={transform:cs.transform,width:cs.width};
@@ -24,7 +24,11 @@ function compassoPlaceSegInd(seg){
  ind.style.width=w+'px';ind.style.transform=`translateX(${x}px)`;ind.dataset.x=x;ind.dataset.w=w;
  if(placed&&motionOK())compassoSegAnim.set(ind,ind.animate([from,{transform:`translateX(${x}px)`,width:w+'px'}],{duration:COMPASSO_MOTION.duration.selection,easing:COMPASSO_MOTION.easing.standard}));
 }
-const compassoPlaceSegs=()=>document.querySelectorAll('.nav-seg').forEach(compassoPlaceSegInd);
+const compassoPlaceSegs=()=>document.querySelectorAll('.seg').forEach(compassoPlaceSegInd);
+// segmentados fora do render (Ajustes, formulários): reposiciona quando um aparece ou quando aria-pressed muda
+{let queued=false;const touches=m=>m.type==='attributes'?m.target.parentElement?.classList.contains('seg'):[...m.addedNodes].some(n=>n.nodeType===1&&!n.classList.contains('seg-ind')&&(n.matches('.seg')||n.querySelector('.seg')));
+ new MutationObserver(ms=>{if(queued||!ms.some(touches))return;queued=true;requestAnimationFrame(()=>{queued=false;compassoPlaceSegs()})})
+  .observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed']});}
 // chamado ao fim de cada render, no resize e quando as fontes carregam, junto com o marcador da barra
 placeNavInd=()=>{compassoPlaceNavInd();compassoPlaceSegs();};
 function compassoPlaceNavInd(){

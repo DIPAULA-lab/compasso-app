@@ -78,5 +78,12 @@
 .dp-sub{font-size:11px}
 /* a área da tarefa é a mesma em Tarefas, na Agenda e no plano do dia: ponto de 8px e o nome em 11px ink-3 */
 .dp-sub .chip,.row .meta .chip{font-size:11px;color:var(--ink-3)}
-.dp-sub .chip i,.row .meta .chip i{width:8px;height:8px}
+/* ícone Lucide da área no lugar do ponto: tarefas, hábitos, metas, grupos e filtros */
+.chip i.chip-ic,.fchip i.chip-ic,.dp-sub .chip i.chip-ic,.row .meta .chip i.chip-ic,.task-list-title i.chip-ic,.gl-c i.chip-ic{display:inline-flex;width:auto;height:auto;border-radius:0;background:none!important;flex:none}
+.chip-ic svg{display:block}
+.chip{gap:4px}
+.gl-c{display:inline-flex;align-items:center;gap:6px}
 @media (prefers-reduced-motion:reduce){.hb-bar i{transition:none}.hb-pages{scroll-behavior:auto}}
+/* chips com o ícone da área (Consistência por área): no selecionado, o ícone vai para a cor do fundo */
+.st-types .fchip i.chip-ic{width:auto;height:auto;border-radius:0;background:none!important}
+.st-types .fchip[aria-pressed="true"] i.chip-ic{background:none!important;color:var(--bg)!important}

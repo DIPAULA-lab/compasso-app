@@ -624,9 +624,12 @@ h1,h2,h3{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 
 /* Barra do topo: logo à esquerda */
 /* cabeçalho: tema e ajustes só com ícone (24, traço 2, em ink), alvo de 44 sem fundo, borda nem sombra */
-.side-foot{gap:4px;margin-right:-10px}
-.hd-ic{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--ink);cursor:pointer;transition:transform var(--m-fast) var(--ez)}
+/* lua e engrenagem a 30px de centro a centro (6px entre os desenhos), como no Figma; o alvo de 44 cresce para fora de cada lado */
+.side-foot{gap:0;margin-right:-3px}
+.hd-ic{position:relative;display:grid;place-items:center;width:30px;height:44px;padding:0;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--ink);cursor:pointer;transition:transform var(--m-fast) var(--ez)}
 .hd-ic svg{display:block;width:24px;height:24px}
+.hd-ic::after{content:"";position:absolute;top:0;bottom:0;left:-14px;right:0}
+.hd-ic:last-child::after{left:0;right:-14px}
 .hd-ic:active{transform:scale(.94)}
 .hd-ic:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* lua ↔ sol: as duas camadas no mesmo lugar, troca só de opacidade (sem deslocar o layout) */
@@ -1060,7 +1063,9 @@ function areaColorId(category){const c=category&&typeof category==='object'?cate
 // papel: graphic (ponto, barra, anel, check de hábito), ink (texto e ícone na pílula), pill (fundo tingido); sem área, neutro
 const areaVar=(c,role='graphic')=>{const id=areaColorId(c);return id?`var(--area-${id}-${role})`:role==='pill'?'var(--fill)':role==='ink'?'var(--ink)':'var(--ink-3)'};
 const cv=c=>!c?'var(--ink-3)':typeof c==='string'&&!AREA_IDS.includes(c)?`var(--${c})`:areaVar(c);
-const catChip=id=>{const c=catOf(id);return `<span class="chip"><i style="background:${cv(c.c)}"></i>${esc(c.name)}</span>`};
+// ícone da área (o escolhido no seletor ou o sugerido), na cor gráfica dela; sem área, em ink-3
+const catIcon=(c,size=12)=>`<i class="chip-ic" style="color:${c&&c.id?areaVar(c,'graphic'):'var(--ink-3)'}" aria-hidden="true">${lucide(c&&c.id?areaIconOf(c):'layers',size)}</i>`;
+const catChip=id=>{const c=catOf(id);return `<span class="chip">${catIcon(c)}${esc(c.name)}</span>`};
 
 /* ============ persistence ============ */
 const Q={};
@@ -1535,7 +1540,7 @@ function goalsPanel(){
     const prazo=isPer(g)?`${PERN[g.period]} · até ${pad(dd.getDate())}/${pad(dd.getMonth()+1)}`:dd?`prazo ${pad(dd.getDate())}/${pad(dd.getMonth()+1)}/${dd.getFullYear()}`:'sem prazo';
     return `<div class="gl-row" data-key="g:${g.id}" style="--gc:${cv(c.c)};--gi:${areaVar(c,'ink')}" title="${esc(prazo)}">
       <div class="gl-tw"><button class="gl-t" data-act="goal-edit" data-id="${g.id}">${tn(g.title)}</button>${goalMeta(g,dd)}</div>
-      <span class="gl-c">${esc(c.name)}</span>
+      <span class="gl-c">${catIcon(c,14).replace(/ style="[^"]*"/,'')}${esc(c.name)}</span>
       <span class="gl-bar"><i style="width:${(p||0)*100}%"></i></span>
       <span class="gl-p ${p==null?'none':''}">${p==null?'–':Math.round(p*100)+'%'}</span>
     </div>`}).join('')+`</div></section>`;
@@ -1707,18 +1712,15 @@ function goalPartsHtml(g){
 }
 /* ---- Hábitos & metas ---- */
 function vHabitos(){
-  let h='';
-  // habits
-  const hs=activeHabits();const t=new Date();
-  h+=`<section class="card"><div class="card-h"><div><h2>Hábitos</h2><span class="muted small">Toque nos quadrados para marcar dias anteriores</span></div><button class="btn primary" data-act="habit-new">${ic('plus')}Hábito</button></div>`;
+  const hs=activeHabits();
+  let h=`<section class="card" style="margin-bottom:16px"><div class="card-h"><h2>Consistência por hábito</h2><span class="muted small">30 dias</span></div>${hs.length?hs.map(x=>{const c=consistency(x);return `<div class="hb"><span class="lb" title="${esc(x.name)}">${catIcon(catOf(x.cat),12)} ${esc(x.name)}</span><span class="tr"><i style="width:${(c||0)*100}%;background:${hColor(x)}"></i></span><span class="val">${c==null?'–':Math.round(c*100)+'%'}</span></div>`}).join(''):'<div class="empty">Sem hábitos.</div>'}</section>`;
+  // um quadro de frequência por hábito, no desenho do mapa do Resumo e na cor da área; tocar num quadrado marca o dia
+  h+=`<section class="card hab-maps"><div class="card-h heat-h"><div class="heat-t"><h2>Hábitos · <span data-hm-weeks>últimas ${compassoMapWeeks} semanas</span></h2><p class="hab-tip">Toque nos quadrados para marcar dias anteriores</p></div></div>`;
   if(!hs.length)h+=emptyBox('habits','Nenhum hábito ativo','Hábitos marcados aqui alimentam os mapas do Resumo e o progresso das metas.',emptyBtn('habit-new','Criar hábito'));
   else{
-    const nd=7,days=[...Array(nd)].map((_,i)=>addD(t,i-nd+1));
-    h+=`<div class="hab-table"><div class="hab" style="border-top:0;padding-bottom:0"><span class="muted small">hábito</span><div class="days">${days.map(d=>`<span class="dh">${DOW[(d.getDay()+6)%7][0]}${d.getDate()}</span>`).join('')}</div><span class="muted small">sequência</span><span class="muted small">30 dias</span></div>`;
-    h+=hs.map(x=>{const s=streak(x),c=consistency(x),st=hStart(x);
-      return `<div class="hab" style="--hc:${hColor(x)}"><div class="name"><button data-act="habit-edit" data-id="${x.id}">${esc(x.name)}</button><div class="muted small">${esc(habFreqLabel(x))}${x.autoW?' · marca sozinho com treinos':''}${x.goalId?` · ${esc((S.goals.find(g=>g.id===x.goalId)||{}).title||'')}`:''}</div></div>
-        <div class="days">${days.map(d=>{const k=dk(d);return `<button class="dcell ${k===today()?'today':''} ${k<st?'pre':''} ${x.freq!=='weekly'&&!isSched(x,k)?'off':''}" role="checkbox" aria-checked="${doneOn(x.id,k)}" aria-label="${esc(x.name)} em ${fmtD(k)}" data-act="habit-toggle" data-id="${x.id}" data-k="${k}"></button>`}).join('')}</div>
-        <span class="streak"><b>${s.n}</b> ${s.unit}</span><span class="streak"><b>${c==null?'–':Math.round(c*100)+'%'}</b></span></div>`}).join('')+`</div>`;
+    h+=`<div class="card-h"><div class="seg nav-seg" role="group" aria-label="Período dos quadros de hábitos"><button data-act="compasso-period" data-weeks="8" aria-pressed="${compassoMapWeeks===8}">8 semanas</button><button data-act="compasso-period" data-weeks="53" aria-pressed="${compassoMapWeeks===53}">Longo prazo</button></div></div>`;
+    h+=hs.map(x=>{const s=streak(x),c=consistency(x);
+      return `<div class="hab-map" data-key="hm:${x.id}" style="--hc:${hColor(x)}"><div class="hab-mh"><div class="hab-mt"><button class="hab-mn" data-act="habit-edit" data-id="${x.id}">${esc(x.name)}</button><div class="hab-ms">${catChip(x.cat)}<span>${esc(habFreqLabel(x))}${x.autoW?' · marca sozinho com treinos':''}</span></div></div><div class="hab-mv"><b>${s.n}</b> ${s.unit}<span>${c==null?'–':Math.round(c*100)+'%'} em 30 dias</span></div></div><div class="chart" data-chart="heat" data-habit="${x.id}"></div></div>`}).join('');
   }
   const arch=S.habits.filter(x=>x.archived);
   if(arch.length)h+=`<p class="muted small" style="margin-top:12px">Arquivados: ${arch.map(x=>`<button class="btn ghost small" data-act="habit-edit" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</p>`;
@@ -1741,7 +1743,7 @@ function vTarefas(){
   const base=UI.taskShow==='open'?open:all.filter(x=>x.done);
   const cats=catList(),knownCats=new Set(cats.map(c=>c.id)),hasUncat=base.some(x=>!knownCats.has(x.cat));
   h+=`<div class="filters"><div class="task-cats"><button class="fchip" aria-pressed="${UI.taskCat==='all'}" data-act="task-cat" data-c="all">Todas <span class="n">${base.length}</span></button>`+
-    cats.map(c=>`<button class="fchip" aria-pressed="${UI.taskCat===c.id}" data-act="task-cat" data-c="${c.id}"><i style="background:${cv(c.c)}"></i>${esc(c.name)} <span class="n">${base.filter(x=>x.cat===c.id).length}</span></button>`).join('')+
+    cats.map(c=>`<button class="fchip" aria-pressed="${UI.taskCat===c.id}" data-act="task-cat" data-c="${c.id}">${catIcon(c,14)}${esc(c.name)} <span class="n">${base.filter(x=>x.cat===c.id).length}</span></button>`).join('')+
     (hasUncat?`<button class="fchip" aria-pressed="${UI.taskCat==='__uncategorized'}" data-act="task-cat" data-c="__uncategorized">Sem categoria <span class="n">${base.filter(x=>!knownCats.has(x.cat)).length}</span></button>`:'')+
     `</div>${UI.taskShow==='open'?`<div class="seg" role="group" aria-label="Agrupar por"><button aria-pressed="${UI.taskGroup!=='due'}" data-act="task-group" data-g="cat">Categoria</button><button aria-pressed="${UI.taskGroup==='due'}" data-act="task-group" data-g="due">Prazo</button></div>`:''}<div class="seg" role="group" aria-label="Mostrar"><button aria-pressed="${UI.taskShow==='open'}" data-act="task-show" data-s="open">Abertas</button><button aria-pressed="${UI.taskShow==='done'}" data-act="task-show" data-s="done">Concluídas</button></div></div>`;
   if(UI.taskShow==='open')h+=quickAdd();
@@ -1756,7 +1758,7 @@ function vTarefas(){
     const isUncat=cat.id==='__uncategorized';
     const tasks=UI.taskShow==='open'?items:shownDone.filter(x=>isUncat?!knownCats.has(x.cat):x.cat===cat.id);
     const body=UI.taskShow==='open'?(()=>{const b=taskBuckets(tasks);return TASK_SECS.map(([k,l])=>taskSec(k,l,b[k],k==='late'&&!isUncat?lateBtn(b[k].length,cat.id):'',false)).join('')})():tasks.length?`<div class="list">${tasks.map(x=>taskRow(x,false)).join('')}</div>`:'';
-    return `<article class="task-list-card" data-key="tc:${cat.id}" ${!isUncat?`data-cat="${esc(cat.id)}"`:''}><div class="task-list-head"><h2 class="task-list-title" style="--task-cat:${cv(cat.c)}"><i></i>${esc(cat.name)} <span class="mono">${items.length}</span></h2>${!isUncat?`<button class="iconbtn" aria-label="Nova tarefa em ${esc(cat.name)}" title="Nova tarefa nesta categoria" data-act="qa-cat" data-c="${cat.id}">${ic('plus')}</button>`:''}</div>${body||`<div class="empty task-empty">Nenhuma tarefa ${UI.taskShow==='open'?'aberta':'concluída'} nesta categoria.</div>`}</article>`;
+    return `<article class="task-list-card" data-key="tc:${cat.id}" ${!isUncat?`data-cat="${esc(cat.id)}"`:''}><div class="task-list-head"><h2 class="task-list-title">${catIcon(isUncat?null:cat,16)}${esc(cat.name)} <span class="mono">${items.length}</span></h2>${!isUncat?`<button class="iconbtn" aria-label="Nova tarefa em ${esc(cat.name)}" title="Nova tarefa nesta categoria" data-act="qa-cat" data-c="${cat.id}">${ic('plus')}</button>`:''}</div>${body||`<div class="empty task-empty">Nenhuma tarefa ${UI.taskShow==='open'?'aberta':'concluída'} nesta categoria.</div>`}</article>`;
   };
   const isOpen=UI.taskShow==='open',shownOf=g=>isOpen?g.items.length:shownDone.filter(x=>g.cat.id==='__uncategorized'?!knownCats.has(x.cat):x.cat===g.cat.id).length;
   // com "Todas", categorias sem tarefas viram uma linha discreta no fim (com atalho para criar)
@@ -1804,7 +1806,7 @@ function vCal(){
     <div class="actions" style="margin-bottom:10px"><button class="btn" data-act="event-new" data-date="${UI.calSel}">${ic('plus')}Evento</button><button class="btn" data-act="task-new" data-date="${UI.calSel}">${ic('plus')}Tarefa</button></div>`;
   a+=agendaDay(UI.calSel,'');
   const hs=activeHabits().filter(x=>hStart(x)<=UI.calSel&&(x.freq==='weekly'||isSched(x,UI.calSel)||doneOn(x.id,UI.calSel)));
-  if(hs.length&&UI.calSel<=today()){a+=`<div class="group-h">Hábitos</div><div class="list">${hs.map(x=>{const d=doneOn(x.id,UI.calSel);return `<div class="row"><button class="check round" style="--accent:${hColor(x)};--accent-ink:var(--bg)" role="checkbox" aria-checked="${d}" aria-label="${esc(x.name)}" data-act="habit-toggle" data-id="${x.id}" data-k="${UI.calSel}">${CHECK}</button><div class="main">${esc(x.name)}</div></div>`}).join('')}</div>`}
+  if(hs.length&&UI.calSel<=today()){a+=`<div class="group-h">Hábitos</div><div class="list">${hs.map(x=>{const d=doneOn(x.id,UI.calSel);return `<div class="row"><button class="check round" style="--accent:${hColor(x)};--accent-ink:var(--bg)" role="checkbox" aria-checked="${d}" aria-label="${esc(x.name)}" data-act="habit-toggle" data-id="${x.id}" data-k="${UI.calSel}">${CHECK}</button><div class="main">${esc(x.name)}<div class="meta">${catChip(x.cat)}</div></div></div>`}).join('')}</div>`}
   // sem rodapé de status ("Agenda do Compasso"): só o aviso de erro de conexão, quando houver
   a+=dayNotice()+`</aside>`;
   return h+`<div class="cal-wrap">${g}${a}</div>`;
@@ -1904,13 +1906,7 @@ function vStats(){
   CH.work={labels:wl,series:Object.keys(WT).filter(k=>S.workouts.some(w=>w.type===k)).map(k=>({name:WT[k].n,color:cv(WT[k].g),values:weeks.map(m=>S.workouts.filter(w=>w.type===k&&wIn(w.date,m)).length)})),fmt:v=>nf(v),target:weekTarget(),int:true};
   CH.hrs={labels:wl,series:[{name:'Horas',unit:'h',color:'var(--wk-1)',values:weeks.map(m=>S.workouts.filter(w=>wIn(w.date,m)).reduce((s,w)=>s+wMin(w),0)/60)}],fmt:v=>nf(v,v%1?1:0)};
   CH.tasks={labels:wl,series:[{name:'Concluídas',color:'var(--tar)',values:weeks.map(m=>S.tasks.filter(x=>x.done&&x.doneAt&&wIn(x.doneAt.slice(0,10),m)).length)}],fmt:v=>nf(v),int:true};
-  const perfOK=w=>w.km>(w.type==='swim'?0.05:0.5)&&w.timeSec;
-  const dTypes=Object.keys(WT).filter(k=>WT[k].k==='dist'&&S.workouts.some(w=>w.type===k&&perfOK(w)));
-  if(!dTypes.includes(UI.perfSel))UI.perfSel=dTypes.includes('run')?'run':dTypes[0]||'';
-  const perf=[...S.workouts].filter(w=>w.type===UI.perfSel&&perfOK(w)).sort((a,b)=>a.date.localeCompare(b.date)).slice(-20);
-  const pv=w=>UI.perfSel==='ride'?w.km/(w.timeSec/3600):UI.perfSel==='swim'?w.timeSec/(w.km*10)/60:w.timeSec/w.km/60;
-  const perfNote=UI.perfSel==='ride'?'km/h · maior é melhor':UI.perfSel==='swim'?'min/100 m · menor é melhor':'min/km · menor é melhor';
-  CH.pace={points:perf.map(w=>({label:fmtD(w.date),y:pv(w),tip:`${fmtD(w.date)} · ${distFmt(w)}\n${wPace(w)}`})),color:'var(--wk-1)',fmt:UI.perfSel==='ride'?(v=>nf(v,1)):(v=>secFmt(v*60)),name:'Ritmo'};
+  // o painel de ritmo saiu do Progresso (pedido de 1/12); o gráfico de carga por exercício continua em Treinos
   // exercises
   const exMap={};S.workouts.filter(w=>w.type==='strength').forEach(w=>(w.exercises||[]).forEach(e=>{if(!e.name)return;const k=e.name.trim();const top=Math.max(0,...(e.sets||[]).map(s=>+s.kg||0));if(!top)return;(exMap[k]=exMap[k]||[]).push({date:w.date,top,sets:e.sets})}));
   const exNames=Object.keys(exMap).sort((a,b)=>exMap[b].length-exMap[a].length||a.localeCompare(b));
@@ -1923,11 +1919,25 @@ function vStats(){
     ${hs.length?`<div class="chart" data-chart="heat"></div><div class="hm-legend">menos <i style="background:var(--surface-2);border:1px solid var(--line)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i><i style="background:var(--h5)"></i> 100%</div>`:emptyBox('stats','Sem hábitos ainda','Crie hábitos para ver o mapa de consistência.')}
   </section>`;
   h+=`<div class="grid2">`;
-  h+=`<section class="card"><div class="card-h"><h2>Consistência por hábito</h2><span class="muted small">30 dias</span></div>${hs.length?hs.map(x=>{const c=consistency(x);return `<div class="hb"><span class="lb" title="${esc(x.name)}">${esc(x.name)}</span><span class="tr"><i style="width:${(c||0)*100}%;background:${hColor(x)}"></i></span><span class="val">${c==null?'–':Math.round(c*100)+'%'}</span></div>`}).join(''):'<div class="empty">Sem hábitos.</div>'}</section>`;
+  h+=areaConsCard();
   h+=trendCard();
-  h+=chartCard('tasks','Tarefas concluídas por semana');
-  if(dTypes.length)h+=`<section class="card"><div class="card-h"><div><h2>Ritmo${dTypes.length>1?'':` · ${WT[UI.perfSel].n}`}</h2><div class="src" style="margin-top:2px">${perfNote}</div></div>${dTypes.length>1?`<select id="perf-sel" data-keep="no" data-change="perf-sel" aria-label="Tipo de treino">${dTypes.map(k=>`<option value="${k}" ${k===UI.perfSel?'selected':''}>${WT[k].n}</option>`).join('')}</select>`:''}</div>${perf.length>1?`<div class="chart" data-chart="pace" data-kind="line"></div>`:'<div class="empty">Registre ao menos duas sessões com distância e tempo.</div>'}</section>`;
   return h+`</div>`;
+}
+/* Consistência por área (Resumo): a pessoa escolhe a área e vê, nos últimos 30 dias,
+   hábitos (média da consistência), tarefas com prazo no período (feitas ÷ total) e metas ativas (média do progresso) */
+function areaConsStats(c){
+  const t=today(),from=dk(addD(new Date(),-29)),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  const hs=activeHabits().filter(x=>x.cat===c.id),ts=S.tasks.filter(x=>x.cat===c.id&&x.due&&x.due>=from&&x.due<=t),gs=S.goals.filter(g=>!g.done&&g.cat===c.id);
+  return {h:avg(hs.map(x=>consistency(x)).filter(v=>v!=null)),hn:hs.length,t:ts.length?ts.filter(x=>x.done).length/ts.length:null,tn:ts.length,g:avg(gs.map(g=>goalProg(g)).filter(v=>v!=null)),gn:gs.length};
+}
+function areaConsCard(){
+  const cats=catList();if(!cats.length)return '';
+  const sel=cats.find(c=>c.id===UI.consArea)||cats.find(c=>{const x=areaConsStats(c);return x.hn||x.tn||x.gn})||cats[0];
+  const st=areaConsStats(sel),col=areaVar(sel,'graphic');
+  const row=(l,sub,v)=>`<div class="hb"><span class="lb">${l}<small>${sub}</small></span><span class="tr"><i style="width:${(v||0)*100}%;background:${col}"></i></span><span class="val">${v==null?'–':Math.round(v*100)+'%'}</span></div>`;
+  return `<section class="card area-cons"><div class="card-h"><h2>Consistência por área</h2><span class="muted small">30 dias</span></div>
+   <div class="st-types" role="group" aria-label="Área">${cats.map(c=>`<button class="fchip" aria-pressed="${c.id===sel.id}" data-act="cons-area" data-v="${esc(c.id)}">${catIcon(c,14)}${esc(c.name)}</button>`).join('')}</div>
+   ${row('Hábitos',`${st.hn} ${st.hn===1?'hábito':'hábitos'}`,st.h)}${row('Tarefas',`${st.tn} com prazo no período`,st.t)}${row('Metas',`${st.gn} ${st.gn===1?'ativa':'ativas'}`,st.g)}</section>`;
 }
 function chartCard(key,title,legend=false,note=''){
   const c=CH[key];const has=c.series.some(s=>s.values.some(v=>v>0));
@@ -1997,7 +2007,7 @@ function drawHeat(el){
     for(let r=0;r<7;r++){const d=addD(mon,r),k=dk(d);if(k>tk)continue;
       const box=`x="${X(c)}" y="${Y(r)}" width="${X(c+1)-gap-X(c)}" height="${cs}" rx="2.5"`;
       if(hb){const done=doneOn(hb.id,k),pre=k<hStart(hb),off=!pre&&hb.freq==='sched'&&!isSched(hb,k);if(done)n++;
-        s+=`<rect ${box} fill="${done?'var(--hc)':'var(--surface-2)'}" stroke="var(--line)" stroke-width="${done?0:1}" opacity="${done?1:pre?.3:off?.45:1}" data-tip="${esc(`${DOW[r]}, ${fmtD(k)}\n${done?'feito':pre?'antes de criar o hábito':off?'fora da programação':'não feito'}`)}"/>`;continue}
+        s+=`<rect ${box} fill="${done?'var(--hc)':'var(--surface-2)'}" stroke="var(--line)" stroke-width="${done?0:1}" opacity="${done?1:pre?.3:off?.45:1}"${pre?'':` class="hm-tap" data-act="habit-toggle" data-id="${hb.id}" data-k="${k}"`} data-tip="${esc(`${DOW[r]}, ${fmtD(k)}\n${done?'feito':pre?'antes de criar o hábito':off?'fora da programação':'não feito'}`)}"/>`;continue}
       const p=dayPct(k);
       const fill=p==null||p===0?'var(--surface-2)':p<.26?'var(--h1)':p<.51?'var(--h2)':p<.76?'var(--h3)':p<1?'var(--h4)':'var(--h5)';
       s+=`<rect ${box} fill="${fill}" stroke="var(--line)" stroke-width="${p?0:1}" data-tip="${esc(`${DOW[r]}, ${fmtD(k)}\n${p==null?'sem hábitos':Math.round(p*100)+'% dos hábitos'}`)}"/>`}}
@@ -2136,7 +2146,7 @@ window.addEventListener('compasso:cloud',()=>{
   schedule();
 });
 function settingsModal(){
-  UI.connDraft=null;UI.wtDraft='';
+  UI.connDraft=null;
   renderSettings();
   const L=window.CompassoLocal;
   if(L&&L.server)L.server.refresh().then(()=>{if($('#sheet form[data-form="settings"]')){readCatDraft();renderSettings()}}).catch(()=>{});
@@ -2148,8 +2158,6 @@ function renderSettings(){
    <div class="cat-list">${catList().map(c=>`<button type="button" class="cat-row" data-act="category-edit" data-id="${esc(c.id)}" aria-label="Editar categoria ${esc(c.name)}"><span class="area-pill" style="--ap:${areaVar(c,'pill')};--ai:${areaVar(c,'ink')}">${lucide(areaIconOf(c))}</span><span class="cat-row-n">${esc(c.name)}</span>${ic('right')}</button>`).join('')}</div>
    <div><button type="button" class="btn" data-act="category-new" data-from="settings">${ic('plus')}Categoria</button></div>
    <div class="field"><span class="lbl" id="f-theme-l">Aparência</span><div class="seg" role="group" aria-labelledby="f-theme-l">${THEMES.map(([v,l])=>`<button type="button" aria-pressed="${getTheme()===v}" data-act="theme-set" data-v="${v}">${l}</button>`).join('')}</div><input type="hidden" id="f-theme" value="${getTheme()}"></div>
-   <div class="frow" style="max-width:480px"><div class="field"><label for="f-wt">Meta de treinos por semana</label><input type="number" id="f-wt" min="1" max="14" value="${UI.wtDraft||weekTarget()}"></div>
-   </div>
    ${localPanel()}
    <div class="sheet-foot"><div class="r"><button type="button" class="btn" data-act="close">Cancelar</button><button type="submit" class="btn primary">Salvar</button></div></div></form>`);
 }
@@ -2442,7 +2450,7 @@ document.addEventListener('submit',async e=>{
   if(k==='goal'){const old=S.goals.find(x=>x.id===id)||{};const tg=fv('f-target');
     const per=fv('f-period')||old.period||'none';const cv0=document.getElementById('f-current')?(+fv('f-current')||0):(old.id?gCur(old):0);const prog={...(old.prog||{})};if(per!=='none')prog[perRange(per).key]=cv0;
     put('goals',id,{mode:fv('f-mode')||(old.id?goalMode(old):'manual'),start:fv('f-start')||String(old.start||old.createdAt||now).slice(0,10),title:fv('f-title'),cat:fv('f-cat')||old.cat||catList()[0].id,period:per,prog,deadline:per==='none'?fv('f-deadline'):'',current:per==='none'?cv0:(+old.current||0),target:tg===''?(document.getElementById('f-target')?null:(old.target??null)):+tg,unit:document.getElementById('f-unit')?fv('f-unit'):(old.unit||''),notes:document.getElementById('f-notes')?fv('f-notes'):(old.notes||''),done:!!(document.getElementById('f-done')||{}).checked,createdAt:old.createdAt||now})}
-  if(k==='settings'){applyTheme(fv('f-theme')||getTheme());const sk=document.getElementById('f-skey');if(sk&&sk.value.trim()&&window.CompassoLocal)window.CompassoLocal.strava.setKey(sk.value);saveConn(UI.connDraft);UI.wtDraft='';putMeta('settings',{...S.settings,workoutTarget:clamp(+fv('f-wt')||4,1,14)})}
+  if(k==='settings'){applyTheme(fv('f-theme')||getTheme());const sk=document.getElementById('f-skey');if(sk&&sk.value.trim()&&window.CompassoLocal)window.CompassoLocal.strava.setKey(sk.value);saveConn(UI.connDraft)}
   if(k==='workout'){readDraft();const w=UI.draft;
     const exs=w.type==='strength'?w.exercises.filter(e=>e.name.trim()).map(e=>({name:e.name.trim(),sets:(e.sets||[]).filter(s=>s.reps!==''||s.kg!=='').map(s=>({reps:s.reps===''?'':+s.reps,kg:s.kg===''?'':+s.kg}))})):[];
     if(UI.draftMode==='plan'){
@@ -2492,16 +2500,16 @@ function subSeg(key,opts){const cur=UI[key]||opts[0][0];return `<div class="subs
 // o título de cada seção vira subtítulo da aba (um só h1 por tela)
 const demote=h=>h.replace('<header class="vh">','<header class="vh vh-in">').replace('<h1>','<h2>').replace('</h1>','</h2>');
 function vAgenda(){const s=UI.agSub||'cal',cur=s==='tarefas'?'tarefas':(UI.calMode||'month'),dayMode=s!=='tarefas'&&UI.calMode==='day';
-  const seg=`<div class="subseg seg" role="group" aria-label="Visualização da agenda">${[['day','Dia'],['week','Semana'],['month','Mês'],['tarefas','Tarefas']].map(([v,l])=>`<button aria-pressed="${cur===v}" data-act="ag-mode" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const seg=`<div class="subseg seg nav-seg" role="group" aria-label="Visualização da agenda">${[['day','Dia'],['week','Semana'],['month','Mês'],['tarefas','Tarefas']].map(([v,l])=>`<button aria-pressed="${cur===v}" data-act="ag-mode" data-v="${v}">${l}</button>`).join('')}</div>`;
   return vhead('','Agenda')+seg+(s==='tarefas'?vTarefas().replace(/<header class="vh">[\s\S]*?<\/header>/,''):(x=>dayMode?x.replace(/<header class="vh vh-in">[\s\S]*?<\/header>/,''):x)(demote(vCal()).replace(/<div class="filters"><div class="seg" role="group" aria-label="Visualização da agenda">[\s\S]*?<\/div><\/div>/,'')))}
 A['ag-mode']=d=>{if(d.v==='tarefas'){UI.agSub='tarefas';quietRender();window.scrollTo(0,0);return}
   const was=UI.agSub;UI.agSub='cal';if((UI.calMode||'month')===d.v){if(was==='tarefas'){quietRender();window.scrollTo(0,0)}return}A['cal-mode']({mode:d.v})};
 function vProgresso(){const s=UI.prSub||'resumo';
   return vhead('','Progresso')+subSeg('prSub',[['resumo','Resumo'],['habitos','Hábitos'],['treinos','Treinos']])+(s==='habitos'?demote(vHabitos()):s==='treinos'?demote(vTreinos()):goalsPanel()+vStats())}
 A.sub=d=>{UI[d.k]=d.v;quietRender();window.scrollTo(0,0)};
-A['add-menu']=()=>{const it=(act,icon,t,sub,date)=>`<button type="button" class="add-it" data-act="${act}"${date?` data-date="${UI.calSel}"`:''}><span class="add-ic">${ic(icon)}</span><b>${t}</b><small>${sub}</small></button>`;
+A['add-menu']=()=>{const it=(act,icon,t,sub,date)=>`<button type="button" class="add-it" data-act="${act}"${date?` data-date="${UI.calSel}"`:''}><span class="add-ic">${lucide(icon,24)}</span><b>${t}</b><small>${sub}</small></button>`;
   openModal(`<div class="add-h"><h2>Adicionar</h2><button type="button" class="add-x" data-act="close" aria-label="Fechar">${ic('x')}</button></div><div class="add-grid">
-  ${it('task-new','tasks','Tarefa','Algo para fazer',1)}${it('habit-new','habits','Hábito','Uma rotina')}${it('event-new','cal','Compromisso','Um horário',1)}${it('goal-new','flag','Meta','Um alvo')}${it('category-new','layers','Categoria','Cor e ícone').replace('class="add-it"','class="add-it add-wide"')}</div>`)};
+  ${it('task-new','list-checks','Tarefa','Algo para fazer',1)}${it('habit-new','target','Hábito','Uma rotina')}${it('event-new','calendar-check','Compromisso','Um horário',1)}${it('goal-new','trophy','Meta','Um alvo')}${it('category-new','layers','Categoria','Cor e ícone').replace('class="add-it"','class="add-it add-wide"')}</div>`)};
 A['bf-go']=d=>{
   if(d.t==='__treinos')return switchView('treinos');
   const go=()=>{const h=[...document.querySelectorAll('.dp .dp-sec h3')].find(x=>x.textContent.trim().startsWith(d.t));if(!h)return;
@@ -2546,10 +2554,37 @@ function applyTheme(t){
 [data-area="hoje"] .dp-id h2{display:none}
 .subseg{display:flex;width:100%;max-width:440px;margin:-6px 0 20px}
 .subseg button{flex:1;min-height:36px;font-size:15px}
+/* todos os segmentados no padrão da barra de abas: trilho com o fio de .5px, rótulo inativo em ink-3 e ativo em ink,
+   e o marcador (.seg-ind) que desliza por trás (compassoPlaceSegs). Os compactos guardam a altura que já tinham. */
+.seg{position:relative;display:inline-flex;gap:2px;padding:3px;border:0;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--ink) 9%,transparent),0 1px 2px rgba(0,0,0,.06);isolation:isolate}
+.seg>button{position:relative;z-index:1;border:0;border-radius:999px;background:none;box-shadow:none;color:var(--ink-3);font-weight:600}
+.seg>button[aria-pressed="true"]{background:none;box-shadow:none;color:var(--ink)}
+.seg:not(.has-ind)>button[aria-pressed="true"]{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.seg>.seg-ind{top:3px;bottom:3px;border-radius:999px}
+.seg>button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+/* filtros de Tarefas: os dois segmentados continuam na mesma linha em 375/390 */
+.filters .seg>button{padding-inline:11px}
 /* segmentados de Progresso (Resumo/Hábitos/Treinos e 8 semanas/Longo prazo): a linguagem da barra de abas
    numa altura de meio de página, 52 = 4 + 44 + 4 (a barra é 62 = 6 + 50 + 6), raio 26/22 na mesma proporção,
    sem o desfoque; o fio de .5px da barra vira sombra interna para o marcador ter os mesmos 44; o marcador (.seg-ind) desliza por trás dos rótulos como o da barra (compassoPlaceSegs) */
 .nav-seg{position:relative;display:flex;gap:2px;width:100%;height:52px;padding:4px;border:0;border-radius:26px;background:var(--surface);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--ink) 9%,transparent),0 1px 2px rgba(0,0,0,.06);isolation:isolate}
+/* Progresso › Hábitos: um quadro de frequência por hábito */
+.hab-tip{margin:4px 0 0;font-size:13px;font-weight:400;line-height:1.3;color:var(--ink-3)}
+.hab-map{padding:14px 0 6px}
+.hab-map+.hab-map{border-top:.5px solid var(--line-2)}
+.hab-mh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
+.hab-mt{min-width:0}
+.hab-mn{padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:17px;font-weight:600;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.hab-ms{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:2px;font-size:11px;color:var(--ink-3)}
+.hab-ms .chip{font-size:11px}
+.hab-mv{flex:none;text-align:right;font-size:13px;color:var(--ink-3)}
+.hab-mv b{font-family:var(--f-num);font-size:17px;color:var(--ink)}
+.hab-mv span{display:block;font-size:11px}
+.hm-tap{cursor:pointer}
+/* Consistência por área */
+.area-cons .st-types{margin:0 -10px 6px}
+.area-cons .hb .lb small{display:block;font-size:11px;color:var(--ink-3);font-weight:500}
+.hb .lb .chip-ic{display:inline-flex;vertical-align:-1px}
 /* mapa de hábitos: o apoio fica a 4px abaixo do título, numa linha (13px, ink-3) */
 .heat-h{display:block}
 .heat-t{min-width:0}
@@ -2558,6 +2593,7 @@ function applyTheme(t){
 .nav-seg>button[aria-pressed="true"]{background:none;box-shadow:none;color:var(--ink);font-weight:600}
 .nav-seg>button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:22px}
 .seg-ind{position:absolute;left:0;top:4px;bottom:4px;width:0;border-radius:22px;background:color-mix(in srgb,var(--ink) 8%,transparent);pointer-events:none;z-index:0}
+.nav-seg>.seg-ind{top:4px;bottom:4px;border-radius:22px}
 .vh.vh-in{margin-top:4px}
 [data-area="hoje"] .vh{flex-wrap:nowrap;align-items:flex-start}
 [data-area="hoje"] .vh-t{min-width:0}
@@ -2574,7 +2610,7 @@ function applyTheme(t){
 .add-it:active{transform:scale(.97)}
 .add-it:focus-visible,.add-x:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .add-ic{display:grid;place-items:center;width:40px;height:40px;margin-bottom:auto;border-radius:50%;background:var(--surface)}
-.add-ic svg{width:22px;height:22px}
+.add-ic svg{width:24px;height:24px}
 .add-it b{margin-top:14px;font-size:17px;font-weight:600;letter-spacing:-.01em}
 .add-it small{font-size:13px;color:var(--ink-3)}
 .sheet>h2:first-child{padding-right:52px;font-size:28px;letter-spacing:-.03em;margin-bottom:20px}
