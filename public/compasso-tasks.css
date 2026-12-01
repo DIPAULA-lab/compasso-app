@@ -65,7 +65,7 @@
 [data-area="tarefas"] .filters .seg{flex:1;min-width:0}
 [data-area="tarefas"] .filters .seg button{flex:1;padding-inline:6px}
 /* Safari ignora altura e padding do select nativo: mesma caixa dos outros campos, com seta própria */
-select,.recbox select{-webkit-appearance:none;appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' fill='none' stroke='%238A8A8A' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+select,.recbox select{-webkit-appearance:none;appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' fill='none' stroke='%238A8A8A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
 
 /* área de toque mínima de 24px (44px em toque) sem mudar o desenho */
 .due-btn,.late-all,.qa-lit{position:relative}
@@ -74,5 +74,4 @@ select,.recbox select{-webkit-appearance:none;appearance:none;padding-right:30px
 .more{color:var(--ink-2)}
 .si{min-height:24px}
 .gp .check{position:relative}
-.gp .check::after{content:"";position:absolute;inset:-4px}
 .tbl summary,.more-opts summary{min-height:24px}
