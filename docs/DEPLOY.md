@@ -26,7 +26,7 @@ Criar uma branch a partir da main atualizada. Respeitar `AGENTS.md`, preservar a
 
 Abrir PR para `main`. Conferir o job **Verificacoes**, revisar o diff e validar visualmente mudanças de interface. Os testes automatizados não substituem a revisão visual e não fazem login nem gravam no Supabase.
 
-Com previews habilitadas, o job **Previa Pages** publica em uma branch `preview-pr-N`, com URL própria mostrada no environment e no resumo do job. A prévia usa a configuração Supabase existente: não é um banco de testes. Para validar a publicação, usar apenas carregamento de arquivos, sem alterar dados ou autenticação. Não configurar novos redirects ou permissões de auth por causa da prévia.
+Com previews habilitadas, o job **Previa Pages** publica em uma branch `preview-pr-N`. A URL aparece no environment, no resumo do job e num único comentário do PR (alias `https://preview-pr-N.compasso-dipaula.pages.dev`, URL exata do deploy e commit). A prévia usa a configuração Supabase existente: não é um banco de testes. Para validar a publicação, usar apenas carregamento de arquivos, sem login, sem criar dados e sem alterar autenticação. Não configurar novos redirects ou permissões de auth por causa da prévia.
 
 ## Publicar e acompanhar
 
