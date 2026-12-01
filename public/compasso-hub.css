@@ -57,7 +57,7 @@
 .hb-gb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .hb-gt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .hb-ga{font-size:13px;font-weight:600}
-.hb-gp{font-family:var(--f-num);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums lining-nums}
+.hb-gp{font-family:var(--f-num);font-size:20px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums}
 .hb-gn{padding:0;border:0;background:none;font:inherit;font-size:15px;font-weight:500;line-height:1.3;color:var(--ink);text-align:left;cursor:pointer;overflow-wrap:anywhere}
 .hb-bar{display:block;height:6px;margin-top:6px;border-radius:20px;overflow:hidden}
 .hb-bar i{display:block;height:100%;border-radius:20px;transition:width var(--m-slow) var(--ez)}
@@ -87,3 +87,8 @@
 /* chips com o ícone da área (Consistência por área): no selecionado, o ícone vai para a cor do fundo */
 .st-types .fchip i.chip-ic{width:auto;height:auto;border-radius:0;background:none!important}
 .st-types .fchip[aria-pressed="true"] i.chip-ic{background:none!important;color:var(--bg)!important}
+/* filtros com o nome na cor da área: no selecionado, o nome vai para a cor do fundo, como o resto do chip */
+.fchip[aria-pressed="true"] .fc-n{color:var(--bg)!important}
+.fchip[aria-pressed="true"] i.chip-ic{color:var(--bg)!important}
+.dp .it .src .chip-ic,.it .src .chip-ic{display:inline-flex;margin-right:1px}
+.it .src{display:flex;align-items:center;gap:5px;flex-wrap:wrap}

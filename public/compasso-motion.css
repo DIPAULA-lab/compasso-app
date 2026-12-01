@@ -4,6 +4,8 @@ html{scrollbar-gutter:stable}
 
 /* Same completed-title treatment already used by .row.done .t for tasks. */
 .hl.habit-done .hl-t,.agenda .row.habit-done>.main{text-decoration:line-through;color:var(--ink-3)}
+/* a linha da área embaixo do nome não herda o risco (inline-flex não recebe a decoração do pai) */
+.agenda .row>.main>.meta{display:inline-flex;width:100%;text-decoration:none}
 
 /* The animated stroke follows measured text fragments, including wrapped lines. */
 .row .t,.gp .t{background-image:none}

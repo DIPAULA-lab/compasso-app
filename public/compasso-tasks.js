@@ -38,7 +38,7 @@ function quickAdd(ctx={}){
   <div class="qa-line"><span class="qa-plus" aria-hidden="true">${ic('plus')}</span><input id="qa-title" type="text" placeholder="Adicionar tarefa" aria-label="Adicionar tarefa" enterkeyhint="done" maxlength="300"><button type="submit" class="btn primary small qa-go">Adicionar</button></div>
   <div class="qa-opts"><div class="qa-hint" hidden><span></span><button type="button" class="qa-lit" data-act="qa-literal">usar como texto</button></div>
    <div class="qa-row" role="group" aria-label="Prazo">${when.map(([l,v])=>`<button type="button" class="fchip qa-chip" data-act="qa-date" data-v="${v}" aria-pressed="false">${l}</button>`).join('')}<label class="fchip qa-chip qa-pick" aria-pressed="false">${ic('cal')}<span>Outra data</span><input type="date" id="qa-pick" aria-label="Escolher data"></label></div>
-   <div class="qa-row"><select id="qa-cat" aria-label="Categoria">${catOptions(cat)}</select><button type="button" class="fchip qa-chip" data-act="qa-prio" aria-pressed="false"><span class="prio p1">▲</span>Alta</button></div></div></form>`;
+   <div class="qa-row"><select id="qa-cat" aria-label="Área">${catOptions(cat)}</select><button type="button" class="fchip qa-chip" data-act="qa-prio" aria-pressed="false"><span class="prio p1">▲</span>Alta</button></div></div></form>`;
 }
 function qaEffective(f){
  const input=f.querySelector('#qa-title'),p=qaState.literal?{title:input.value.trim()}:qaParse(input.value);

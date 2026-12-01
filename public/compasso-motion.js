@@ -29,7 +29,7 @@ function compassoAnimateStrike(title){
  if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
  const rects=[],walker=document.createTreeWalker(title,NodeFilter.SHOW_TEXT);
  for(let node=walker.nextNode();node;node=walker.nextNode()){
-  if(node.parentElement.closest('[data-completion-strike]'))continue;
+  if(node.parentElement.closest('[data-completion-strike],.meta,.dp-sub,.chip,.due,.prio'))continue;
   const start=node.data.search(/\S/),end=node.data.length-(node.data.match(/\s*$/)?.[0].length||0);
   if(start<0||start>=end)continue;
   const range=document.createRange();range.setStart(node,start);range.setEnd(node,end);rects.push(...range.getClientRects());

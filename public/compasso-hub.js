@@ -55,7 +55,7 @@ function hubPageHabits(k){
 function hubPageGoals(){
   const gs=[...S.goals].filter(g=>!g.done).sort((a,b)=>(gDeadline(a)||'9').localeCompare(gDeadline(b)||'9')).slice(0,3);
   const rows=gs.map(g=>{const p=goalProg(g)||0,c=catOf(g.cat);
-    return `<div class="hb-goal"><span class="area-pill" style="--ap:${areaVar(c,'pill')};--ai:${areaVar(c,'ink')}">${lucide(areaIconOf(c))}</span><div class="hb-gb"><div class="hb-gt"><span class="hb-ga" style="color:${areaVar(c,'ink')}">${esc(c.name)}</span><span class="hb-gp">${Math.round(p*100)}%</span></div><button class="hb-gn" data-act="goal-edit" data-id="${g.id}">${tn(g.title)}</button><span class="hb-bar" style="background:${areaVar(c,'pill')}"><i style="width:${p*100}%;background:${areaVar(c,'graphic')}"></i></span></div></div>`}).join('');
+    return `<div class="hb-goal"><span class="area-pill" style="--ap:${areaVar(c,'pill')};--ai:${areaVar(c,'ink')}">${lucide(areaIconOf(c))}</span><div class="hb-gb"><div class="hb-gt"><span class="hb-ga" style="color:${areaVar(c,'ink')}">${esc(c.name)}</span><span class="hb-gp" style="color:${areaVar(c,'ink')}">${Math.round(p*100)}%</span></div><button class="hb-gn" data-act="goal-edit" data-id="${g.id}">${tn(g.title)}</button><span class="hb-bar" style="background:${areaVar(c,'pill')}"><i style="width:${p*100}%;background:${areaVar(c,'graphic')}"></i></span></div></div>`}).join('');
   const types=Object.keys(WT).filter(t=>S.workouts.some(w=>w.type===t)),typ=types.includes(UI.stType)?UI.stType:'all';
   const weeks=[...Array(12)].map((_,i)=>addD(monOf(new Date()),(i-11)*7)),inW=(d,m)=>d>=dk(m)&&d<=dk(addD(m,6));
   CH.hubw={labels:weeks.map(m=>fmtD(dk(m))),series:(typ==='all'?types:[typ]).map(t=>({name:WT[t].n,color:cv(WT[t].g),values:weeks.map(m=>S.workouts.filter(w=>w.type===t&&inW(w.date,m)).length)})),fmt:v=>nf(v),target:typ==='all'?weekTarget():0,int:true};
@@ -66,11 +66,14 @@ function hubPageGoals(){
 }
 function hubCard(k){
   const names=['Visão geral','Hábitos','Metas e treinos'];
-  return `<section class="hub" data-key="hub" aria-label="Visão geral"><div class="hb-pages">${hubPageDay(k)}${hubPageHabits(k)}${hubPageGoals()}</div>
+  return `<section class="hub" data-key="hub" aria-label="Visão geral"><div class="hb-pages"${hubLastH?` style="height:${hubLastH}px"`:''}>${hubPageDay(k)}${hubPageHabits(k)}${hubPageGoals()}</div>
    <div class="hb-dots" role="tablist" aria-label="Páginas da visão geral">${names.map((n,i)=>`<button type="button" role="tab" aria-selected="${i===hubPage}" aria-label="${n}" data-act="hb-page" data-i="${i}"><i></i></button>`).join('')}</div></section>`;
 }
 // o carrossel ocupa a altura da página visível (sem animar altura: troca instantânea)
-function hubFit(){const el=document.querySelector('.hb-pages');if(!el)return;const p=el.children[hubPage];if(p)el.style.height=p.offsetHeight+'px'}
+// a altura do carrossel é a da página visível; a marcação já sai com a última altura medida, para o render
+// nunca soltar o carrossel na altura da página mais alta (isso empurrava o plano do dia 205px por um quadro)
+let hubLastH=0;
+function hubFit(){const el=document.querySelector('.hb-pages');if(!el)return;const p=el.children[hubPage];if(p){hubLastH=p.offsetHeight;el.style.height=hubLastH+'px'}}
 function hubDots(){document.querySelectorAll('.hb-dots button').forEach((b,j)=>b.setAttribute('aria-selected',j===hubPage));hubFit()}
 // toque na bolinha: a página escolhida vale já; a rolagem suave até ela não muda a escolha no caminho
 A['hb-page']=d=>{const el=document.querySelector('.hb-pages');hubPage=+d.i;hubTarget=hubPage;clearTimeout(hubTargetT);hubTargetT=setTimeout(()=>{hubTarget=null},900);hubDots();if(el)el.scrollTo({left:el.clientWidth*hubPage,behavior:motionOK()?'smooth':'auto'})};

@@ -11,6 +11,11 @@ function compassoPaintLabels(nav,pill){
 /* segmentados no padrão da barra (.nav-seg): o mesmo marcador, que desliza por trás dos rótulos em selection/standard,
    a partir da posição atual (um toque no meio do movimento recomeça dali). Fica no DOM entre renders (data-persist). */
 const compassoSegAnim=new WeakMap();
+function compassoPaintSeg(seg,ind){
+ const b=seg.getBoundingClientRect(),p=ind.getBoundingClientRect();
+ seg.style.setProperty('--compasso-pill-left',(p.left-b.left)+'px');seg.style.setProperty('--compasso-pill-right',(p.right-b.left)+'px');
+ seg.querySelectorAll(':scope>button').forEach(x=>x.style.setProperty('--compasso-label-left',x.offsetLeft+'px'));
+}
 function compassoPlaceSegInd(seg){
  let ind=seg.querySelector(':scope>.seg-ind');
  if(!ind){ind=document.createElement('i');ind.className='seg-ind';ind.setAttribute('aria-hidden','true');ind.setAttribute('data-persist','');seg.prepend(ind);}
@@ -18,11 +23,16 @@ function compassoPlaceSegInd(seg){
  if(!on||!on.offsetWidth){ind.style.visibility='hidden';seg.classList.remove('has-ind');return;}
  ind.style.visibility='';seg.classList.add('has-ind');
  const x=on.offsetLeft,w=on.offsetWidth,placed=!!ind.dataset.x;
- if(ind.dataset.x===String(x)&&ind.dataset.w===String(w))return;
+ // o render apaga os estilos postos aqui: repinta sempre, e quadro a quadro enquanto o marcador desliza
+ if(ind.dataset.x===String(x)&&ind.dataset.w===String(w)){compassoPaintSeg(seg,ind);return;}
  const cs=getComputedStyle(ind),from={transform:cs.transform,width:cs.width};
  compassoSegAnim.get(ind)?.cancel();compassoSegAnim.delete(ind);
  ind.style.width=w+'px';ind.style.transform=`translateX(${x}px)`;ind.dataset.x=x;ind.dataset.w=w;
- if(placed&&motionOK())compassoSegAnim.set(ind,ind.animate([from,{transform:`translateX(${x}px)`,width:w+'px'}],{duration:COMPASSO_MOTION.duration.selection,easing:COMPASSO_MOTION.easing.standard}));
+ if(placed&&motionOK()){
+  const a=ind.animate([from,{transform:`translateX(${x}px)`,width:w+'px'}],{duration:COMPASSO_MOTION.duration.selection,easing:COMPASSO_MOTION.easing.standard});compassoSegAnim.set(ind,a);
+  const paint=()=>{if(!seg.isConnected)return;compassoPaintSeg(seg,ind);if(a.playState==='running')requestAnimationFrame(paint)};paint();
+  a.finished.then(()=>{if(compassoSegAnim.get(ind)===a){compassoSegAnim.delete(ind);compassoPaintSeg(seg,ind)}},()=>{});
+ }else compassoPaintSeg(seg,ind);
 }
 const compassoPlaceSegs=()=>document.querySelectorAll('.seg').forEach(compassoPlaceSegInd);
 // segmentados fora do render (Ajustes, formulários): reposiciona quando um aparece ou quando aria-pressed muda

@@ -57,7 +57,7 @@ function dayItem(x,k,nowMark){
   const action=x.link?`<a class="btn small" href="${esc(x.link)}" target="_blank" rel="noopener">Abrir no Google</a>`:x.plan?`<button class="btn small" data-act="plan-log" data-id="${x.id}" data-k="${k}">Registrar treino</button>`:`<button class="btn small" data-act="${x.act}" data-id="${x.id}">${ic('edit')}Editar</button>`;
   detail=dayFacts([x.end?`${esc(x.tm)} até ${esc(x.end)}`:'',ev?.notes?esc(ev.notes):'',w?wSummary(w):''],action);
  }
- return `${nowMark?`<div class="dp-now" data-key="now"><span>${pad(Math.floor(now/60))}:${pad(now%60)}</span><i></i></div>`:''}<div class="it ${past?'past':''} ${x.plan?'is-plan':''}" data-key="${esc(o)}"><span class="tm">${esc(x.tm==='dia'?'o dia':x.tm)}</span><span class="bar" style="--cc:${x.cc}"></span><div class="dp-rowb"><button class="t" data-act="day-open" data-o="${esc(o)}" aria-expanded="${open}">${tn(x.title)}</button><div class="src"><i class="src-dot" style="background:${x.cc}" aria-hidden="true"></i>${esc(x.src)}</div>${detail}</div></div>`;
+ return `${nowMark?`<div class="dp-now" data-key="now"><span>${pad(Math.floor(now/60))}:${pad(now%60)}</span><i></i></div>`:''}<div class="it ${past?'past':''} ${x.plan?'is-plan':''}" data-key="${esc(o)}"><span class="tm">${esc(x.tm==='dia'?'o dia':x.tm)}</span><span class="bar" style="--cc:${x.cc}"></span><div class="dp-rowb"><button class="t" data-act="day-open" data-o="${esc(o)}" aria-expanded="${open}">${tn(x.title)}</button><div class="src">${x.ic||`<i class="src-dot" style="background:${x.cc}" aria-hidden="true"></i>`}<span${x.sc?` style="color:${x.sc}"`:''}>${esc(x.src)}</span></div>${detail}</div></div>`;
 }
 function dayTask(x,k){
  const o='t:'+x.id,open=dayOpen===o,g=goalOf(x.goalId);
@@ -137,15 +137,19 @@ const dayEnter=enterEl,dayLeave=leaveEl;
 enterEl=el=>{if(dayHold&&el.matches('.dp-list>.group-h'))return el.animate([{opacity:0},{opacity:1}],{duration:COMPASSO_MOTION.duration.state,delay:dayHold,fill:'backwards',easing:COMPASSO_MOTION.easing.standard});dayEnter(el)};
 leaveEl=el=>{if(dayHold&&el.matches('.dp-list>.group-h'))el.classList.add('just-done');dayLeave(el)};
 const dayRender=render;
+/* FLIP da conclusão: tudo o que está no fluxo do plano (títulos das seções, rótulos dos grupos, linhas e avisos)
+   segura a posição antiga durante a espera do risco e desce junto, em coordenadas da página (a rolagem não interfere).
+   Antes só as linhas com chave seguravam a posição e os títulos pulavam na hora, sobrepondo-se às linhas. */
+const DAY_FLOW='.dp-sec>*:not(.dp-list),.dp-list>*:not([data-leaving])',dayFlips=new WeakMap();
 render=()=>{
  const plan=dayFlip&&!calm()?dayFlip:null;dayFlip=null;let before=null;dayHold=plan?plan.delay:0;
- if(plan){before=new Map();document.querySelectorAll('.dp-list>[data-key]:not([data-leaving])').forEach(el=>before.set(el.getAttribute('data-key'),el.getBoundingClientRect().top))}
+ if(plan){before=new Map();document.querySelectorAll(DAY_FLOW).forEach(el=>{dayFlips.get(el)?.cancel();before.set(el,el.getBoundingClientRect().top+scrollY)})}
  dayRender();placeDayInd();dayHold=0;
  if(!before)return;
- document.querySelectorAll('.dp-list>[data-key]:not([data-leaving])').forEach(el=>{
-  const top=before.get(el.getAttribute('data-key'));if(top==null)return;
-  const dy=top-el.getBoundingClientRect().top;if(Math.abs(dy)<1)return;
-  el.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:COMPASSO_MOTION.duration.collapse,delay:plan.delay,easing:COMPASSO_MOTION.easing.standard,fill:'backwards'});
+ document.querySelectorAll(DAY_FLOW).forEach(el=>{
+  const top=before.get(el);if(top==null)return;
+  const dy=top-(el.getBoundingClientRect().top+scrollY);if(Math.abs(dy)<1)return;
+  dayFlips.set(el,el.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:COMPASSO_MOTION.duration.collapse,delay:plan.delay,easing:COMPASSO_MOTION.easing.standard,fill:'backwards'}));
  });
 };
 // setas do teclado na faixa da semana; deslizar no celular troca de dia

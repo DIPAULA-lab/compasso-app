@@ -124,6 +124,8 @@
 .kpis-cor .k-indigo .v{color:var(--k-indigo)}
 .gl-c{color:var(--gi,var(--ink-2))}
 .gcat{color:var(--ink-2)}
-.gl-p{color:var(--ink)}
+/* porcentagem da meta em destaque, no tom da área (o mesmo do nome e do ícone) */
+.gl-p{font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--gi,var(--ink))}
+.gl-p.none{color:var(--ink-3)}
 .gtitle button{color:var(--ink)}
 .dp-sum b,.dp-sum span{text-wrap:pretty}
