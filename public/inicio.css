@@ -7,6 +7,79 @@
   --shadow-btn:0 2px 4px rgba(0,0,0,.22);
   --s:1;
 }
+/* Paleta de áreas v4 (mesmos tokens do app) */
+:root{
+  /* Identidade (amostra do seletor de cor) */
+  --area-vermelho-base:#FF2729;
+  --area-salmao-base:#FD587A;
+  --area-laranja-base:#FF9900;
+  --area-ambar-base:#F2BA00;
+  --area-lima-base:#C4D016;
+  --area-oliva-base:#60AC0E;
+  --area-verde-base:#008947;
+  --area-menta-base:#13B89B;
+  --area-turquesa-base:#11ABC2;
+  --area-azul-base:#4589D1;
+  --area-indigo-base:#2840D0;
+  --area-violeta-base:#7C7AFF;
+  --area-lilas-base:#D5A7FE;
+  --area-ameixa-base:#C94FD5;
+  --area-rosa-base:#F44DAB;
+  --area-carmesim-base:#D6003D;
+  /* Claro (padrão): ink = texto/ícone · graphic = ponto/barra/anel/borda/check de hábito · pill = fundo tingido */
+  --area-vermelho-ink:#F1101D; --area-vermelho-graphic:#FF2729; --area-vermelho-pill:#FDCBC5;
+  --area-salmao-ink:#F4105E; --area-salmao-graphic:#FD587A; --area-salmao-pill:#FDD1D5;
+  --area-laranja-ink:#C8680B; --area-laranja-graphic:#E4780E; --area-laranja-pill:#FEDDC8;
+  --area-ambar-ink:#9C820B; --area-ambar-graphic:#AE930E; --area-ambar-pill:#FEE68C;
+  --area-lima-ink:#868E0B; --area-lima-graphic:#929C0D; --area-lima-pill:#E8F48A;
+  --area-oliva-ink:#4D8C09; --area-oliva-graphic:#5DA70D; --area-oliva-pill:#B5EC93;
+  --area-verde-ink:#008947; --area-verde-graphic:#008947; --area-verde-pill:#92F2B0;
+  --area-menta-ink:#0C8E78; --area-menta-graphic:#10A78D; --area-menta-pill:#6AF5D5;
+  --area-turquesa-ink:#0C899C; --area-turquesa-graphic:#10A3BA; --area-turquesa-pill:#8BEAFD;
+  --area-azul-ink:#0A7CDC; --area-azul-graphic:#4589D1; --area-azul-pill:#BFDCFD;
+  --area-indigo-ink:#2840D0; --area-indigo-graphic:#2840D0; --area-indigo-pill:#CAD9FD;
+  --area-violeta-ink:#6E64FD; --area-violeta-graphic:#7C7AFF; --area-violeta-pill:#D2D6FD;
+  --area-lilas-ink:#B341FD; --area-lilas-graphic:#C070FD; --area-lilas-pill:#E9D4FD;
+  --area-ameixa-ink:#CE10DF; --area-ameixa-graphic:#C94FD5; --area-ameixa-pill:#F9C4FD;
+  --area-rosa-ink:#E30F97; --area-rosa-graphic:#F44DAB; --area-rosa-pill:#FDC7DF;
+  --area-carmesim-ink:#D6003D; --area-carmesim-graphic:#D6003D; --area-carmesim-pill:#FDCAD0;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+    --area-vermelho-ink:#FF613D; --area-vermelho-graphic:#FF613D; --area-vermelho-pill:#4A241B;
+    --area-salmao-ink:#FD587A; --area-salmao-graphic:#FD587A; --area-salmao-pill:#581323;
+    --area-laranja-ink:#DC7E00; --area-laranja-graphic:#DC7E00; --area-laranja-pill:#3D2B1A;
+    --area-ambar-ink:#D4BA43; --area-ambar-graphic:#D4BA43; --area-ambar-pill:#382E00;
+    --area-lima-ink:#C4D016; --area-lima-graphic:#C4D016; --area-lima-pill:#2B2E06;
+    --area-oliva-ink:#60AC0E; --area-oliva-graphic:#60AC0E; --area-oliva-pill:#1B3306;
+    --area-verde-ink:#31AA63; --area-verde-graphic:#31AA63; --area-verde-pill:#1E3324;
+    --area-menta-ink:#13B89B; --area-menta-graphic:#13B89B; --area-menta-pill:#08332A;
+    --area-turquesa-ink:#11ABC2; --area-turquesa-graphic:#11ABC2; --area-turquesa-pill:#073138;
+    --area-azul-ink:#4B99EB; --area-azul-graphic:#4B99EB; --area-azul-pill:#1B3046;
+    --area-indigo-ink:#5674D3; --area-indigo-graphic:#5674D3; --area-indigo-pill:#19285F;
+    --area-violeta-ink:#8888FF; --area-violeta-graphic:#8888FF; --area-violeta-pill:#2B2D42;
+    --area-lilas-ink:#D5A7FE; --area-lilas-graphic:#D5A7FE; --area-lilas-pill:#3E1E56;
+    --area-ameixa-ink:#C94FD5; --area-ameixa-graphic:#C94FD5; --area-ameixa-pill:#481A4C;
+    --area-rosa-ink:#F44DAB; --area-rosa-graphic:#F44DAB; --area-rosa-pill:#531437;
+    --area-carmesim-ink:#FF9BA8; --area-carmesim-graphic:#FF9BA8; --area-carmesim-pill:#46252A;
+}}
+:root[data-theme="dark"]{
+  --area-vermelho-ink:#FF613D; --area-vermelho-graphic:#FF613D; --area-vermelho-pill:#4A241B;
+  --area-salmao-ink:#FD587A; --area-salmao-graphic:#FD587A; --area-salmao-pill:#581323;
+  --area-laranja-ink:#DC7E00; --area-laranja-graphic:#DC7E00; --area-laranja-pill:#3D2B1A;
+  --area-ambar-ink:#D4BA43; --area-ambar-graphic:#D4BA43; --area-ambar-pill:#382E00;
+  --area-lima-ink:#C4D016; --area-lima-graphic:#C4D016; --area-lima-pill:#2B2E06;
+  --area-oliva-ink:#60AC0E; --area-oliva-graphic:#60AC0E; --area-oliva-pill:#1B3306;
+  --area-verde-ink:#31AA63; --area-verde-graphic:#31AA63; --area-verde-pill:#1E3324;
+  --area-menta-ink:#13B89B; --area-menta-graphic:#13B89B; --area-menta-pill:#08332A;
+  --area-turquesa-ink:#11ABC2; --area-turquesa-graphic:#11ABC2; --area-turquesa-pill:#073138;
+  --area-azul-ink:#4B99EB; --area-azul-graphic:#4B99EB; --area-azul-pill:#1B3046;
+  --area-indigo-ink:#5674D3; --area-indigo-graphic:#5674D3; --area-indigo-pill:#19285F;
+  --area-violeta-ink:#8888FF; --area-violeta-graphic:#8888FF; --area-violeta-pill:#2B2D42;
+  --area-lilas-ink:#D5A7FE; --area-lilas-graphic:#D5A7FE; --area-lilas-pill:#3E1E56;
+  --area-ameixa-ink:#C94FD5; --area-ameixa-graphic:#C94FD5; --area-ameixa-pill:#481A4C;
+  --area-rosa-ink:#F44DAB; --area-rosa-graphic:#F44DAB; --area-rosa-pill:#531437;
+  --area-carmesim-ink:#FF9BA8; --area-carmesim-graphic:#FF9BA8; --area-carmesim-pill:#46252A;
+}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:var(--bg);overflow:hidden;-webkit-text-size-adjust:100%}
 body{font-family:var(--f);color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
@@ -54,7 +127,7 @@ button{cursor:pointer;touch-action:manipulation}
 .energy{overflow:visible}
 .word{position:absolute;left:0;right:0;top:501px;text-align:center;font-family:var(--f-brand);font-weight:500;font-size:34px;line-height:45px;letter-spacing:.1px;white-space:nowrap}
 .wtext{position:absolute;left:0;right:0;text-align:center;font-size:20px;line-height:25px;white-space:nowrap}
-.w-blue{color:#4589d1}.w-red{color:#d6003d}.w-yellow{color:#f2ba00}.w-green{color:#008947}
+.w-blue{color:var(--area-azul-base)}.w-red{color:var(--area-carmesim-base)}.w-yellow{color:var(--area-ambar-base)}.w-green{color:var(--area-verde-base)}
 
 /* Áreas */
 .scroll{position:absolute;left:0;right:0;top:330px;bottom:calc(130px + var(--cut,0)*.37px);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
