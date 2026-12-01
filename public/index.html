@@ -869,11 +869,6 @@ h1{font-size:30px}
 /* Resumo: cor da área nos números */
 .kpis-cor .k-hab .v{color:var(--hab)} .kpis-cor .k-tar .v{color:var(--tar)} .kpis-cor .k-tre .v{color:var(--tre)}
 /* Agenda: legenda */
-.cal-legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px 6px 2px;font-size:12px;color:var(--ink-3)}
-.cal-legend span{display:inline-flex;align-items:center;gap:7px}
-.cal-legend i{display:inline-block;flex:none}
-.lg-hbar{width:22px;height:3px;border-radius:2px;background:var(--fill)}
-.lg-hbar b{display:block;width:60%;height:100%;border-radius:2px;background:var(--hab)}
 .lg-plan{width:18px;height:10px;border-radius:4px;border:1px dashed var(--ink-3)}
 .hbar{cursor:default}
 /* formulário de tarefa: opções avançadas recolhidas */
@@ -1231,7 +1226,8 @@ const URG_ALERT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const urgPill=(u,label,sm)=>u?`<span class="due due-${u.estado}${sm?' sm':''}" aria-hidden="true">${u.estado==='atrasada'?URG_ALERT:''}${tn(label||u.rotulo)}</span>`:'';
 function dueTag(x,opt={}){
   if(!x.due)return '';
-  if(x.done)return `<span class="tag">${tn(x.startDate&&x.startDate!==x.due?rangeLabel(x.startDate,x.due):fmtD(x.due))}</span>`;
+  // concluída: sem pílula de prazo (o nome riscado já diz o estado), igual em Tarefas e na Agenda
+  if(x.done)return '';
   const u=getUrgency(x.due,today(),x.dueTime),range=x.startDate&&x.startDate!==x.due?rangeLabel(x.startDate,x.due):'';
   return urgPill(u,range&&u.estado!=='atrasada'?range:'',opt.sm)+(opt.noSr?'':`<span class="sr">${esc(u.ariaLabel)}</span>`);
 }
@@ -1634,7 +1630,7 @@ function agendaDay(key,label){
   h+=it.map(x=>`<div class="it"><span class="tm">${esc(x.tm)}</span><span class="bar" style="--cc:${x.cc}"></span><div style="min-width:0;flex:1">
      ${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>`:x.act?`<button class="t" style="background:none;border:0;padding:0;text-align:left;font-weight:500" data-act="${x.act}" data-id="${x.id}" data-k="${key}">${esc(x.title)}</button>`:esc(x.title)}
      <div class="src">${esc(x.src)}${x.end?` · até ${esc(x.end)}`:''}</div></div></div>`).join('');
-  if(tasks.length)h+=`<div class="list">${tasks.map(taskRow).join('')}</div>`;
+  if(tasks.length)h+=`<div class="list">${tasks.map(x=>taskRow(x)).join('')}</div>`;
   return h;
 }
 /* ---- goal ↔ tasks/habits ---- */
@@ -1805,14 +1801,15 @@ function vCal(){
       <span class="dots">${dots.map(c=>`<i style="--cc:${c}"></i>`).join('')}</span>
       ${p!=null?`<span class="hbar" data-tip="Hábitos feitos no dia: ${Math.round(p*100)}%"><i style="width:${p*100}%"></i></span>`:''}</button>`;
   }
-  g+=`</div><div class="cal-legend" aria-hidden="true"><span><i class="lg-hbar"><b></b></i>hábitos feitos no dia</span></div></div>`;
+  g+=`</div></div>`;
   const sd=pd(UI.calSel);
   let a=`<aside class="card agenda"><div class="card-h"><div><h2>${dayName(UI.calSel)}${Math.abs(daysBetween(today(),UI.calSel))>1?` <span class="muted">${fmtD(UI.calSel)}</span>`:''}</h2></div></div>
     <div class="actions" style="margin-bottom:10px"><button class="btn" data-act="event-new" data-date="${UI.calSel}">${ic('plus')}Evento</button><button class="btn" data-act="task-new" data-date="${UI.calSel}">${ic('plus')}Tarefa</button></div>`;
   a+=agendaDay(UI.calSel,'');
   const hs=activeHabits().filter(x=>hStart(x)<=UI.calSel&&(x.freq==='weekly'||isSched(x,UI.calSel)||doneOn(x.id,UI.calSel)));
   if(hs.length&&UI.calSel<=today()){a+=`<div class="group-h">Hábitos</div><div class="list">${hs.map(x=>{const d=doneOn(x.id,UI.calSel);return `<div class="row"><button class="check round" style="--accent:${hColor(x)};--accent-ink:var(--bg)" role="checkbox" aria-checked="${d}" aria-label="${esc(x.name)}" data-act="habit-toggle" data-id="${x.id}" data-k="${UI.calSel}">${CHECK}</button><div class="main">${esc(x.name)}</div></div>`}).join('')}</div>`}
-  a+=(dayNotice()||`<p class="src" style="margin-top:12px">${esc(cs.t)}</p>`)+`</aside>`;
+  // sem rodapé de status ("Agenda do Compasso"): só o aviso de erro de conexão, quando houver
+  a+=dayNotice()+`</aside>`;
   return h+`<div class="cal-wrap">${g}${a}</div>`;
 }
 

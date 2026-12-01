@@ -76,6 +76,7 @@
 .dp .it .src{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-3)}
 .src-dot{width:8px;height:8px;border-radius:50%;flex:none}
 .dp-sub{font-size:11px}
-.dp-sub .chip{font-size:11px}
-.dp-sub .chip i{width:8px;height:8px}
+/* a área da tarefa é a mesma em Tarefas, na Agenda e no plano do dia: ponto de 8px e o nome em 11px ink-3 */
+.dp-sub .chip,.row .meta .chip{font-size:11px;color:var(--ink-3)}
+.dp-sub .chip i,.row .meta .chip i{width:8px;height:8px}
 @media (prefers-reduced-motion:reduce){.hb-bar i{transition:none}.hb-pages{scroll-behavior:auto}}
