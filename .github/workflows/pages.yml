@@ -31,6 +31,9 @@ jobs:
     name: Previa Pages
     needs: verify
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.COMPASSO_ENABLE_PREVIEWS == 'true'
+    permissions:
+      contents: read
+      pull-requests: write
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -88,6 +91,43 @@ jobs:
           DEPLOYMENT_URL: ${{ steps.publish1.outputs.deployment-url || steps.publish2.outputs.deployment-url }}
           EXPECTED_ENVIRONMENT: preview
         run: node scripts/confirm-pages.mjs
+      - name: Comentar a URL da previa no PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BRANCH_ALIAS: https://preview-pr-${{ github.event.pull_request.number }}.compasso-dipaula.pages.dev
+          WRANGLER_ALIAS: ${{ steps.publish1.outputs.pages-deployment-alias-url || steps.publish2.outputs.pages-deployment-alias-url }}
+          DEPLOYMENT_URL: ${{ steps.publish1.outputs.deployment-url || steps.publish2.outputs.deployment-url }}
+          COMMIT_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${PR_NUMBER}"
+          test -n "${BRANCH_ALIAS}"
+          test -n "${DEPLOYMENT_URL}"
+          test -n "${COMMIT_SHA}"
+          marker='<!-- compasso-preview -->'
+          body_file=$(mktemp)
+          {
+            printf '%s\n\n' "${marker}"
+            printf '%s\n\n' '**Prévia Pages** deste pull request.'
+            printf -- '- Alias da branch: %s\n' "${BRANCH_ALIAS}"
+            if [ -n "${WRANGLER_ALIAS}" ] && [ "${WRANGLER_ALIAS}" != "${BRANCH_ALIAS}" ]; then
+              printf -- '- Alias informado pelo Wrangler: %s\n' "${WRANGLER_ALIAS}"
+            fi
+            if [ -n "${DEPLOYMENT_URL}" ] && [ "${DEPLOYMENT_URL}" != "${BRANCH_ALIAS}" ] && [ "${DEPLOYMENT_URL}" != "${WRANGLER_ALIAS}" ]; then
+              printf -- '- URL deste deploy: %s\n' "${DEPLOYMENT_URL}"
+            fi
+            printf -- '- Commit: %s\n\n' "\`${COMMIT_SHA}\`"
+            printf '%s\n' 'A prévia usa o Supabase de produção. Use somente para conferir o visual e o carregamento. Não faça login nem crie dados.'
+          } > "${body_file}"
+          comment_id=$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
+            --jq 'flatten | map(select(.user.login == "github-actions[bot]" and ((.body // "") | contains("<!-- compasso-preview -->")))) | .[0].id // empty')
+          if [ -n "${comment_id}" ]; then
+            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${comment_id}" -F "body=@${body_file}"
+          else
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" -F "body=@${body_file}"
+          fi
 
   production:
     name: Producao Pages
