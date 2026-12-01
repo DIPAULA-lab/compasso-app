@@ -32,7 +32,7 @@ function hubPageDay(k){
   const d=hubDay(k)||{total:0,done:0,tasks:[0,0],habs:[0,0]},tk=today();
   const tLeft=d.tasks[1]-d.tasks[0],hLeft=d.habs[1]-d.habs[0];
   const left=[tLeft?`<b>${tLeft} ${tLeft===1?'tarefa':'tarefas'}</b>`:'',hLeft?`<b>${hLeft} ${hLeft===1?'hábito':'hábitos'}</b>`:''].filter(Boolean).join(' e ');
-  const line=k>tk?'Ainda não chegou. Planeje o que quiser.':!d.total?'Nada marcado para este dia.':!left?'Tudo concluído neste dia.':`Faltam ${left} para fechar ${k===tk?'o dia':'este dia'}.`;
+  const line=k>tk?'Ainda não chegou. Planeje o que quiser.':!d.total?'Nada marcado para este dia.':!left?'Tudo feito neste dia.':`Faltam ${left} para fechar ${k===tk?'o dia':'este dia'}.`;
   const ww=S.workouts.filter(w=>w.date>=dk(monOf(pd(k)))&&w.date<=k&&w.date<=tk).length;
   return `<div class="hb-page" aria-label="Visão geral">
    <section class="card hb-day"><div class="hb-day-t"><p class="hb-big-n">${hubCount(d.done,d.total)}</p><p class="hb-cap">${k===tk?'Concluídos hoje':'Concluídos no dia'}</p><p class="hb-line">${line}</p></div>${hubRing(d.total?d.done/d.total:0,'var(--ink)','<img class="hb-mark" src="inicio-mark.svg" alt="">',128,12)}</section>

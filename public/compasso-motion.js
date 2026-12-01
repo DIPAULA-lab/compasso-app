@@ -1,6 +1,12 @@
 /* Approved Compasso motion primitives. Reuse these instead of per-view effects. */
 const COMPASSO_MOTION=Object.freeze({
- duration:Object.freeze({tap:120,state:240,strike:420,selection:300,check:360,collapse:280,confirmationHold:520}),
+ duration:Object.freeze({tap:120,state:240,strike:420,selection:300,check:360,collapse:280,confirmationHold:520,
+  // NOVO (confete do dia) — aprovado pelo Matheus em 1/12/2026
+  celebrate:1600,        // duração total do confete (ms)
+  celebrateDelay:420,    // = strike; começa depois do risco
+  celebrateFade:500,     // fade final das partículas (ms), dentro dos 1600
+  celebrateParticles:64  // 40 se navigator.hardwareConcurrency <= 4
+ }),
  easing:Object.freeze({standard:'cubic-bezier(.2,.8,.2,1)',exit:'cubic-bezier(.4,0,1,1)',check:'cubic-bezier(.34,1.56,.64,1)'})
 });
 
