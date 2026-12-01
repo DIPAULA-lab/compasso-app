@@ -1,5 +1,5 @@
 -- Área de transferência: não expor este schema na Data API.
--- Execute como postgres pelo SQL Editor. Nenhuma credencial externa é importada.
+-- Nenhuma credencial externa é importada. Sem policies: só o administrador lê.
 create schema if not exists compasso_private;
 revoke all on schema compasso_private from public, anon, authenticated;
 
@@ -25,4 +25,3 @@ create table if not exists compasso_private.import_documents (
 alter table compasso_private.imports enable row level security;
 alter table compasso_private.import_documents enable row level security;
 revoke all on all tables in schema compasso_private from public, anon, authenticated;
--- Sem policies: os dados da transferência só podem ser lidos pelo administrador.

@@ -1,23 +1,26 @@
 -- Somente o serviço da nuvem pode ler credenciais e endereços de push.
 -- O cliente utiliza a Edge Function, que valida sessão e associação ao app.
-create table public.compasso_runtime (
+-- Sem linhas de compasso_runtime, sem app_origins e sem cron.schedule:
+-- isso é bootstrap manual único (supabase/scripts/production-bootstrap.sql).
+-- O banco local recebe só dados falsos em supabase/seed.sql.
+create table if not exists public.compasso_runtime (
   key text primary key,
   value jsonb not null
 );
-create table public.compasso_connections (
+create table if not exists public.compasso_connections (
   user_id uuid primary key references auth.users(id) on delete cascade,
   data jsonb not null,
   last_sync timestamptz,
   last_error text,
   lease_until timestamptz
 );
-create table public.compasso_oauth_states (
+create table if not exists public.compasso_oauth_states (
   hash text primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
   return_url text not null,
   expires_at timestamptz not null
 );
-create table public.compasso_push_devices (
+create table if not exists public.compasso_push_devices (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   endpoint text not null unique,
@@ -27,8 +30,8 @@ create table public.compasso_push_devices (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index compasso_push_devices_user on public.compasso_push_devices(user_id);
-create table public.compasso_push_deliveries (
+create index if not exists compasso_push_devices_user on public.compasso_push_devices(user_id);
+create table if not exists public.compasso_push_deliveries (
   device_id uuid not null references public.compasso_push_devices(id) on delete cascade,
   event_key text not null,
   state text not null default 'pending' check (state in ('pending','sent','expired')),
@@ -39,8 +42,8 @@ create table public.compasso_push_deliveries (
   created_at timestamptz not null default now(),
   primary key (device_id, event_key)
 );
-create index compasso_deliveries_created on public.compasso_push_deliveries(created_at);
-create table public.compasso_cloud_jobs (
+create index if not exists compasso_deliveries_created on public.compasso_push_deliveries(created_at);
+create table if not exists public.compasso_cloud_jobs (
   name text primary key,
   lease_until timestamptz not null,
   last_success timestamptz,
@@ -61,20 +64,6 @@ grant all on public.compasso_runtime, public.compasso_connections,
   public.compasso_push_deliveries, public.compasso_cloud_jobs to service_role;
 -- Não há políticas para clientes nessas tabelas: a ausência é intencional.
 
-insert into public.compasso_runtime(key,value) values
-  ('cron_token',to_jsonb(encode(extensions.gen_random_bytes(32),'hex'))),
-  ('app_origins','["http://localhost:3000","http://127.0.0.1:3000"]'::jsonb),
-  ('webhook_verify',to_jsonb(encode(extensions.gen_random_bytes(24),'hex')));
-
+-- Extensões usadas pelo agendamento manual. O job em si não é criado aqui.
 create extension if not exists pg_cron with schema pg_catalog;
 create extension if not exists pg_net with schema extensions;
-
--- O segredo fica em tabela sem acesso para anon/authenticated, nunca no job.
-select cron.schedule('compasso-cloud-minute', '* * * * *', $job$
-  select net.http_post(
-    url := 'https://givneltvddpmlnakatgp.supabase.co/functions/v1/compasso-cloud/jobs',
-    headers := jsonb_build_object('Content-Type','application/json',
-      'X-Compasso-Job',(select value #>> '{}' from public.compasso_runtime where key='cron_token')),
-    body := '{}'::jsonb, timeout_milliseconds := 5000
-  );
-$job$);

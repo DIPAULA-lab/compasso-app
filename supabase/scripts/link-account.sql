@@ -1,3 +1,6 @@
+-- Script manual de dados. Não é migração: `supabase db reset` e `db push` não o aplicam.
+-- Operação administrativa única, depois de um snapshot em compasso_private.
+-- Ver supabase/README.md. Não coloca segredo nenhum neste arquivo.
 -- Execute em uma transação como administrador depois de definir, com set_config:
 -- compasso.owner_email, compasso.snapshot_id, compasso.snapshot_sha256.
 -- Nenhum documento existente com conteúdo ou data diferente é sobrescrito.

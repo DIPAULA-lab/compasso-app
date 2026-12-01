@@ -26,18 +26,20 @@ o padrão é `magiclink`.
 
 ## Vincular o histórico
 
-O script `supabase/link-account.sql` deve ser executado como administrador em
+O script `supabase/scripts/link-account.sql` deve ser executado como administrador em
 uma transação, com os parâmetros locais `compasso.owner_email`,
 `compasso.snapshot_id` e `compasso.snapshot_sha256`. Ele exige um e-mail
 confirmado em `auth.users`, verifica a cópia importada e copia os documentos
 preservando IDs, JSON e datas. Havendo alterações conflitantes no destino,
-interrompe a vinculação em vez de sobrescrevê-las.
+interrompe a vinculação em vez de sobrescrevê-las. Não é uma migração: `db reset`
+e `db push` não o aplicam.
 
-As permissões do app são definidas em `supabase/app-schema.sql`, aplicado pela
-migração remota `compasso_authenticated_documents`. O teste
-`supabase/test-access.sql` usa fixtures dentro de uma transação revertida para
-verificar operações do proprietário, proteção da propriedade, isolamento de
-uma identidade não autorizada e bloqueio de acesso anônimo.
+As permissões do app estão na migração `app_schema`, em `supabase/migrations/`.
+Na produção elas já tinham sido aplicadas pelo SQL Editor, na migração remota
+`compasso_authenticated_documents`. O teste `supabase/scripts/test-access.sql`
+usa fixtures dentro de uma transação revertida para verificar operações do
+proprietário, proteção da propriedade, isolamento de uma identidade não
+autorizada e bloqueio de acesso anônimo. Também não entra nas migrações.
 
 O comprovante da vinculação fica junto do snapshot em `.compasso-private/`.
 Essa pasta não pode ser enviada ao GitHub nem publicada no site.

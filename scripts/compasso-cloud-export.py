@@ -135,11 +135,19 @@ def import_sql(documents, manifest, schema):
     return '\n'.join(statements)
 
 
+def import_schema_sql():
+    # A migração é a fonte do schema privado embutido no SQL de importação.
+    matches = sorted((Path(__file__).resolve().parents[1] / 'supabase' / 'migrations').glob('*_import_schema.sql'))
+    if len(matches) != 1:
+        raise RuntimeError('Esperada exatamente uma migração *_import_schema.sql')
+    return matches[0].read_text(encoding='utf-8')
+
+
 def export_snapshot(database, output):
     documents = read_snapshot(database)
     now = dt.datetime.now(dt.timezone.utc).isoformat().replace('+00:00', 'Z')
     manifest = make_manifest(documents, now)
-    schema = (Path(__file__).resolve().parents[1] / 'supabase/import-schema.sql').read_text()
+    schema = import_schema_sql()
     output.mkdir(parents=True, exist_ok=False, mode=0o700)
     os.chmod(output, 0o700)
     collections_data = {}
