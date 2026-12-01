@@ -13,7 +13,9 @@
 .dp-day[aria-pressed="true"] .hb-tr,.dp-day[aria-pressed="true"] .hb-fut{stroke:color-mix(in srgb,var(--bg) 30%,transparent)}
 /* alvos de 44: setas (24 de desenho) e dias, sem mudar o desenho */
 .hb-strip .dp-strip .iconbtn{position:relative}
-.hb-strip .dp-strip .iconbtn::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+/* a seta tem 24 de desenho; o alvo cresce para fora (para a margem), sem invadir os dias */
+.hb-strip .dp-strip .iconbtn::after{content:"";position:absolute;top:0;bottom:0;left:-16px;right:0}
+.hb-strip .dp-strip .iconbtn:last-child::after{left:0;right:-16px}
 /* carrossel de três páginas; cada página tem os seus cartões */
 .hub{margin-bottom:4px}
 .hb-pages{display:grid;grid-auto-flow:column;grid-auto-columns:100%;align-items:start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin:-8px;padding:0}
@@ -69,7 +71,7 @@
 /* bolinhas do carrossel: desenho de 7px, alvo de 24×44 lado a lado (sem sobreposição) */
 .hb-dots{display:flex;justify-content:center;margin:4px 0 0}
 .hb-dots button{display:grid;place-items:center;width:24px;height:44px;padding:0;border:0;background:none;cursor:pointer}
-.hb-dots i{display:block;width:7px;height:7px;border-radius:50%;background:var(--line-2);transition:background-color var(--m-base) var(--ez),transform var(--m-fast) var(--ez)}
+.hb-dots i{display:block;width:7px;height:7px;border-radius:50%;background:var(--line-2)}
 .hb-dots button[aria-selected="true"] i{background:var(--ink)}
 .hb-dots button:focus-visible{outline:2px solid var(--ink);outline-offset:-8px;border-radius:12px}
 /* "A Seguir": o plano do dia, sem a faixa (que subiu) e sem o grupo das concluídas */
@@ -80,4 +82,4 @@
 .dp-sub{font-size:11px}
 .dp-sub .chip{font-size:11px}
 .dp-sub .chip i{width:8px;height:8px}
-@media (prefers-reduced-motion:reduce){.hb-dots i,.hb-bar i{transition:none}.hb-pages{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){.hb-bar i{transition:none}.hb-pages{scroll-behavior:auto}}

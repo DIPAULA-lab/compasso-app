@@ -69,6 +69,8 @@ select,.recbox select{-webkit-appearance:none;appearance:none;padding-right:30px
 
 /* área de toque mínima de 24px (44px em toque) sem mudar o desenho */
 .due-btn,.late-all,.qa-lit{position:relative}
+/* o alvo do Reagendar fica por cima da margem da linha seguinte (que não é tocável ali) */
+.late-all{z-index:1}
 .due-btn::after,.late-all::after,.qa-lit::after{content:"";position:absolute;inset:-6px -2px}
 .due-btn::after,.late-all::after{inset:-12px -4px}
 .more{color:var(--ink-2)}
