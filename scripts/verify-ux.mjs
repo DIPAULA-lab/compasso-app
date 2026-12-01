@@ -45,4 +45,12 @@ const inline=segments([{left:0,top:0,width:35,height:18},{left:35,top:-1,width:2
 assert.equal(inline.length,1,'nested number spans must not create duplicate strokes');assert.equal(inline[0].width,121);
 assert.deepEqual(segments([{left:80,top:50,width:300,height:18}],{left:100,top:50,width:160,height:50}).map(line=>({x:line.x,width:line.width})),[{x:0,width:160}],'clip long text to the visible title');
 assert.equal(segments([{left:0,top:0,width:0,height:18}]).length,0,'ignore empty fragments');
-console.log('OK: production scripts, real adapter, deadline urgency (direção B), measured strike fragments, original appearance tokens.');
+// ajustes do protótipo (1/12/2026): Helvetica Neue em tudo, cabeçalho só com ícones, sem a data ao lado de "Hoje"
+for(const name of readdirSync(new URL('../public/',import.meta.url)).filter(f=>/\.(?:html|css|js)$/.test(f)))
+ assert(!/Raleway|fonts\.googleapis/.test(read('../public/'+name)),name+': no Raleway, no Google Fonts');
+assert(read('../AGENTS.md').includes('Tipografia: Helvetica Neue em tudo, inclusive no logo.'),'AGENTS.md typography sentence');
+assert(!/logo\.svg|>Ajustes<\/button>|home-dt|gl-dot|hábitos feitos no dia/.test(original),'header icons only, no date block, no goal dot, no habit legend');
+assert(!/esc\(cs\.t\)\}<\/p>/.test(original),'no calendar status footer ("Agenda do Compasso")');
+const dayJs=read('../public/compasso-day.js');assert(/DOW_TITULO=\['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'\]/.test(dayJs)&&!/'Ontem':dayCap\(DOWF/.test(dayJs),'day title without -feira');
+assert(/\.hb-habs\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\);gap:8px\}/.test(read('../public/compasso-hub.css')),'habit cards three per row');
+console.log('OK: production scripts, real adapter, deadline urgency (direção B), measured strike fragments, original appearance tokens, ajustes de 1/12.');
