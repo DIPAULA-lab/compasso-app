@@ -1,9 +1,15 @@
 <!doctype html><html lang="pt-BR"><head><meta charset=utf8><title>Compasso</title><script>/* tema escolhido em Ajustes (padrão: claro) */try{var t=localStorage.getItem("compasso:theme")||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Raleway:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@500&display=swap">
 <style>
-/* Tokens · design 2026 (Figma "compass"): branco, cartões com sombra suave, Raleway + Inter */
+/* Tokens · design 2026 (Figma "compass"): branco, cartões com sombra suave, Helvetica Neue do sistema (Raleway 500 só na marca) */
+/* Fallback com as métricas da Helvetica Neue, só com fontes locais (Android não tem Helvetica Neue nem Arial).
+   size-adjust medido por peso: largura em Helvetica Neue ÷ largura em Roboto de 6 frases do app (desvio ≤ 1,3%).
+   ascent/descent da Helvetica Neue (952/213 por 1000) divididos pelo size-adjust, que também os escala. */
+@font-face{font-family:"Compasso Sans Fallback";font-weight:100 449;src:local("Roboto"),local("Roboto-Regular");size-adjust:102%;ascent-override:93.3%;descent-override:20.9%;line-gap-override:0%}
+@font-face{font-family:"Compasso Sans Fallback";font-weight:450 599;src:local("Roboto Medium"),local("Roboto-Medium"),local("Roboto");size-adjust:104.2%;ascent-override:91.4%;descent-override:20.4%;line-gap-override:0%}
+@font-face{font-family:"Compasso Sans Fallback";font-weight:600 900;src:local("Roboto Bold"),local("Roboto-Bold"),local("Roboto");size-adjust:106.3%;ascent-override:89.6%;descent-override:20%;line-gap-override:0%}
 :root{
   color-scheme:light;
   --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F6F6F6; --fill:#F1F1F1; --line:#F1F1F1; --line-2:#E4E4E4;
@@ -21,10 +27,13 @@
   --k-blue:#4589D1; --k-red:#FF0049; --k-lime:#87FF00; --k-indigo:#7C7AFF;
   --r-tile:15px; --r-ctl:12px;
   --app-max:430px; --col-edge:max(16px,calc((100vw - var(--app-max)) / 2 + 16px));
-  --f-display:"Raleway",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
-  --f-body:"Raleway",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
-  --f-num:"Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
-  --f-mono:"Inter",ui-monospace,"SF Mono",Menlo,monospace;
+  /* Helvetica Neue do sistema, sem webfont; Liberation/Nimbus têm as métricas da Helvetica; Roboto entra calibrado */
+  --f-body:"Helvetica Neue",Helvetica,Arial,"Liberation Sans","Nimbus Sans","Compasso Sans Fallback",sans-serif;
+  --f-display:var(--f-body);
+  --f-num:var(--f-body);
+  --f-mono:var(--f-body);
+  /* Raleway 500 só no logo/wordmark "Compasso" */
+  --f-brand:"Raleway","Helvetica Neue",Helvetica,Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -606,6 +615,7 @@ h1{font-size:34px}
 body{font-family:var(--f-body);font-weight:500;letter-spacing:0;font-variant-numeric:lining-nums}
 h1,h2,h3{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 .n{font-family:var(--f-num);font-weight:500}
+.n,.num,.mono,.kpi .v,.leg .v,.goal .pct,.gl-p,.wk-date b,.sd-h b,.dn,.streak,.days .dh,.hb .val,.gl-d,.hp,.km-v,.dp-day b,.dp .it .tm,.dp-now,.home-dt,.st-sum b,.chart text,.due,.toast{font-variant-numeric:tabular-nums lining-nums}
 .leg .v,.kpi .v,.goal .pct,.gl-p,.wk-date b,.sd-h b,.dn,.streak b,.mono,.num,.days .dh,.hb .val,.gl-d,.hp,.km-v{font-family:var(--f-num)}
 .chart text{font-family:var(--f-num)}
 .mono{font-size:.9em}
@@ -1436,7 +1446,7 @@ function render(){
 const emptyBox=(i,t,sub='',act='')=>`<div class="empty">${i?`<span class="e-ic" aria-hidden="true">${ic(i)}</span>`:''}<b class="e-t">${t}</b>${sub?`<span class="e-s">${sub}</span>`:''}${act}</div>`;
 const emptyBtn=(act,label)=>`<button class="btn primary" data-act="${act}">${ic('plus')}${label}</button>`;
 function vhead(eyebrow,title,actions=''){return `<header class="vh"><div class="vh-t"><h1>${title}</h1>${eyebrow?`<span class="vh-dot" aria-hidden="true"></span><p class="vh-sub">${eyebrow}</p>`:''}</div><div class="actions">${actions}</div></header>`}
-// números dentro de textos usam Inter, como no design
+// números dentro de textos em algarismos tabulares, para não "dançarem" quando mudam
 const tn=s=>esc(s).replace(/&#?\w+;|\d+(?:[.,]\d+)*/g,m=>m[0]==='&'?m:`<span class="n">${m}</span>`);
 const catOptions=(sel)=>catList().map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.name)}</option>`).join('');
 
