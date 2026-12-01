@@ -1,9 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset=utf8><title>Compasso</title><script>/* tema escolhido em Ajustes (padrão: claro) */try{var t=localStorage.getItem("compasso:theme")||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@500&display=swap">
 <style>
-/* Tokens · design 2026 (Figma "compass"): branco, cartões com sombra suave, Helvetica Neue do sistema (Raleway 500 só na marca) */
+/* Tokens · design 2026 (Figma "compass"): branco, cartões com sombra suave, Helvetica Neue do sistema em tudo, inclusive no logo */
 /* Fallback com as métricas da Helvetica Neue, só com fontes locais (Android não tem Helvetica Neue nem Arial).
    size-adjust medido por peso: largura em Helvetica Neue ÷ largura em Roboto de 6 frases do app (desvio ≤ 1,3%).
    ascent/descent da Helvetica Neue (952/213 por 1000) divididos pelo size-adjust, que também os escala. */
@@ -31,8 +28,6 @@
   --f-display:var(--f-body);
   --f-num:var(--f-body);
   --f-mono:var(--f-body);
-  /* Raleway 500 só no logo/wordmark "Compasso" */
-  --f-brand:"Raleway","Helvetica Neue",Helvetica,Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -181,7 +176,6 @@ h3{font-size:15px;font-weight:600}
 .brand{display:flex;align-items:center;gap:9px}
 .brand svg{width:24px;height:24px;flex:none}
 .brand b{font-family:var(--f-display);font-size:18px;font-weight:700;letter-spacing:-.025em}
-.brand img{display:block;height:30px;width:auto}
 .nav{position:fixed;left:var(--col-edge);right:calc(var(--col-edge) + 72px);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;justify-content:space-around;gap:2px;height:62px;padding:6px;border-radius:31px;border:.5px solid color-mix(in srgb,var(--ink) 9%,transparent);background:color-mix(in srgb,var(--surface) 70%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(26px);backdrop-filter:saturate(1.4) blur(26px);box-shadow:0 10px 34px rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.06)}
 .nav button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;min-height:0;padding:5px 2px;border:0;border-radius:25px;background:none;box-shadow:none;color:var(--ink-3);font-size:11px;font-weight:600;text-align:center;white-space:nowrap}
 .nav button svg{display:block;width:24px;height:24px;flex:none}
@@ -623,10 +617,16 @@ h1,h2,h3{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 .goalic{color:var(--ink-3)}
 
 /* Barra do topo: logo à esquerda */
-:root[data-theme="dark"] .brand img{filter:invert(1)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .brand img{filter:invert(1)}}
-.side-foot .theme-t{width:32px;padding:0;justify-content:center}
-.side-foot .theme-t svg{width:16px;height:16px;flex:none}
+/* cabeçalho: tema e ajustes só com ícone (24, traço 2, em ink), alvo de 44 sem fundo, borda nem sombra */
+.side-foot{gap:4px;margin-right:-10px}
+.hd-ic{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--ink);cursor:pointer;transition:transform var(--m-fast) var(--ez)}
+.hd-ic svg{display:block;width:24px;height:24px}
+.hd-ic:active{transform:scale(.94)}
+.hd-ic:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+/* lua ↔ sol: as duas camadas no mesmo lugar, troca só de opacidade (sem deslocar o layout) */
+.theme-t .ti{grid-area:1/1;display:block;transition:opacity var(--m-base) var(--ez)}
+.theme-t[data-dark="0"] .ti-sun,.theme-t[data-dark="1"] .ti-moon{opacity:0}
+@media (prefers-reduced-motion:reduce){.theme-t .ti{transition:none}}
 
 /* Cabeçalho das telas: título · subtítulo, ações em pílula */
 .vh{align-items:center;margin:22px 0 20px}
@@ -883,15 +883,14 @@ h1{font-size:30px}
 <link rel="stylesheet" href="compasso-motion.css">
 <div class="app">
   <nav class="side" aria-label="Seções">
-    <div class="brand">
-      <img src="logo.svg" alt="Compasso">
-    </div>
+    <div class="brand"><b>Compasso</b></div>
     <div class="nav" id="nav"></div>
     <div class="side-foot">
       <div class="conn" id="conn" role="status"></div>
-      <button class="fab" data-act="add-menu" aria-label="Adicionar" title="Adicionar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button><button class="btn theme-t" data-act="theme-toggle" id="theme-t"></button>
-      <button class="btn" data-act="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0a2.34 2.34 0 0 0 3.319 1.915a2.34 2.34 0 0 1 2.33 4.033a2.34 2.34 0 0 0 0 3.831a2.34 2.34 0 0 1-2.33 4.033a2.34 2.34 0 0 0-3.319 1.915a2.34 2.34 0 0 1-4.659 0a2.34 2.34 0 0 0-3.32-1.915a2.34 2.34 0 0 1-2.33-4.033a2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>Ajustes</button>
+      <button type="button" class="hd-ic theme-t" data-act="theme-toggle" id="theme-t"></button>
+      <button type="button" class="hd-ic" data-act="settings" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0a2.34 2.34 0 0 0 3.319 1.915a2.34 2.34 0 0 1 2.33 4.033a2.34 2.34 0 0 0 0 3.831a2.34 2.34 0 0 1-2.33 4.033a2.34 2.34 0 0 0-3.319 1.915a2.34 2.34 0 0 1-4.659 0a2.34 2.34 0 0 0-3.32-1.915a2.34 2.34 0 0 1-2.33-4.033a2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
+    <button type="button" class="fab" data-act="add-menu" aria-label="Adicionar" title="Adicionar"><!-- a marca do Compasso (marca/compasso_icon_black.svg), em currentColor --><svg viewBox="26.22 22.22 180 180" fill="none" aria-hidden="true"><defs><clipPath id="fabm-a"><path d="M 56.847656 49.273438 C 44.421875 61.699219 62.535156 99.957031 97.300781 134.722656 C 132.066406 169.488281 170.324219 187.601562 182.75 175.175781 C 195.175781 162.746094 177.066406 124.492188 142.300781 89.722656 C 107.53125 54.957031 69.273438 36.847656 56.847656 49.273438 Z M 56.847656 49.273438"/></clipPath><clipPath id="fabm-b"><path d="M 182.761719 49.265625 C 174.992188 41.5 140.507812 63.386719 105.738281 98.15625 C 70.96875 132.929688 49.078125 167.410156 56.847656 175.179688 C 64.613281 182.949219 99.097656 161.058594 133.867188 126.289062 C 168.640625 91.519531 190.527344 57.035156 182.761719 49.265625 Z M 182.761719 49.265625"/></clipPath><clipPath id="fabm-c"><path d="M 27.199219 112.222656 C 27.199219 129.796875 67.054688 144.042969 116.222656 144.042969 C 165.390625 144.042969 205.25 129.796875 205.25 112.222656 C 205.25 94.648438 165.390625 80.40625 116.222656 80.40625 C 67.054688 80.40625 27.199219 94.648438 27.199219 112.222656 Z M 27.199219 112.222656"/></clipPath></defs><g stroke="currentColor" stroke-width="12" stroke-miterlimit="4"><g clip-path="url(#fabm-a)"><path transform="matrix(0.529207,-0.529207,0.529207,0.529207,34.341061,71.76401)" d="M 42.513806 0.0151387 C 19.033783 0.0151387 0.00101441 53.275152 0.00101441 118.969021 C 0.00101441 184.662891 19.033783 237.922904 42.513806 237.922904 C 65.997519 237.919213 85.030288 184.666582 85.033978 118.969021 C 85.030288 53.271461 65.993828 0.0151387 42.513806 0.0151387 Z M 42.513806 0.0151387"/></g><g clip-path="url(#fabm-b)"><path transform="matrix(0.529206,0.529206,-0.529206,0.529206,168.697127,35.199156)" d="M 26.57853 0.00177305 C 11.900747 0.00546372 -0.00165483 53.265482 -0.00165483 118.966739 C 0.00203583 184.671686 11.897056 237.931704 26.57853 237.931704 C 41.256313 237.935395 53.155024 184.671686 53.155024 118.970429 C 53.155024 53.269172 41.256313 0.00546372 26.57853 0.00177305 Z M 26.57853 0.00177305"/></g><g clip-path="url(#fabm-c)"><path transform="matrix(0,-0.748411,0.748411,0,27.186078,144.042664)" d="M 42.516754 0.0175577 C 19.034713 0.0175577 -0.000407152 53.271007 -0.000407152 118.967484 C -0.000407152 184.663962 19.034713 237.92263 42.516754 237.92263 C 65.998795 237.92263 85.028696 184.663962 85.028696 118.967484 C 85.028696 53.271007 65.998795 0.0175577 42.516754 0.0175577 Z M 42.516754 0.0175577"/></g></g></svg></button>
   </nav>
   <main id="main"></main>
   <div class="nav-fade" aria-hidden="true"></div>
@@ -943,6 +942,8 @@ const I={
   sync:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
   edit:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   settings:'<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0a2.34 2.34 0 0 0 3.319 1.915a2.34 2.34 0 0 1 2.33 4.033a2.34 2.34 0 0 0 0 3.831a2.34 2.34 0 0 1-2.33 4.033a2.34 2.34 0 0 0-3.319 1.915a2.34 2.34 0 0 1-4.659 0a2.34 2.34 0 0 0-3.32-1.915a2.34 2.34 0 0 1-2.33-4.033a2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  'moon-star':'<path d="M18 5h4"/><path d="M20 3v4"/><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
   moon:'<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
 };
 const ic=(n,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
@@ -2514,8 +2515,9 @@ const THEMES=[['light','Claro'],['dark','Escuro'],['auto','Automático']];
 // Ajustes › Aparência grava light|dark|auto; sem escolha, claro
 function getTheme(){try{const t=localStorage.getItem('compasso:theme');return THEMES.some(x=>x[0]===t)?t:'light'}catch{return 'light'}}
 const isDark=()=>{const t=getTheme();return t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)};
-const SUN=ic('today');
-const MOON=ic('moon');
+// cabeçalho: lua (com estrela, como no Figma) no claro, sol no escuro
+const SUN=ic('sun');
+const MOON=ic('moon-star');
 // no automático, a cor da barra do sistema acompanha a troca de tema do aparelho
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(getTheme()==='auto')applyTheme('auto')})}catch{}
 function applyTheme(t){
@@ -2524,7 +2526,11 @@ function applyTheme(t){
   const dark=isDark();
   document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.content=dark?'#000000':'#FFFFFF');
   const b=document.getElementById('theme-t');
-  if(b){b.innerHTML=dark?SUN:MOON;b.title=b.ariaLabel=dark?'Mudar para o modo claro':'Mudar para o modo escuro'}
+  if(b){if(!b.firstChild)b.innerHTML=`<span class="ti ti-moon" aria-hidden="true">${MOON}</span><span class="ti ti-sun" aria-hidden="true">${SUN}</span>`;
+    b.dataset.dark=dark?'1':'0';b.title=b.ariaLabel=dark?'Ativar modo claro':'Ativar modo escuro'}
+  // Ajustes › Aparência aberto: o segmentado acompanha o toque no cabeçalho
+  const f=document.getElementById('f-theme');if(f)f.value=t;
+  document.querySelectorAll('[data-act="theme-set"]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===t));
   schedule();
 }
 
@@ -2535,7 +2541,6 @@ function applyTheme(t){
 <script src="compasso-interactions.js"></script><script src="date-range-bands.js"></script><link rel="stylesheet" href="date-range-bands.css">
 <style>
 /* Redesenho · bateria 1: hierarquia e acessibilidade */
-.theme-t{display:none!important}
 [data-area="hoje"] .dp-id h2{display:none}
 .subseg{display:flex;width:100%;max-width:440px;margin:-6px 0 20px}
 .subseg button{flex:1;min-height:36px;font-size:15px}
@@ -2612,7 +2617,8 @@ button.bf-n:active{transform:scale(.96);opacity:.7}
 .card,.task-list-card{border-radius:24px}
 /* + universal: ancorado à borda da coluna, ao lado da barra */
 .fab{position:fixed;right:var(--col-edge);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:46;display:inline-grid;place-items:center;width:62px;height:62px;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--bg);cursor:pointer;flex:none;box-shadow:0 10px 30px rgba(0,0,0,.24),0 1px 2px rgba(0,0,0,.08);transition:transform var(--m-fast) var(--ez),box-shadow var(--m-base) var(--ez)}
-.fab svg{width:26px;height:26px}
+/* a marca no lugar do +: 38px como no Figma, branca no claro e preta no escuro (cor do texto do botão) */
+.fab svg{width:38px;height:38px}
 .fab:active{transform:scale(.92)}
 .fab:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* barra flutuante: rótulos sem o recorte de cor do marcador escuro (o marcador aqui é um véu claro) */

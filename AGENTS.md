@@ -2,7 +2,7 @@
 
 Instrução permanente do usuário para este projeto:
 
-- Não alterar cores, fontes, padrões, desenhos, ícones, formatos, raios, sombras, proporções de componentes nem a identidade visual existente. Tipografia: Helvetica Neue em tudo; Raleway 500 só no logo.
+- Não alterar cores, fontes, padrões, desenhos, ícones, formatos, raios, sombras, proporções de componentes nem a identidade visual existente. Tipografia: Helvetica Neue em tudo, inclusive no logo.
 - Implementar funcionalidades e protótipos usando os componentes, estilos e recursos gráficos que o aplicativo já utiliza.
 - Alterar o visual somente quando o usuário pedir essa alteração explicitamente. Pedidos de features, correções, UX ou protótipos não autorizam um redesenho.
 - Demonstrar mudanças em uma prévia separada quando houver validação pendente; não aplicar nem publicar antes dessa validação.
