@@ -61,9 +61,9 @@
 .hb-gn{padding:0;border:0;background:none;font:inherit;font-size:15px;font-weight:500;line-height:1.3;color:var(--ink);text-align:left;cursor:pointer;overflow-wrap:anywhere}
 .hb-bar{display:block;height:6px;margin-top:6px;border-radius:20px;overflow:hidden}
 .hb-bar i{display:block;height:100%;border-radius:20px;transition:width var(--m-slow) var(--ez)}
-.hb-chips{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}
+/* chips de treino: o mesmo componente de Progresso › Treinos (index.html, .st-types) */
+.hb-chips{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-4px -10px 4px;padding:4px 12px}
 .hb-chips::-webkit-scrollbar{display:none}
-.hb-chips .fchip{flex:none;padding:5px 12px;font-size:13px}
 /* bolinhas do carrossel: desenho de 7px, alvo de 24×44 lado a lado (sem sobreposição) */
 .hb-dots{display:flex;justify-content:center;margin:4px 0 0}
 .hb-dots button{display:grid;place-items:center;width:24px;height:44px;padding:0;border:0;background:none;cursor:pointer}
