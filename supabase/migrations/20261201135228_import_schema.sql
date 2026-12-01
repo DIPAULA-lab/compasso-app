@@ -1,3 +1,7 @@
+-- Quarta migração, posterior às três versões já gravadas em produção.
+-- compasso_private já existe lá e não está no histórico remoto.
+-- O único repair admitido é: supabase migration repair --status applied 20261201135228 --remote
+-- Nunca use --status reverted.
 -- Área de transferência: não expor este schema na Data API.
 -- Nenhuma credencial externa é importada. Sem policies: só o administrador lê.
 create schema if not exists compasso_private;

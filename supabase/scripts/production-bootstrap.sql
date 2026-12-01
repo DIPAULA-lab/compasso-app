@@ -1,12 +1,13 @@
 -- Bootstrap manual de UM projeto novo. Não é migração.
 -- `supabase db reset` e `db push` não executam este arquivo.
 --
--- A produção do Compasso já recebeu o equivalente (tokens, origem e o job
--- compasso-cloud-minute). Não rode de novo lá: gerar outro cron_token ou
--- webhook_verify gira o segredo do job e da verificação do Strava; agendar de
--- novo duplica a rotina; regravar app_origins apaga a origem pública.
+-- A produção já tem cron_token, webhook_verify, app_origins e o job
+-- compasso-cloud-minute. Este script aborta, sem escrever, se qualquer uma
+-- dessas três chaves já existe ou se o job já existe. Não gira segredo,
+-- não duplica o agendamento e não regrava a origem.
 --
--- Este script aborta se qualquer uma dessas chaves ou o job já existirem.
+-- O SQL gravado no histórico de produção usou timeout_milliseconds = 1000.
+-- O comando abaixo usa 5000. Não recrie o job de produção para "alinhar" isso.
 -- Não contém o ref do projeto nem segredo. Defina na sessão, com valores deste
 -- projeto, antes de executar como postgres no SQL Editor:
 --

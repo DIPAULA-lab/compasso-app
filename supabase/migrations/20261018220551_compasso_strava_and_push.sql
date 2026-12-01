@@ -1,3 +1,5 @@
+-- Versão e nome iguais ao histórico de produção (20261018220551).
+-- Só schema. O insert de compasso_runtime e o cron.schedule não entram aqui.
 -- Somente o serviço da nuvem pode ler credenciais e endereços de push.
 -- O cliente utiliza a Edge Function, que valida sessão e associação ao app.
 -- Sem linhas de compasso_runtime, sem app_origins e sem cron.schedule:

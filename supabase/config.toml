@@ -1,5 +1,12 @@
 #:schema https://supabase.com/schemas/config/v1.json
 
+# LOCAL ONLY. Nunca rode `supabase config push` com este arquivo.
+# site_url, additional_redirect_urls e verify_jwt abaixo são do stack local.
+# enable_signup = true também é só local. O app publica authAllowSignup: false
+# e o cadastro em produção está fechado. Um config push reabriria o cadastro,
+# trocaria a URL de login e poderia mudar o verify_jwt das functions.
+# project_id distingue containers nesta máquina. Não é o ref do projeto.
+
 # For detailed configuration reference documentation, visit:
 # https://supabase.com/docs/guides/local-development/cli/config
 # A string used to distinguish different Supabase projects on the same host. Defaults to the
@@ -179,6 +186,8 @@ enable_refresh_token_rotation = true
 # Requires enable_refresh_token_rotation = true.
 refresh_token_reuse_interval = 10
 # Allow/disallow new user signups to your project. Existing users can still sign in.
+# Só no stack local. Produção está fechada para cadastro; o app usa authAllowSignup: false.
+# Não publique este true com `supabase config push`.
 enable_signup = true
 # Allow/disallow anonymous sign-ins to your project.
 enable_anonymous_sign_ins = false

@@ -1,3 +1,5 @@
+-- Versão e nome iguais ao histórico de produção (20261018213231).
+-- Só schema. Sem dados, sem segredo e sem URL de produção.
 -- Banco do app: todo acesso precisa de sessão e autorização do administrador.
 create table if not exists public.app_members (
   user_id uuid primary key references auth.users(id),

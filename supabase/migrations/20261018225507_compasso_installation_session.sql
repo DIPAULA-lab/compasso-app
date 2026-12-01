@@ -1,3 +1,5 @@
+-- Versão e nome iguais ao histórico de produção (20261018225507).
+-- Só schema. Sem dados e sem URL de produção.
 -- Credencial curta para abrir uma sessão independente no app instalado.
 -- O navegador já autenticado emite a autorização; o app a usa uma única vez.
 create table if not exists public.compasso_install_tickets (

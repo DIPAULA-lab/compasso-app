@@ -34,7 +34,7 @@ preservando IDs, JSON e datas. Havendo alterações conflitantes no destino,
 interrompe a vinculação em vez de sobrescrevê-las. Não é uma migração: `db reset`
 e `db push` não o aplicam.
 
-As permissões do app estão na migração `app_schema`, em `supabase/migrations/`.
+As permissões do app estão na migração `20261018213231_compasso_authenticated_documents`, em `supabase/migrations/`.
 Na produção elas já tinham sido aplicadas pelo SQL Editor, na migração remota
 `compasso_authenticated_documents`. O teste `supabase/scripts/test-access.sql`
 usa fixtures dentro de uma transação revertida para verificar operações do
