@@ -15,8 +15,8 @@ Os helpers são carregados antes da inicialização do aplicativo. Os adaptadore
 
 ## Verificação
 
-Execute `node scripts/verify-ux.mjs`. Ao alterar conclusão ou navegação, confira também no navegador: frases curtas, longas, números, múltiplas linhas, computador/celular, marcar/desmarcar, trocar de tela, desfazer e preferência por movimento reduzido. O risco se limita ao nome e nunca alcança metadados.
+Execute `node scripts/verify-ux.mjs`. Ao alterar conclusão ou navegação, confira também no navegador: frases curtas, longas, números, múltiplas linhas, celular (375×667 e 390×844), marcar/desmarcar, trocar de tela, desfazer e preferência por movimento reduzido. O risco se limita ao nome e nunca alcança metadados.
 
 ## Publicação
 
-Publicar somente `public/` no projeto Pages `compasso-dipaula`. O service worker não armazena telas nem dados; reabrir/recarregar o aplicativo busca o código atualizado. O site compartilhado atende computador e celular. Instalações do servidor Python usam uma cópia de código separada e mantêm seus dados locais.
+Publicar somente `public/` no projeto Pages `compasso-dipaula`. O service worker não armazena telas nem dados; reabrir/recarregar o aplicativo busca o código atualizado. O site compartilhado atende celular (375×667 e 390×844). Instalações do servidor Python usam uma cópia de código separada e mantêm seus dados locais.
