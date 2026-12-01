@@ -22,7 +22,7 @@ Os conectores usados na preparação não permitem cadastrar secrets ou alterar 
 
 ## Desenvolver e revisar
 
-Criar uma branch a partir da main atualizada. Respeitar `AGENTS.md`, preservar a identidade visual e manter dados reais fora do Git. Rodar `node scripts/verify-ux.mjs` e `node scripts/verify-pages.mjs`. O CI também analisa a sintaxe Python sem iniciar o servidor nem abrir banco de dados.
+Criar uma branch a partir da main atualizada. Respeitar `AGENTS.md`, preservar a identidade visual e manter dados reais fora do Git. Rodar `node scripts/verify-ux.mjs`, `node scripts/verify-pages.mjs` e `node scripts/verify-date-ranges.mjs`. O job **Verificacoes** executa os três e também analisa a sintaxe Python sem iniciar o servidor nem abrir banco de dados.
 
 Abrir PR para `main`. Conferir o job **Verificacoes**, revisar o diff e validar visualmente mudanças de interface. Os testes automatizados não substituem a revisão visual e não fazem login nem gravam no Supabase.
 
