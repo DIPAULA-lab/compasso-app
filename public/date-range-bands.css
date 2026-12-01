@@ -8,4 +8,4 @@
 .has-date-ranges>.range-band.range-after{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
 .range-space{display:block;flex:none;pointer-events:none}
 .has-date-ranges>.range-band:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
-@media(max-width:600px){.has-date-ranges>.range-band{margin-inline:2px}.has-date-ranges>.range-before{margin-left:0}.has-date-ranges>.range-after{margin-right:0}}
+.has-date-ranges>.range-band{margin-inline:2px}.has-date-ranges>.range-before{margin-left:0}.has-date-ranges>.range-after{margin-right:0}

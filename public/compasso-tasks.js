@@ -1,4 +1,4 @@
-/* Fluxos de tarefas: captura em uma linha, menu "quando" na pílula de prazo, reagendar em lote e arrastar.
+/* Fluxos de tarefas: captura em uma linha, menu "quando" na pílula de prazo e reagendar em lote.
    Tudo grava nos campos que já existem (title, cat, due, startDate, rec, prio). */
 const QA_DAYS=[['domingo','dom'],['segunda','seg'],['terça','ter','terca'],['quarta','qua'],['quinta','qui'],['sexta','sex'],['sábado','sáb','sab','sabado']];
 const QA_PREP=/^(?:na|no|para|pra|até|ate|em|dia)$/i;
@@ -35,7 +35,7 @@ function quickAdd(ctx={}){
  const cat=ctx.cat||(UI.taskCat&&!['all','__uncategorized'].includes(UI.taskCat)?UI.taskCat:'')||UI.lastCat||catList()[0].id,date=ctx.date||'';
  const when=whenOptions();
  return `<form class="qa" data-form="qa" data-cat="${esc(cat)}" data-date="${esc(date)}" autocomplete="off">
-  <div class="qa-line"><span class="qa-plus" aria-hidden="true">${ic('plus')}</span><input id="qa-title" type="text" placeholder="Adicionar tarefa" aria-label="Adicionar tarefa" enterkeyhint="done" maxlength="300"><kbd class="qa-key" aria-hidden="true">N</kbd><button type="submit" class="btn primary small qa-go">Adicionar</button></div>
+  <div class="qa-line"><span class="qa-plus" aria-hidden="true">${ic('plus')}</span><input id="qa-title" type="text" placeholder="Adicionar tarefa" aria-label="Adicionar tarefa" enterkeyhint="done" maxlength="300"><button type="submit" class="btn primary small qa-go">Adicionar</button></div>
   <div class="qa-opts"><div class="qa-hint" hidden><span></span><button type="button" class="qa-lit" data-act="qa-literal">usar como texto</button></div>
    <div class="qa-row" role="group" aria-label="Prazo">${when.map(([l,v])=>`<button type="button" class="fchip qa-chip" data-act="qa-date" data-v="${v}" aria-pressed="false">${l}</button>`).join('')}<label class="fchip qa-chip qa-pick" aria-pressed="false">${ic('cal')}<span>Outra data</span><input type="date" id="qa-pick" aria-label="Escolher data"></label></div>
    <div class="qa-row"><select id="qa-cat" aria-label="Categoria">${catOptions(cat)}</select><button type="button" class="fchip qa-chip" data-act="qa-prio" aria-pressed="false"><span class="prio p1">▲</span>Alta</button></div></div></form>`;
@@ -168,24 +168,5 @@ document.addEventListener('input',e=>{if(e.target.id==='f-due')formWhenSync()});
 const taskModalBase=taskModal;
 taskModal=(...a)=>{taskModalBase(...a);formWhenSync()};
 
-/* ---- arrastar (computador): para um dia muda o prazo, para uma coluna muda a categoria ---- */
-const canDrag=matchMedia('(pointer:fine)').matches;
-const dragAttr=x=>canDrag&&!x.done?'draggable="true"':'';
-let dragId=null;
-const dropOf=t=>t.closest?.('.dp-day,.cday,.task-list-card[data-cat]');
-const clearDrop=()=>document.querySelectorAll('.drop-on').forEach(el=>el.classList.remove('drop-on'));
-document.addEventListener('dragstart',e=>{
- const row=e.target.closest?.('[draggable="true"][data-key^="t:"]');if(!row)return;
- dragId=row.getAttribute('data-key').slice(2);row.classList.add('dragging');document.body.classList.add('is-dragging');
- if(e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',S.tasks.find(x=>x.id===dragId)?.title||'')}
-});
-document.addEventListener('dragover',e=>{if(!dragId)return;const t=dropOf(e.target);clearDrop();if(t){e.preventDefault();t.classList.add('drop-on')}});
-document.addEventListener('drop',e=>{
- if(!dragId)return;const t=dropOf(e.target);if(!t)return;e.preventDefault();
- const x=S.tasks.find(y=>y.id===dragId);
- if(x&&t.dataset.k)moveTasks([x.id],t.dataset.k);
- else if(x&&t.dataset.cat&&t.dataset.cat!==x.cat){const old=strip(x);UI.lastCat=t.dataset.cat;put('tasks',x.id,{...old,cat:t.dataset.cat});toast(`Movida para ${catOf(t.dataset.cat).name}`,{label:'Desfazer',fn:()=>put('tasks',x.id,old)})}
-});
-document.addEventListener('dragend',()=>{dragId=null;clearDrop();document.body.classList.remove('is-dragging');document.querySelectorAll('.dragging').forEach(el=>el.classList.remove('dragging'))});
 A['task-group']=d=>{UI.taskGroup=d.g;try{localStorage.setItem('compasso:taskgroup',d.g)}catch{};quietRender()};
 try{UI.taskGroup=localStorage.getItem('compasso:taskgroup')||'cat'}catch{UI.taskGroup='cat'}

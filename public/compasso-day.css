@@ -93,24 +93,20 @@
 .dp-notice span{flex:1;min-width:0}
 .dp-notice .btn{flex:none;background:var(--surface)}
 .agenda>.dp-notice{margin-top:14px}
-@media (pointer:coarse){.dp-day{min-height:64px}.dp-sec-h .iconbtn{width:36px;height:36px}}
-@media (max-width:1180px){
- .home-day{grid-template-columns:minmax(0,1fr)}
- .home-rail{position:static;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
- .rail-tiles .w-tile{min-height:0;gap:10px}
- .rail-tiles .tile-t{max-width:none}
-}
-@media (max-width:760px){
- .home-rail{grid-template-columns:minmax(0,1fr)}
- .home-rail .rings-w{grid-template-columns:1fr;justify-items:center}
- .dp{padding:12px 14px 18px}
- .dp-strip{gap:0;grid-template-columns:24px minmax(0,1fr) 24px}
- .dp-strip .iconbtn{width:24px;height:44px;border-radius:8px}
- .dp-strip .iconbtn svg{width:14px;height:14px}
- .dp-id h2{font-size:28px}
- .dp-body{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:16px}
- .dp-col+.dp-col{padding-left:0;border-left:0}
-}
+.dp-day{min-height:64px}.dp-sec-h .iconbtn{width:36px;height:36px}
+.home-day{grid-template-columns:minmax(0,1fr)}
+.home-rail{position:static;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.rail-tiles .w-tile{min-height:0;gap:10px}
+.rail-tiles .tile-t{max-width:none}
+.home-rail{grid-template-columns:minmax(0,1fr)}
+.home-rail .rings-w{grid-template-columns:1fr;justify-items:center}
+.dp{padding:12px 14px 18px}
+.dp-strip{gap:0;grid-template-columns:24px minmax(0,1fr) 24px}
+.dp-strip .iconbtn{width:24px;height:44px;border-radius:8px}
+.dp-strip .iconbtn svg{width:14px;height:14px}
+.dp-id h2{font-size:28px}
+.dp-body{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:16px}
+.dp-col+.dp-col{padding-left:0;border-left:0}
 @media (prefers-reduced-motion:reduce){.dp-day,.dp-dow{transition:none}}
 .dp-detail:not(:has(.dp-fact)){padding:0;background:none}
 /* prazo: texto preto no amarelo e no verde (14,8:1 e 10,6:1); as cores da regra não mudam */
@@ -129,12 +125,3 @@
 .gl-dot{color:var(--gc);background:var(--gc)}
 .gtitle button{color:var(--ink)}
 .dp-sum b,.dp-sum span{text-wrap:pretty}
-
-/* Início no computador: plano do dia e coluna da direita terminam na mesma linha */
-@media (min-width:1181px){
- .home-day{align-items:stretch}
- .home-day>div{display:flex;flex-direction:column;min-width:0}
- .home-day>div>.dp{flex:1}
- .home-rail{position:static}
- .home-rail .rings-w{flex:1;align-content:center}
-}
