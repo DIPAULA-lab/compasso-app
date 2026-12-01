@@ -48,7 +48,7 @@ function hubHabitGoal(x,mon){
 function hubPageHabits(k){
   const mon=monOf(pd(k)),hs=activeHabits();
   const cards=hs.map(x=>{const c=catOf(x.cat),g=hubHabitGoal(x,mon),col=areaVar(c,'graphic');
-    return `<button type="button" class="card hb-hab" data-act="bf-go" data-t="Hábitos" aria-label="${esc(x.name)}: ${g.done} de ${g.target} nesta semana">${hubCount(g.done,g.target)}<span class="hb-l">${tn(x.name)}</span>${hubRing(g.done/g.target,col,`<span style="color:${col}">${lucide(areaIconOf(c),20)}</span>`,64,6)}</button>`}).join('');
+    return `<button type="button" class="card hb-hab" data-act="bf-go" data-t="Hábitos" aria-label="${esc(x.name)}: ${g.done} de ${g.target} nesta semana">${hubCount(g.done,g.target)}<span class="hb-l">${tn(x.name)}</span>${hubRing(g.done/g.target,col,`<span style="color:${col}">${lucide(areaIconOf(c),20)}</span>`,56,5)}</button>`}).join('');
   return `<div class="hb-page" aria-label="Hábitos da semana">${cards?`<div class="hb-habs">${cards}</div>`:'<section class="card hb-empty"><p class="hb-line">Nenhum hábito ainda. Use o + para criar um.</p></section>'}</div>`;
 }
 /* 3 · metas (as mais próximas do prazo, com a pílula da área) e treinos (gráfico neutro) */

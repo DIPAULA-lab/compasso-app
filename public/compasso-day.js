@@ -6,9 +6,11 @@ const dayCount=(n,one,many)=>`<span class="n">${n}</span> ${n===1?one:many}`;
 const dayMin=tm=>/^\d\d:\d\d/.test(tm||'')?(+tm.slice(0,2))*60+(+tm.slice(3,5)):null;
 const dayNow=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const dayIn=min=>min<60?`${min} min`:`${Math.floor(min/60)} h${min%60?` ${min%60}`:''}`;
+// título do dia: Hoje, Amanhã, Ontem ou o dia da semana sem "-feira" (a ordem é a de getDay())
+const DOW_TITULO=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 function dayName(k){
  const d=daysBetween(today(),k);
- return d===0?'Hoje':d===1?'Amanhã':d===-1?'Ontem':dayCap(DOWF[pd(k).getDay()]);
+ return d===0?'Hoje':d===1?'Amanhã':d===-1?'Ontem':DOW_TITULO[pd(k).getDay()];
 }
 function dayData(k){
  const isToday=k===today(),items=agendaItems(k);

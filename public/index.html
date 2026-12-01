@@ -610,7 +610,7 @@ h1{font-size:34px}
 body{font-family:var(--f-body);font-weight:500;letter-spacing:0;font-variant-numeric:lining-nums}
 h1,h2,h3{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 .n{font-family:var(--f-num);font-weight:500}
-.n,.num,.mono,.kpi .v,.leg .v,.goal .pct,.gl-p,.wk-date b,.sd-h b,.dn,.streak,.days .dh,.hb .val,.gl-d,.hp,.km-v,.dp-day b,.dp .it .tm,.dp-now,.home-dt,.st-sum b,.chart text,.due,.toast{font-variant-numeric:tabular-nums lining-nums}
+.n,.num,.mono,.kpi .v,.leg .v,.goal .pct,.gl-p,.wk-date b,.sd-h b,.dn,.streak,.days .dh,.hb .val,.gl-d,.hp,.km-v,.dp-day b,.dp .it .tm,.dp-now,.st-sum b,.chart text,.due,.toast{font-variant-numeric:tabular-nums lining-nums}
 .leg .v,.kpi .v,.goal .pct,.gl-p,.wk-date b,.sd-h b,.dn,.streak b,.mono,.num,.days .dh,.hb .val,.gl-d,.hp,.km-v{font-family:var(--f-num)}
 .chart text{font-family:var(--f-num)}
 .mono{font-size:.9em}
@@ -1500,7 +1500,7 @@ const catOptions=(sel)=>catList().map(c=>`<option value="${c.id}" ${c.id===sel?'
 /* ---- Hoje: só o que fazer no dia ---- */
 function vHoje(){
   const k=UI.calSel,sd=pd(k);
-  return `<header class="vh home-h"><h1>${dayName(k)}</h1><p class="home-dt"><b>${dayCap(MES[sd.getMonth()])}’${String(sd.getFullYear()).slice(2)}</b><span>${dayCap(DOWF[sd.getDay()])}</span></p></header>${hubStrip(k)}${hubCard(k)}<div class="sec-h hb-next" data-key="next"><h2>${k===today()?'A Seguir':'Plano do dia'}</h2></div>${dayPlanner(k,{home:true})}`;
+  return `<header class="vh home-h"><h1>${dayName(k)}</h1></header>${hubStrip(k)}${hubCard(k)}<div class="sec-h hb-next" data-key="next"><h2>${k===today()?'A Seguir':'Plano do dia'}</h2></div>${dayPlanner(k,{home:true})}`;
 }
 /* o app conta o que ainda falta, como uma frase; cada área com a sua cor; os números levam à seção */
 function briefing(){
@@ -2582,7 +2582,6 @@ function applyTheme(t){
 /* texto mínimo de 11 pt */
 #nav button span,.dp-dow,.days .dh,.wk-date span{font-size:11px}
 button.t,.hl-t,.hab .name>button{padding-block:3px}
-.dp-strip .iconbtn{width:28px}
 .days{grid-template-columns:repeat(7,1fr);gap:6px}.dcell{width:100%;max-width:40px;height:auto;aspect-ratio:1;justify-self:center}
 /* links em tinta, sublinhados: o azul da paleta não tem contraste para texto pequeno */
 details.tbl summary{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
@@ -2602,8 +2601,6 @@ main [data-act="event-new"],main [data-act="task-new"],main [data-act="habit-new
 /* Início: título grande, data em número, frase de resumo */
 .home-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;margin-bottom:10px}
 .home-h h1{display:flex;align-items:center;gap:10px;font-size:48px;line-height:1;letter-spacing:-.04em;min-width:0}
-.home-dt{margin:0;text-align:right;font-family:var(--f-num);font-size:17px;line-height:1.2;color:var(--ink-3);white-space:nowrap}
-.home-dt b{display:block;font-weight:600;color:var(--ink-2)}
 .brief{margin:14px 0 20px}
 .bf-hi{margin:0 0 6px;font-size:17px;font-weight:600;color:var(--ink-2)}
 .bf-say{margin:0;font-family:var(--f-display);font-size:27px;line-height:1.34;font-weight:600;letter-spacing:-.02em;color:var(--ink-3);text-wrap:pretty}
