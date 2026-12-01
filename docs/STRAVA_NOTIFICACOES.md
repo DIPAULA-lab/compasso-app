@@ -44,7 +44,7 @@ O Google Calendar está desativado nesta versão, inclusive as consultas periód
 
 ## Operação e limites
 
-- Backend: `supabase/functions/compasso-cloud/` e `supabase/cloud-services.sql`.
+- Backend: `supabase/functions/compasso-cloud/` e as tabelas da migração `20261018220551_compasso_strava_and_push`. O agendamento `pg_cron`/`pg_net` é o bootstrap manual em `supabase/scripts/production-bootstrap.sql`, já aplicado na produção; as migrações não o recriam.
 - Dependências fixadas: Supabase JS 2.118.0 e web-push 3.6.7.
 - Serviço gratuito sujeito às cotas e políticas de disponibilidade do Supabase, Cloudflare e APIs dos provedores. Uma pausa do projeto Supabase interrompe sincronização e lembretes.
 - A rotina inicial está dimensionada para uso pessoal: até 500 inscrições por execução, 10 aparelhos por conta e 20 conexões Strava por lote. Antes de abertura pública ampla, adicionar paginação/filas, limites de uso e cumprir as aprovações dos provedores.

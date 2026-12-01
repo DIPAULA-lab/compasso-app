@@ -1,3 +1,6 @@
+-- Teste manual de permissões. Não é migração: `supabase db reset` e `db push` não o aplicam.
+-- A transação é revertida. Exige um membro já existente em public.app_members.
+-- Ver supabase/README.md.
 -- Teste de permissões com fixtures temporárias; a transação é revertida.
 begin;
 select set_config('compasso.test_owner', (
