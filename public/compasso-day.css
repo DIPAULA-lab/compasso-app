@@ -118,7 +118,8 @@
 .kpis-cor .k-tre .v,.kpis-cor .k-blue .v{color:var(--tre)}
 .kpis-cor .k-lime .v{color:var(--k-lime)}
 .kpis-cor .k-indigo .v{color:var(--k-indigo)}
-.gl-c,.gcat{color:var(--ink-2)}
+.gl-c{color:var(--gi,var(--ink-2))}
+.gcat{color:var(--ink-2)}
 .gl-p{color:var(--ink)}
 .gl-dot{color:var(--gc);background:var(--gc)}
 .gtitle button{color:var(--ink)}

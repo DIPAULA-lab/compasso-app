@@ -29,12 +29,13 @@ function dayNext(items){
  const next=timed.find(i=>i.a>now);
  return next?{x:next.x,text:`Próximo: ${next.x.title} · às ${next.x.tm}, em ${dayIn(next.a-now)}`}:null;
 }
-function dayStrip(k){
+// opt.ring(key,dia): número do dia com o anel de conclusão (Início); opt.aria(key): complemento do rótulo
+function dayStrip(k,opt={}){
  const mon=monOf(pd(k)),tk=today();
  const days=[...Array(7)].map((_,i)=>{
   const d=addD(mon,i),key=dk(d);
   const dots=[...gcalFor(key).map(()=>'var(--c1)'),...S.events.filter(e=>calendarOn(e,key)).map(e=>cv(catOf(e.cat).c)),...S.workouts.filter(w=>calendarOn(w,key)).map(w=>cv(WT[w.type].c)),...plannedOn(key).map(p=>cv(WT[p.type].c)),...S.tasks.filter(x=>calendarOn(x,key,true)&&!x.done).map(x=>cv(catOf(x.cat).c))].slice(0,4);
-  return `<button class="dp-day ${key===tk?'is-today':''}" data-act="day-sel" data-k="${key}" aria-pressed="${key===k}" aria-label="${dayCap(DOWF[d.getDay()])}, ${fmtD(key)}${key===tk?', hoje':''}"><span class="dp-dow">${key===tk?'hoje':DOW[i]}</span><b>${d.getDate()}</b><span class="dp-dots">${dots.map(c=>`<i style="background:${c}"></i>`).join('')}</span></button>`;
+  return `<button class="dp-day ${key===tk?'is-today':''}" data-act="day-sel" data-k="${key}" aria-pressed="${key===k}" aria-label="${dayCap(DOWF[d.getDay()])}, ${fmtD(key)}${key===tk?', hoje':''}${opt.aria?opt.aria(key):''}"><span class="dp-dow">${key===tk?'hoje':DOW[i]}</span>${opt.ring?opt.ring(key,d.getDate()):`<b>${d.getDate()}</b><span class="dp-dots">${dots.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`}</button>`;
  }).join('');
  return `<div class="dp-strip"><button class="iconbtn" aria-label="Semana anterior" data-act="day-week" data-d="-1">${ic('left')}</button><div class="dp-days" role="group" aria-label="Dias da semana">${days}</div><button class="iconbtn" aria-label="Próxima semana" data-act="day-week" data-d="1">${ic('right')}</button></div>`;
 }
@@ -54,7 +55,7 @@ function dayItem(x,k,nowMark){
   const action=x.link?`<a class="btn small" href="${esc(x.link)}" target="_blank" rel="noopener">Abrir no Google</a>`:x.plan?`<button class="btn small" data-act="plan-log" data-id="${x.id}" data-k="${k}">Registrar treino</button>`:`<button class="btn small" data-act="${x.act}" data-id="${x.id}">${ic('edit')}Editar</button>`;
   detail=dayFacts([x.end?`${esc(x.tm)} até ${esc(x.end)}`:'',ev?.notes?esc(ev.notes):'',w?wSummary(w):''],action);
  }
- return `${nowMark?`<div class="dp-now" data-key="now"><span>${pad(Math.floor(now/60))}:${pad(now%60)}</span><i></i></div>`:''}<div class="it ${past?'past':''} ${x.plan?'is-plan':''}" data-key="${esc(o)}"><span class="tm">${esc(x.tm==='dia'?'o dia':x.tm)}</span><span class="bar" style="--cc:${x.cc}"></span><div class="dp-rowb"><button class="t" data-act="day-open" data-o="${esc(o)}" aria-expanded="${open}">${tn(x.title)}</button><div class="src">${esc(x.src)}</div>${detail}</div></div>`;
+ return `${nowMark?`<div class="dp-now" data-key="now"><span>${pad(Math.floor(now/60))}:${pad(now%60)}</span><i></i></div>`:''}<div class="it ${past?'past':''} ${x.plan?'is-plan':''}" data-key="${esc(o)}"><span class="tm">${esc(x.tm==='dia'?'o dia':x.tm)}</span><span class="bar" style="--cc:${x.cc}"></span><div class="dp-rowb"><button class="t" data-act="day-open" data-o="${esc(o)}" aria-expanded="${open}">${tn(x.title)}</button><div class="src"><i class="src-dot" style="background:${x.cc}" aria-hidden="true"></i>${esc(x.src)}</div>${detail}</div></div>`;
 }
 function dayTask(x,k){
  const o='t:'+x.id,open=dayOpen===o,g=goalOf(x.goalId);
@@ -71,11 +72,11 @@ function daySection(title,n,body,add=''){
  return `<section class="dp-sec"><div class="dp-sec-h"><h3>${title}${n?` <span class="mono">${n}</span>`:''}</h3>${add}</div>${body}</section>`;
 }
 function dayPlanner(k,opt={}){
- const D=dayData(k),sd=pd(k),tk=today();
+ const D0=dayData(k),D=opt.home?{...D0,done:[]}:D0,sd=pd(k),tk=today();
  const pending=D.late.length+D.open.length,hDone=k<=tk?D.habits.filter(x=>doneOn(x.id,k)).length:0,hLeft=D.habits.length-hDone;
  const next=D.isToday?dayNext(D.items):null;
  const parts=[D.items.length?dayCount(D.items.length,'compromisso','compromissos'):'',pending?`${dayCount(pending,'tarefa','tarefas')}${D.late.length?`, <em>${D.late.length} ${D.late.length===1?'atrasada':'atrasadas'}</em>`:''}`:'',hLeft?dayCount(hLeft,k>tk?'hábito previsto':'hábito a marcar',k>tk?'hábitos previstos':'hábitos a marcar'):''].filter(Boolean);
- const allDone=!pending&&!hLeft&&(D.done.length||hDone);
+ const allDone=!pending&&!hLeft&&(D0.done.length||hDone);
  if(D.isToday)parts.push(`${dayCount(wThisWeek().length,'treino','treinos')} de ${weekTarget()} na semana`);
  const summary=allDone&&k<=tk?'Tudo feito neste dia.':parts.length?parts.join(' · '):'Dia livre.';
  const timed=D.items.filter(x=>dayMin(x.tm)!=null),now=dayNow();
@@ -86,7 +87,7 @@ function dayPlanner(k,opt={}){
  const tasks=D.late.length+D.open.length+D.done.length+D.ghosts.length?`<div class="dp-list">${label('late','late',D.late.length===1?'Atrasada':'Atrasadas',D.late.length)}${D.late.map(x=>dayTask(x,k)).join('')}${label('day','',D.isToday?'Para hoje':'Neste dia',D.late.length?D.open.length:0)}${D.open.map(x=>dayTask(x,k)).join('')}${D.ghosts.map(x=>`<div class="row dp-ghost" data-key="g:${x.id}"><span class="recic" aria-hidden="true">↻</span><div class="dp-rowb"><button class="t" data-act="task-edit" data-id="${x.id}">${tn(x.title)}</button><div class="dp-sub"><span>repetição prevista</span></div></div></div>`).join('')}${label('done','','Feitas',D.done.length)}${D.done.map(x=>dayTask(x,k)).join('')}</div>`:`<p class="dp-empty">Nenhuma tarefa ${D.isToday?'para hoje':'neste dia'}.</p>`;
  const habits=D.habits.length?(k>tk?`<div class="dp-list">${D.habits.map(x=>`<div class="row dp-planned" data-key="h:${x.id}"><i style="background:${hColor(x)}"></i><span>${tn(x.name)}</span></div>`).join('')}</div>`:`<div class="dp-list">${D.habits.map(x=>dayHabit(x,k)).join('')}</div>`):'';
  return `<section class="card agenda dp" aria-label="Plano do dia">
-  ${dayStrip(k)}
+  ${opt.home?'':dayStrip(k)}
   <div class="dp-head"><div class="dp-id" aria-live="polite"><h2>${dayName(k)}</h2>${D.isToday||opt.inAgenda?'':`<span class="dp-date">${tn(`${sd.getDate()} de ${MESF[sd.getMonth()].toLowerCase()}`)}</span>`}${daysBetween(tk,k)>1?`<span class="due due-${getUrgency(k,tk).estado}">${tn(`em ${daysBetween(tk,k)} dias`)}</span>`:''}</div>
    <div class="actions">${D.isToday?'':'<button class="btn small" data-act="day-today">Voltar para hoje</button>'}${opt.inAgenda?'':`<button class="btn ghost small" data-act="day-agenda">Abrir na agenda</button>`}</div></div>
   <p class="dp-sum">${next?`<b><i style="background:${next.x.cc}"></i>${esc(next.text)}</b>`:''}<span>${summary}</span></p>

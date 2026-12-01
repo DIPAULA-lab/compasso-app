@@ -23,7 +23,6 @@
   --track:.14;
   --shadow:0 2px 6px rgba(0,0,0,.08),0 18px 40px -14px rgba(0,0,0,.25);
   --card-shadow:0 0 6px rgba(0,0,0,.25); --pill-shadow:0 0 2px rgba(0,0,0,.25); --pill-line:#FFFDFA;
-  --due-red:#D11A17; --due-yellow:#FFD500; --due-green:#00D543;
   --k-blue:#4589D1; --k-red:#FF0049; --k-lime:#87FF00; --k-indigo:#7C7AFF;
   --r-tile:15px; --r-ctl:12px;
   --app-max:430px; --col-edge:max(16px,calc((100vw - var(--app-max)) / 2 + 16px));
@@ -49,8 +48,7 @@
     --track:.22;
     --shadow:0 0 0 1px rgba(255,255,255,.08),0 18px 44px -12px rgba(0,0,0,.85);
     --card-shadow:0 0 0 1px rgba(255,255,255,.04); --pill-shadow:none; --pill-line:#2A2A2A;
-    --due-red:#D11A17; --due-yellow:#FFD500; --due-green:#00D543;
-    --k-blue:#4589D1; --k-red:#FF0049; --k-lime:#87FF00; --k-indigo:#7C7AFF;
+      --k-blue:#4589D1; --k-red:#FF0049; --k-lime:#87FF00; --k-indigo:#7C7AFF;
   }
 }
 :root[data-theme="dark"]{
@@ -66,8 +64,7 @@
     --track:.22;
     --shadow:0 0 0 1px rgba(255,255,255,.08),0 18px 44px -12px rgba(0,0,0,.85);
     --card-shadow:0 0 0 1px rgba(255,255,255,.04); --pill-shadow:none; --pill-line:#2A2A2A;
-    --due-red:#D11A17; --due-yellow:#FFD500; --due-green:#00D543;
-    --k-blue:#4589D1; --k-red:#FF0049; --k-lime:#87FF00; --k-indigo:#7C7AFF;
+      --k-blue:#4589D1; --k-red:#FF0049; --k-lime:#87FF00; --k-indigo:#7C7AFF;
 }
 /* Neutros de urgência e de toque (direção B: atraso em preto, nunca em vermelho de sistema) */
 :root{
@@ -77,9 +74,11 @@
   --urg-soft-border:#8E8E93; --urg-soft-w:1px;
   --urg-plain-fg:var(--ink-3);
   --touch-min:44px;
+  /* gráfico de treinos neutro: Musculação, Corrida e os demais tipos em cinzas */
+  --wk-1:#1C1C1E; --wk-2:#8E8E93; --wk-3:#48484A; --wk-4:#AEAEB2; --wk-5:#636366; --wk-6:#C7C7CC;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--urg-today-bg:#AEAEB2; --urg-today-fg:#000000}}
-:root[data-theme="dark"]{--urg-today-bg:#AEAEB2; --urg-today-fg:#000000}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--urg-today-bg:#AEAEB2; --urg-today-fg:#000000; --wk-1:#E6E6E6; --wk-3:#C7C7CC; --wk-4:#636366; --wk-5:#AEAEB2; --wk-6:#48484A}}
+:root[data-theme="dark"]{--urg-today-bg:#AEAEB2; --urg-today-fg:#000000; --wk-1:#E6E6E6; --wk-3:#C7C7CC; --wk-4:#636366; --wk-5:#AEAEB2; --wk-6:#48484A}
 /* Paleta de áreas v4: 16 cores. A plataforma é neutra; a cor entra só pela área. */
 :root{
   /* Identidade (amostra do seletor de cor) */
@@ -1256,7 +1255,8 @@ function delUndo(col,id,msg){
 
 /* ============ workouts ============ */
 /* k = perfil de campos do tipo: sets (exercícios e séries), dist (distância + tempo), time (só duração) */
-const WT={strength:{n:'Musculação',c:'str',k:'sets'},run:{n:'Corrida',c:'tre',k:'dist'},swim:{n:'Natação',c:1,k:'dist'},ride:{n:'Pedal',c:6,k:'dist'},walk:{n:'Caminhada',c:4,k:'dist'},other:{n:'Outro',c:2,k:'time'}};
+// g = tom neutro do tipo nos gráficos de treino (a cor c fica na agenda)
+const WT={strength:{n:'Musculação',c:'str',g:'wk-1',k:'sets'},run:{n:'Corrida',c:'tre',g:'wk-2',k:'dist'},swim:{n:'Natação',c:1,g:'wk-3',k:'dist'},ride:{n:'Pedal',c:6,g:'wk-4',k:'dist'},walk:{n:'Caminhada',c:4,g:'wk-5',k:'dist'},other:{n:'Outro',c:2,g:'wk-6',k:'time'}};
 const SPORT_PT={Yoga:'Yoga',Pilates:'Pilates',Soccer:'Futebol',Tennis:'Tênis',Crossfit:'Crossfit',HighIntensityIntervalTraining:'HIIT',Workout:'Treino',Elliptical:'Elíptico',Rowing:'Remo',VirtualRow:'Remo',StairStepper:'Escada',Basketball:'Basquete',Volleyball:'Vôlei',Golf:'Golfe',Surfing:'Surfe',Skateboard:'Skate',InlineSkate:'Patins',RockClimbing:'Escalada',StandUpPaddling:'Stand up paddle',Kayaking:'Caiaque',Canoeing:'Canoagem',TableTennis:'Tênis de mesa',Badminton:'Badminton',Padel:'Padel',Pickleball:'Pickleball',Squash:'Squash',Dance:'Dança'};
 const sportPT=x=>x?(SPORT_PT[x]||String(x).replace(/([a-z])([A-Z])/g,'$1 $2')):'';
 const sportType=st=>/Run$/.test(st)?'run':st==='WeightTraining'?'strength':st==='Swim'?'swim':/Ride$|^Handcycle$|^Velomobile$/.test(st)?'ride':/^(Walk|Hike)$/.test(st)?'walk':'other';
@@ -1320,12 +1320,12 @@ function trendCard(){
   const typ=types.includes(UI.stType)?UI.stType:'all';
   const B=stBuckets(per),inB=(w,b)=>w.date>=b.a&&w.date<=b.b;
   const sum=(arr)=>arr.reduce((s,w)=>s+M.get(w),0);
-  const series=(typ==='all'?types:[typ]).map(k=>({name:WT[k].n,color:cv(WT[k].c),unit:M.u,values:B.map(b=>sum(S.workouts.filter(w=>w.type===k&&inB(w,b))))})).filter(se=>se.values.some(v=>v>0));
+  const series=(typ==='all'?types:[typ]).map(k=>({name:WT[k].n,color:cv(WT[k].g),unit:M.u,values:B.map(b=>sum(S.workouts.filter(w=>w.type===k&&inB(w,b))))})).filter(se=>se.values.some(v=>v>0));
   const tot=B.map((_,i)=>series.reduce((s,se)=>s+se.values[i],0)),cur=tot[tot.length-1]||0,prev=tot[tot.length-2]||0;
   CH.trend={labels:B.map(b=>b.l),tipL:B.map(b=>b.t),series,fmt:M.f,int:M.int,target:per==='w'&&met==='n'&&typ==='all'?weekTarget():0};
   const seg=`<div class="seg" role="group" aria-label="Período">${Object.entries(ST_PER).map(([k,v])=>`<button aria-pressed="${k===per}" data-act="st-per" data-v="${k}">${v[0]}</button>`).join('')}</div>`;
   const msel=`<select id="st-met" data-keep="no" data-change="st-met" aria-label="Métrica">${Object.entries(ST_MET).map(([k,v])=>`<option value="${k}" ${k===met?'selected':''}>${v.l}</option>`).join('')}</select>`;
-  const chips=types.length>1?`<div class="st-types">${[['all','Todos'],...types.map(k=>[k,WT[k].n])].map(([k,l])=>`<button class="fchip" aria-pressed="${k===typ}" data-act="st-type" data-v="${k}">${k==='all'?'':`<i class="st-dot" style="background:${cv(WT[k].c)}"></i>`}${l}</button>`).join('')}</div>`:'';
+  const chips=types.length>1?`<div class="st-types">${[['all','Todos'],...types.map(k=>[k,WT[k].n])].map(([k,l])=>`<button class="fchip" aria-pressed="${k===typ}" data-act="st-type" data-v="${k}">${k==='all'?'':`<i class="st-dot" style="background:${cv(WT[k].g)}"></i>`}${l}</button>`).join('')}</div>`:'';
   const has=series.length>0;
   const head=`<div class="st-sum"><b class="num">${M.f(cur)}</b>${M.u?`<small>${M.u}</small>`:''}<span class="muted small">${M.int?(cur===1?'sessão ':'sessões '):''}${ST_PER[per][1]}${prev?` · ${ST_PER[per][2]}: ${M.f(prev)}${M.u?' '+M.u:''}`:''}</span></div>`;
   return `<section class="card st-card" style="grid-column:1/-1"><div class="card-h"><h2>Treinos</h2><div class="actions">${msel}${seg}</div></div>${chips}
@@ -1498,7 +1498,7 @@ const catOptions=(sel)=>catList().map(c=>`<option value="${c.id}" ${c.id===sel?'
 /* ---- Hoje: só o que fazer no dia ---- */
 function vHoje(){
   const k=UI.calSel,sd=pd(k);
-  return `<header class="vh home-h"><h1>${dayName(k)}<i class="home-dot" aria-hidden="true"></i></h1><p class="home-dt"><b>${dayCap(MES[sd.getMonth()])}’${String(sd.getFullYear()).slice(2)}</b><span>${dayCap(DOWF[sd.getDay()])}</span></p></header>${briefing()}${dayPlanner(k)}`;
+  return `<header class="vh home-h"><h1>${dayName(k)}</h1><p class="home-dt"><b>${dayCap(MES[sd.getMonth()])}’${String(sd.getFullYear()).slice(2)}</b><span>${dayCap(DOWF[sd.getDay()])}</span></p></header>${hubStrip(k)}${hubCard(k)}<div class="sec-h hb-next" data-key="next"><h2>${k===today()?'A Seguir':'Plano do dia'}</h2></div>${dayPlanner(k,{home:true})}`;
 }
 /* o app conta o que ainda falta, como uma frase; cada área com a sua cor; os números levam à seção */
 function briefing(){
@@ -1528,7 +1528,7 @@ function goalsPanel(){
   h+=`<div class="gl">`+gs.map(g=>{
     const p=goalProg(g);const c=catOf(g.cat);const gd=gDeadline(g);const dd=gd?pd(gd):null;
     const prazo=isPer(g)?`${PERN[g.period]} · até ${pad(dd.getDate())}/${pad(dd.getMonth()+1)}`:dd?`prazo ${pad(dd.getDate())}/${pad(dd.getMonth()+1)}/${dd.getFullYear()}`:'sem prazo';
-    return `<div class="gl-row" data-key="g:${g.id}" style="--gc:${cv(c.c)}" title="${esc(prazo)}">
+    return `<div class="gl-row" data-key="g:${g.id}" style="--gc:${cv(c.c)};--gi:${areaVar(c,'ink')}" title="${esc(prazo)}">
       <span class="gl-dot" aria-hidden="true"></span>
       <div class="gl-tw"><button class="gl-t" data-act="goal-edit" data-id="${g.id}">${tn(g.title)}</button>${goalMeta(g,dd)}</div>
       <span class="gl-c">${esc(c.name)}</span>
@@ -1610,7 +1610,8 @@ function agendaItems(key){
   const items=[];
   gcalFor(key).forEach(e=>items.push({tm:e.allDay?'dia':e.time,title:e.title,cc:'var(--c1)',src:'Google',link:e.link,end:e.endTime}));
   S.events.filter(e=>calendarOn(e,key)).forEach(e=>items.push({tm:e.start||'dia',title:e.title,cc:cv(catOf(e.cat).c),src:[catOf(e.cat).name,rangeLabel(e.date,e.endDate)].filter(Boolean).join(' · '),act:'event-edit',id:e.id,end:e.end}));
-  S.workouts.filter(w=>calendarOn(w,key)).forEach(w=>items.push({tm:w.startTime||'',title:w.title||WT[w.type].n,cc:cv(WT[w.type].c),src:[WT[w.type].n,rangeLabel(w.date,w.endDate)].filter(Boolean).join(' · '),act:'w-edit',id:w.id}));
+  // treino: a linha de apoio mostra a área (Treino), nunca repete o título
+  S.workouts.filter(w=>calendarOn(w,key)).forEach(w=>{const tp=WT[w.type].n,t=w.title||tp;items.push({tm:w.startTime||'',title:t,cc:cv(WT[w.type].c),src:[t.toLowerCase()===tp.toLowerCase()?'Treino':`Treino · ${tp}`,rangeLabel(w.date,w.endDate)].filter(Boolean).join(' · '),act:'w-edit',id:w.id})});
   plannedOn(key).forEach(p=>items.push({tm:'',title:p.title||WT[p.type].n,cc:cv(WT[p.type].c),src:key<today()?'Treino não feito · registrar':'Treino planejado · registrar',act:'plan-log',id:p.id,plan:1}));
   items.sort((a,b)=>(a.tm==='dia'?'':a.tm||'99').localeCompare(b.tm==='dia'?'':b.tm||'99'));
   return items;
@@ -1895,8 +1896,8 @@ function vStats(){
   const weeks=[...Array(12)].map((_,i)=>addD(monOf(t),(i-11)*7));
   const wl=weeks.map(m=>fmtD(dk(m)));
   const wIn=(date,m)=>date>=dk(m)&&date<=dk(addD(m,6));
-  CH.work={labels:wl,series:Object.keys(WT).filter(k=>S.workouts.some(w=>w.type===k)).map(k=>({name:WT[k].n,color:cv(WT[k].c),values:weeks.map(m=>S.workouts.filter(w=>w.type===k&&wIn(w.date,m)).length)})),fmt:v=>nf(v),target:weekTarget(),int:true};
-  CH.hrs={labels:wl,series:[{name:'Horas',unit:'h',color:'var(--tre)',values:weeks.map(m=>S.workouts.filter(w=>wIn(w.date,m)).reduce((s,w)=>s+wMin(w),0)/60)}],fmt:v=>nf(v,v%1?1:0)};
+  CH.work={labels:wl,series:Object.keys(WT).filter(k=>S.workouts.some(w=>w.type===k)).map(k=>({name:WT[k].n,color:cv(WT[k].g),values:weeks.map(m=>S.workouts.filter(w=>w.type===k&&wIn(w.date,m)).length)})),fmt:v=>nf(v),target:weekTarget(),int:true};
+  CH.hrs={labels:wl,series:[{name:'Horas',unit:'h',color:'var(--wk-1)',values:weeks.map(m=>S.workouts.filter(w=>wIn(w.date,m)).reduce((s,w)=>s+wMin(w),0)/60)}],fmt:v=>nf(v,v%1?1:0)};
   CH.tasks={labels:wl,series:[{name:'Concluídas',color:'var(--tar)',values:weeks.map(m=>S.tasks.filter(x=>x.done&&x.doneAt&&wIn(x.doneAt.slice(0,10),m)).length)}],fmt:v=>nf(v),int:true};
   const perfOK=w=>w.km>(w.type==='swim'?0.05:0.5)&&w.timeSec;
   const dTypes=Object.keys(WT).filter(k=>WT[k].k==='dist'&&S.workouts.some(w=>w.type===k&&perfOK(w)));
@@ -1904,13 +1905,13 @@ function vStats(){
   const perf=[...S.workouts].filter(w=>w.type===UI.perfSel&&perfOK(w)).sort((a,b)=>a.date.localeCompare(b.date)).slice(-20);
   const pv=w=>UI.perfSel==='ride'?w.km/(w.timeSec/3600):UI.perfSel==='swim'?w.timeSec/(w.km*10)/60:w.timeSec/w.km/60;
   const perfNote=UI.perfSel==='ride'?'km/h · maior é melhor':UI.perfSel==='swim'?'min/100 m · menor é melhor':'min/km · menor é melhor';
-  CH.pace={points:perf.map(w=>({label:fmtD(w.date),y:pv(w),tip:`${fmtD(w.date)} · ${distFmt(w)}\n${wPace(w)}`})),color:cv((WT[UI.perfSel]||WT.run).c),fmt:UI.perfSel==='ride'?(v=>nf(v,1)):(v=>secFmt(v*60)),name:'Ritmo'};
+  CH.pace={points:perf.map(w=>({label:fmtD(w.date),y:pv(w),tip:`${fmtD(w.date)} · ${distFmt(w)}\n${wPace(w)}`})),color:'var(--wk-1)',fmt:UI.perfSel==='ride'?(v=>nf(v,1)):(v=>secFmt(v*60)),name:'Ritmo'};
   // exercises
   const exMap={};S.workouts.filter(w=>w.type==='strength').forEach(w=>(w.exercises||[]).forEach(e=>{if(!e.name)return;const k=e.name.trim();const top=Math.max(0,...(e.sets||[]).map(s=>+s.kg||0));if(!top)return;(exMap[k]=exMap[k]||[]).push({date:w.date,top,sets:e.sets})}));
   const exNames=Object.keys(exMap).sort((a,b)=>exMap[b].length-exMap[a].length||a.localeCompare(b));
   if(!exNames.includes(UI.exSel))UI.exSel=exNames[0]||'';
   const exPts=(exMap[UI.exSel]||[]).sort((a,b)=>a.date.localeCompare(b.date)).slice(-24);
-  CH.ex={points:exPts.map(p=>({label:fmtD(p.date),y:p.top,tip:`${fmtD(p.date)} · carga máx ${nf(p.top,p.top%1?1:0)} kg\n${(p.sets||[]).map(s=>`${s.reps||'–'}×${s.kg||0}`).join('  ')}`})),color:'var(--str)',fmt:v=>nf(v,v%1?1:0)+' kg',name:'Carga máxima (kg)'};
+  CH.ex={points:exPts.map(p=>({label:fmtD(p.date),y:p.top,tip:`${fmtD(p.date)} · carga máx ${nf(p.top,p.top%1?1:0)} kg\n${(p.sets||[]).map(s=>`${s.reps||'–'}×${s.kg||0}`).join('  ')}`})),color:'var(--wk-1)',fmt:v=>nf(v,v%1?1:0)+' kg',name:'Carga máxima (kg)'};
 
   // heatmap card
   h+=`<section class="card" style="margin-bottom:16px"><div class="card-h"><h2>Hábitos · últimas <span data-heat-weeks>20</span> semanas</h2><span class="muted small">% dos hábitos diários cumpridos por dia</span></div>
@@ -2589,7 +2590,6 @@ main [data-act="event-new"],main [data-act="task-new"],main [data-act="habit-new
 /* Início: título grande, data em número, frase de resumo */
 .home-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;margin-bottom:10px}
 .home-h h1{display:flex;align-items:center;gap:10px;font-size:48px;line-height:1;letter-spacing:-.04em;min-width:0}
-.home-dot{width:12px;height:12px;flex:none;border-radius:50%;background:var(--due-red);transform:translateY(4px)}
 .home-dt{margin:0;text-align:right;font-family:var(--f-num);font-size:17px;line-height:1.2;color:var(--ink-3);white-space:nowrap}
 .home-dt b{display:block;font-weight:600;color:var(--ink-2)}
 .brief{margin:14px 0 20px}
@@ -2649,6 +2649,7 @@ main{padding-bottom:calc(12px + 62px + 36px + 24px + env(safe-area-inset-bottom,
 </script>
 <script src="compasso-day.js"></script><link rel="stylesheet" href="compasso-day.css">
 <script src="compasso-tasks.js"></script><link rel="stylesheet" href="compasso-tasks.css">
+<script src="compasso-hub.js"></script><link rel="stylesheet" href="compasso-hub.css">
 <script>
 /* ============ boot ============ */
 applyTheme(getTheme());

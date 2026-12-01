@@ -27,6 +27,7 @@ assert.equal(urgency('2026-11-27',T).ariaLabel,'Atrasada há 4 dias, desde sexta
 assert.equal(urgency('2026-12-01',T,'14:00').ariaLabel,'Vence hoje às 14h');
 assert.equal(urgency('2026-12-07',T).ariaLabel,'Vence em 6 dias, segunda, 7 de dezembro');
 assert(!/há 1 dia\b|em 1 dia\b/.test(['2026-11-30','2026-12-02'].map(k=>urgency(k,T).rotulo).join()),'ontem/Amanhã, never 1 dia');
+assert(!/--due-(?:red|yellow|green)|home-dot/.test(original),'deadline color tokens and the red home dot are gone');
 // Atraso, Reagendar e prioridade nunca em vermelho de sistema.
 for(const name of ['index.html','compasso-tasks.css','compasso-day.css']){const css=read('../public/'+name);
  assert(!/\.due-(?:red|yellow|green)\b|dueLvl|\.late-all\{[^}]*--bad|\.prio\.p1\{color:var\(--(?:bad|due-red)\)/.test(css),name+': no red/yellow/green deadline classes');}

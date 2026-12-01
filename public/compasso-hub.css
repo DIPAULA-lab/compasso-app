@@ -1,0 +1,83 @@
+/* Início · visão geral. Usa os tokens, fontes, cartões e pílulas do Compasso. */
+/* faixa da semana: número do dia dentro de um anel fino */
+.hb-strip{margin:2px 0 12px}
+.hb-strip .dp-strip{padding-bottom:0;border-bottom:0}
+.hb-strip .dp-day{min-height:70px;gap:4px}
+.hb-num{position:relative;display:grid;place-items:center;width:36px;height:36px}
+.hb-num b{position:relative;font-family:var(--f-num);font-size:16px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums}
+.hb-dr{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.hb-dr circle,.hb-ring circle{fill:none}
+.hb-dr .hb-tr{stroke:var(--line-2);stroke-width:2.4}
+.hb-dr .hb-arc{stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.hb-dr .hb-fut{stroke:var(--line-2);stroke-width:2;stroke-dasharray:2.4 3.2}
+.dp-day[aria-pressed="true"] .hb-tr,.dp-day[aria-pressed="true"] .hb-fut{stroke:color-mix(in srgb,var(--bg) 30%,transparent)}
+/* alvos de 44: setas (24 de desenho) e dias, sem mudar o desenho */
+.hb-strip .dp-strip .iconbtn{position:relative}
+.hb-strip .dp-strip .iconbtn::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+/* carrossel de três páginas; cada página tem os seus cartões */
+.hub{margin-bottom:4px}
+.hb-pages{display:grid;grid-auto-flow:column;grid-auto-columns:100%;align-items:start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin:-8px;padding:0}
+.hb-pages::-webkit-scrollbar{display:none}
+.hb-page{scroll-snap-align:start;min-width:0;display:flex;flex-direction:column;gap:12px;padding:8px}
+.hub .card{padding:18px 20px;border-radius:24px}
+/* 1 · o dia */
+.hb-day{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hb-day-t{min-width:0}
+.hb-n{font-family:var(--f-num);line-height:1;font-variant-numeric:tabular-nums lining-nums}
+.hb-n b{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.hb-n span{font-size:13px;font-weight:600;color:var(--ink-3)}
+.hb-big-n{margin:0}
+.hb-big-n .hb-n b{font-size:52px;letter-spacing:-.04em}
+.hb-big-n .hb-n span{font-size:26px}
+.hb-cap{margin:6px 0 0;font-size:14px;font-weight:500;color:var(--ink-3)}
+.hb-line{margin:12px 0 0;font-size:15px;line-height:1.35;color:var(--ink);text-wrap:pretty}
+.hb-line b{font-weight:700}
+.hb-ring{position:relative;flex:none;display:block}
+.hb-ring>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.hb-ring .hb-tr{stroke:var(--fill)}
+.hb-ring .hb-arc{stroke-linecap:round}
+.hb-ctr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.hb-ctr svg{display:block;width:20px;height:20px;flex:none}
+.hb-ctr span{display:flex}
+.hb-mark{display:block;width:46px;height:auto}
+:root[data-theme="dark"] .hb-mark{filter:invert(1)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hb-mark{filter:invert(1)}}
+.hb-minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hub .hb-mini,.hub .hb-hab{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:14px 14px 16px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform var(--m-fast) var(--ez)}
+.hb-mini:active,.hb-hab:active{transform:scale(.97)}
+.hb-mini:focus-visible,.hb-hab:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.hb-l{width:100%;font-size:13px;font-weight:500;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
+.hb-mini .hb-ring,.hb-hab .hb-ring{align-self:center;margin-top:12px}
+/* 2 · hábitos em grade 2×2: mais hábitos crescem em linhas */
+.hb-habs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hub .hb-hab{min-height:140px}
+.hb-hab .hb-l{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hb-hab .hb-ring{margin-top:auto;padding-top:0}
+/* 3 · metas com a pílula da área e treinos */
+.hub .hb-goals{display:flex;flex-direction:column;gap:14px}
+.hb-goal{display:flex;align-items:flex-start;gap:12px}
+.hb-gb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.hb-gt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.hb-ga{font-size:13px;font-weight:600}
+.hb-gp{font-family:var(--f-num);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums lining-nums}
+.hb-gn{padding:0;border:0;background:none;font:inherit;font-size:15px;font-weight:500;line-height:1.3;color:var(--ink);text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.hb-bar{display:block;height:6px;margin-top:6px;border-radius:20px;overflow:hidden}
+.hb-bar i{display:block;height:100%;border-radius:20px;transition:width var(--m-slow) var(--ez)}
+.hb-chips{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}
+.hb-chips::-webkit-scrollbar{display:none}
+.hb-chips .fchip{flex:none;padding:5px 12px;font-size:13px}
+/* bolinhas do carrossel: desenho de 7px, alvo de 24×44 lado a lado (sem sobreposição) */
+.hb-dots{display:flex;justify-content:center;margin:4px 0 0}
+.hb-dots button{display:grid;place-items:center;width:24px;height:44px;padding:0;border:0;background:none;cursor:pointer}
+.hb-dots i{display:block;width:7px;height:7px;border-radius:50%;background:var(--line-2);transition:background-color var(--m-base) var(--ez),transform var(--m-fast) var(--ez)}
+.hb-dots button[aria-selected="true"] i{background:var(--ink)}
+.hb-dots button:focus-visible{outline:2px solid var(--ink);outline-offset:-8px;border-radius:12px}
+/* "A Seguir": o plano do dia, sem a faixa (que subiu) e sem o grupo das concluídas */
+.hb-next{margin:6px 2px 12px}
+/* linha de apoio da agenda e das tarefas: ponto de 8px na cor gráfica e o nome em 11px */
+.dp .it .src{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-3)}
+.src-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.dp-sub{font-size:11px}
+.dp-sub .chip{font-size:11px}
+.dp-sub .chip i{width:8px;height:8px}
+@media (prefers-reduced-motion:reduce){.hb-dots i,.hb-bar i{transition:none}.hb-pages{scroll-behavior:auto}}
