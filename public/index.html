@@ -484,8 +484,8 @@ details.tbl td,details.tbl th{padding:4px 12px 4px 0;text-align:left;border-bott
 .leg .it:hover .v{opacity:.75}
 .goals-panel{margin-bottom:14px}
 .gl{display:flex;flex-direction:column}
-.gl-row{display:grid;grid-template-columns:22px minmax(0,1.3fr) minmax(90px,.55fr) minmax(80px,1fr) 52px 100px;gap:14px;align-items:center;padding:12px 0;position:relative}
-.gl-row+.gl-row::before{content:"";position:absolute;top:0;left:36px;right:0;height:.5px;background:var(--line-2)}
+.gl-row{display:grid;gap:14px;align-items:center;padding:12px 0;position:relative}
+.gl-row+.gl-row::before{content:"";position:absolute;top:0;left:0;right:0;height:.5px;background:var(--line-2)}
 .gl-n{font-size:13px;font-weight:600;color:var(--ink-3);text-align:right;font-variant-numeric:tabular-nums}
 .gl-tw{display:flex;flex-direction:column;min-width:0}
 .gl-t{background:none;border:0;padding:0;text-align:left;font-weight:600;font-size:15px;overflow-wrap:anywhere;cursor:pointer}
@@ -583,8 +583,6 @@ details.tbl td,details.tbl th{padding:4px 12px 4px 0;text-align:left;border-bott
 .pw-today .wk-date{background:var(--accent);color:var(--accent-ink)}.pw-today .wk-date span{color:inherit;opacity:.8}
 .pw+.group-h{margin-top:22px}
 .pdot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:0}
-.gl-row{grid-template-columns:22px minmax(0,1fr) auto;row-gap:6px}
-.gl-n{grid-area:1/1}.gl-tw{grid-area:1/2}.gl-p{grid-area:1/3}.gl-c{grid-area:2/2}.gl-d{grid-area:2/3}.gl-bar{grid-area:3/2/4/4}
 .hgrid{grid-template-columns:1fr}
 .rings-w .leg .it{text-align:center}.w-tile{min-height:0}
 .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -704,10 +702,9 @@ input[type=text],input[type=password],input[type=number],input[type=date],input[
 .goals-panel{padding:24px 38px 16px;margin-bottom:28px}
 .goals-panel .card-h{margin-bottom:10px}
 .goals-panel .card-h h2{font-size:30px}
-.gl-row{grid-template-columns:6px minmax(0,1.55fr) minmax(110px,.72fr) minmax(120px,1.25fr) 52px;column-gap:28px;padding:14px 0;align-items:baseline}
+.gl-row{grid-template-columns:minmax(0,1.55fr) minmax(110px,.72fr) minmax(120px,1.25fr) 52px;column-gap:28px;padding:14px 0;align-items:baseline}
 .gl-row{padding:16px 0}
 .gl-row+.gl-row::before{left:0;height:1px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
-.gl-dot{width:6px;height:6px;border-radius:50%;background:var(--ink);align-self:start;margin-top:12px}
 .gl-t{font-size:20px;font-weight:600;line-height:1.3}
 .gl-meta{margin-top:3px;font-size:13px;font-weight:600;line-height:1.45;color:var(--ink-3)}
 .gl-meta span+span::before{content:"·";margin:0 7px}
@@ -720,8 +717,9 @@ input[type=text],input[type=password],input[type=number],input[type=date],input[
 
 .bento{grid-template-columns:repeat(2,minmax(0,1fr))}
 .bento .rings-w{grid-column:1/-1}
-.gl-row{grid-template-columns:6px minmax(0,1fr) auto;row-gap:8px}
-.gl-dot{grid-area:1/1}.gl-tw{grid-area:1/2}.gl-p{grid-area:1/3}.gl-c{grid-area:2/2}.gl-bar{grid-area:3/2/4/4;margin-top:2px}
+/* metas sem o ponto à esquerda: o título começa no recuo do cartão, alinhado ao "Metas" */
+.gl-row{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}
+.gl-tw{grid-area:1/1}.gl-p{grid-area:1/2}.gl-c{grid-area:2/1}.gl-bar{grid-area:3/1/4/3;margin-top:2px}
 h1{font-size:30px}
 .vh-sub{font-size:19px}
 .goals-panel{padding:20px}
@@ -1536,7 +1534,6 @@ function goalsPanel(){
     const p=goalProg(g);const c=catOf(g.cat);const gd=gDeadline(g);const dd=gd?pd(gd):null;
     const prazo=isPer(g)?`${PERN[g.period]} · até ${pad(dd.getDate())}/${pad(dd.getMonth()+1)}`:dd?`prazo ${pad(dd.getDate())}/${pad(dd.getMonth()+1)}/${dd.getFullYear()}`:'sem prazo';
     return `<div class="gl-row" data-key="g:${g.id}" style="--gc:${cv(c.c)};--gi:${areaVar(c,'ink')}" title="${esc(prazo)}">
-      <span class="gl-dot" aria-hidden="true"></span>
       <div class="gl-tw"><button class="gl-t" data-act="goal-edit" data-id="${g.id}">${tn(g.title)}</button>${goalMeta(g,dd)}</div>
       <span class="gl-c">${esc(c.name)}</span>
       <span class="gl-bar"><i style="width:${(p||0)*100}%"></i></span>
@@ -1550,8 +1547,8 @@ function goalMeta(g,dd){
   const rec=isPer(g)?`<span class="gl-rec">${ic('sync')}Recorrente ${per}</span>`:`<span>Meta única</span>${dd?`<span><b class="due due-${getUrgency(dk(dd),today()).estado} sm">até ${pad(dd.getDate())}/${pad(dd.getMonth()+1)}</b></span>`:''}`;
   const hab=hs.length?`<span>${hs.length>1?'Hábitos':'Hábito'}: ${hs.map(h=>tn(h.name)).join(', ')}</span>`:'<span>Sem hábito ligado</span>';
   const tk=ts.length?`<span>${ts.filter(x=>x.done).length}/${ts.length} tarefa${ts.length>1?'s':''}</span>`:'';
-  const num=goalMode(g)==='manual'&&g.target>0?`<span>${tn(nf(gCur(g),gCur(g)%1?1:0)+' de '+nf(g.target,g.target%1?1:0)+(g.unit?' '+g.unit:''))}</span>`:'';
-  return `<div class="gl-meta">${isPer(g)?`<span>${esc(PERN[g.period]||'')}</span>`:dd?`<span>até ${pad(dd.getDate())}/${pad(dd.getMonth()+1)}</span>`:'<span>sem prazo</span>'}${num}</div>`;
+  // sem a contagem "N de M": a porcentagem e a barra já dizem o andamento
+  return `<div class="gl-meta">${isPer(g)?`<span>${esc(PERN[g.period]||'')}</span>`:dd?`<span>até ${pad(dd.getDate())}/${pad(dd.getMonth()+1)}</span>`:'<span>sem prazo</span>'}</div>`;
 }
 // cor do hábito = cor gráfica da área; sem área, tinta
 const hColor=x=>x.cat&&catOf(x.cat).c?cv(catOf(x.cat).c):'var(--ink)';
@@ -1922,7 +1919,7 @@ function vStats(){
   CH.ex={points:exPts.map(p=>({label:fmtD(p.date),y:p.top,tip:`${fmtD(p.date)} · carga máx ${nf(p.top,p.top%1?1:0)} kg\n${(p.sets||[]).map(s=>`${s.reps||'–'}×${s.kg||0}`).join('  ')}`})),color:'var(--wk-1)',fmt:v=>nf(v,v%1?1:0)+' kg',name:'Carga máxima (kg)'};
 
   // heatmap card
-  h+=`<section class="card" style="margin-bottom:16px"><div class="card-h"><h2>Hábitos · últimas <span data-heat-weeks>20</span> semanas</h2><span class="muted small">% dos hábitos diários cumpridos por dia</span></div>
+  h+=`<section class="card" style="margin-bottom:16px"><div class="card-h heat-h"><div class="heat-t"><h2>Hábitos · últimas <span data-heat-weeks>20</span> semanas</h2><p class="heat-sub">% dos hábitos diários cumpridos por dia</p></div></div>
     ${hs.length?`<div class="chart" data-chart="heat"></div><div class="hm-legend">menos <i style="background:var(--surface-2);border:1px solid var(--line)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i><i style="background:var(--h5)"></i> 100%</div>`:emptyBox('stats','Sem hábitos ainda','Crie hábitos para ver o mapa de consistência.')}
   </section>`;
   h+=`<div class="grid2">`;
@@ -2492,7 +2489,7 @@ function hideToast(){
 }
 
 /* ============ redesenho: Agenda e Progresso ============ */
-function subSeg(key,opts){const cur=UI[key]||opts[0][0];return `<div class="subseg seg" role="group" aria-label="Seção">${opts.map(([v,l])=>`<button aria-pressed="${cur===v}" data-act="sub" data-k="${key}" data-v="${v}">${l}</button>`).join('')}</div>`}
+function subSeg(key,opts){const cur=UI[key]||opts[0][0];return `<div class="subseg seg nav-seg" role="group" aria-label="Seção">${opts.map(([v,l])=>`<button aria-pressed="${cur===v}" data-act="sub" data-k="${key}" data-v="${v}">${l}</button>`).join('')}</div>`}
 // o título de cada seção vira subtítulo da aba (um só h1 por tela)
 const demote=h=>h.replace('<header class="vh">','<header class="vh vh-in">').replace('<h1>','<h2>').replace('</h1>','</h2>');
 function vAgenda(){const s=UI.agSub||'cal',cur=s==='tarefas'?'tarefas':(UI.calMode||'month'),dayMode=s!=='tarefas'&&UI.calMode==='day';
@@ -2550,6 +2547,18 @@ function applyTheme(t){
 [data-area="hoje"] .dp-id h2{display:none}
 .subseg{display:flex;width:100%;max-width:440px;margin:-6px 0 20px}
 .subseg button{flex:1;min-height:36px;font-size:15px}
+/* segmentados de Progresso (Resumo/Hábitos/Treinos e 8 semanas/Longo prazo): a linguagem da barra de abas
+   numa altura de meio de página, 52 = 4 + 44 + 4 (a barra é 62 = 6 + 50 + 6), raio 26/22 na mesma proporção,
+   sem o desfoque; o fio de .5px da barra vira sombra interna para o marcador ter os mesmos 44; o marcador (.seg-ind) desliza por trás dos rótulos como o da barra (compassoPlaceSegs) */
+.nav-seg{position:relative;display:flex;gap:2px;width:100%;height:52px;padding:4px;border:0;border-radius:26px;background:var(--surface);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--ink) 9%,transparent),0 1px 2px rgba(0,0,0,.06);isolation:isolate}
+/* mapa de hábitos: o apoio fica a 4px abaixo do título, numa linha (13px, ink-3) */
+.heat-h{display:block}
+.heat-t{min-width:0}
+.heat-sub{margin:4px 0 0;font-family:var(--f-body);font-size:13px;font-weight:400;line-height:1.3;color:var(--ink-3);white-space:nowrap}
+.nav-seg>button{position:relative;z-index:1;flex:1;min-width:0;min-height:0;height:44px;padding:0 6px;border:0;border-radius:22px;background:none;box-shadow:none;color:var(--ink-3);font-size:13px;font-weight:600;white-space:nowrap}
+.nav-seg>button[aria-pressed="true"]{background:none;box-shadow:none;color:var(--ink);font-weight:600}
+.nav-seg>button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:22px}
+.seg-ind{position:absolute;left:0;top:4px;bottom:4px;width:0;border-radius:22px;background:color-mix(in srgb,var(--ink) 8%,transparent);pointer-events:none;z-index:0}
 .vh.vh-in{margin-top:4px}
 [data-area="hoje"] .vh{flex-wrap:nowrap;align-items:flex-start}
 [data-area="hoje"] .vh-t{min-width:0}

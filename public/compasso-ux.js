@@ -36,7 +36,7 @@ vStats=()=>{
  const t=compassoTemplate(compassoStatsOriginal()),root=t.content,kpis=root.querySelector('.kpis');
  if(kpis){const labels=kpis.querySelectorAll('.l');labels[0].textContent='consistência média dos hábitos · últimos 30 dias';labels[2].textContent='tarefas concluídas · últimos 7 dias';labels[3].textContent='treinos · últimos 30 dias';}
  const card=root.querySelector('[data-heat-weeks]')?.closest('section');
- if(card){const controls=document.createElement('div');controls.className='card-h';controls.innerHTML=`<div class="seg" role="group" aria-label="Período dos mapas de hábitos"><button data-act="compasso-period" data-weeks="8" aria-pressed="${compassoMapWeeks===8}">8 semanas</button><button data-act="compasso-period" data-weeks="53" aria-pressed="${compassoMapWeeks===53}">Longo prazo</button></div>`;card.querySelector('.card-h').after(controls);}
+ if(card){const controls=document.createElement('div');controls.className='card-h';controls.innerHTML=`<div class="seg nav-seg" role="group" aria-label="Período dos mapas de hábitos"><button data-act="compasso-period" data-weeks="8" aria-pressed="${compassoMapWeeks===8}">8 semanas</button><button data-act="compasso-period" data-weeks="53" aria-pressed="${compassoMapWeeks===53}">Longo prazo</button></div>`;card.querySelector('.card-h').after(controls);}
  return t.innerHTML;
 };
 A['compasso-period']=d=>{compassoMapWeeks=+d.weeks;quietRender();};

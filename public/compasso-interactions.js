@@ -8,7 +8,26 @@ function compassoPaintLabels(nav,pill){
  nav.style.setProperty('--compasso-pill-right',(box.right-bounds.left)+'px');
  nav.querySelectorAll('button>span').forEach(label=>label.style.setProperty('--compasso-label-left',(label.getBoundingClientRect().left-bounds.left)+'px'));
 }
-placeNavInd=()=>{
+/* segmentados no padrão da barra (.nav-seg): o mesmo marcador, que desliza por trás dos rótulos em selection/standard,
+   a partir da posição atual (um toque no meio do movimento recomeça dali). Fica no DOM entre renders (data-persist). */
+const compassoSegAnim=new WeakMap();
+function compassoPlaceSegInd(seg){
+ let ind=seg.querySelector(':scope>.seg-ind');
+ if(!ind){ind=document.createElement('i');ind.className='seg-ind';ind.setAttribute('aria-hidden','true');ind.setAttribute('data-persist','');seg.prepend(ind);}
+ const on=seg.querySelector(':scope>button[aria-pressed="true"]');
+ if(!on||!on.offsetWidth){ind.style.visibility='hidden';return;}
+ ind.style.visibility='';
+ const x=on.offsetLeft,w=on.offsetWidth,placed=!!ind.dataset.x;
+ if(ind.dataset.x===String(x)&&ind.dataset.w===String(w))return;
+ const cs=getComputedStyle(ind),from={transform:cs.transform,width:cs.width};
+ compassoSegAnim.get(ind)?.cancel();compassoSegAnim.delete(ind);
+ ind.style.width=w+'px';ind.style.transform=`translateX(${x}px)`;ind.dataset.x=x;ind.dataset.w=w;
+ if(placed&&motionOK())compassoSegAnim.set(ind,ind.animate([from,{transform:`translateX(${x}px)`,width:w+'px'}],{duration:COMPASSO_MOTION.duration.selection,easing:COMPASSO_MOTION.easing.standard}));
+}
+const compassoPlaceSegs=()=>document.querySelectorAll('.nav-seg').forEach(compassoPlaceSegInd);
+// chamado ao fim de cada render, no resize e quando as fontes carregam, junto com o marcador da barra
+placeNavInd=()=>{compassoPlaceNavInd();compassoPlaceSegs();};
+function compassoPlaceNavInd(){
  const nav=$('#nav');let pill=nav.querySelector('.nav-ind');
  if(!pill){pill=document.createElement('i');pill.className='nav-ind';pill.setAttribute('aria-hidden','true');pill.setAttribute('data-persist','');nav.prepend(pill);}
  const active=nav.querySelector('[aria-current="page"]');
@@ -31,7 +50,7 @@ placeNavInd=()=>{
   }else compassoMotion.pill=null;
  }
  compassoPaintLabels(nav,pill);
-};
+}
 
 // Animate the page content only. The header is never captured as an overlay.
 switchView=(v,opt={})=>{
