@@ -255,6 +255,8 @@ function compassoGoalFace(sel){const g=goalOf(sel.value);if(!g)return `<span cla
  const c=catOf(g.cat);return `${catIcon(c,16)}<span class="as-n" style="color:${catTone(c)}">${esc(g.title)}</span>${ic('down')}`}
 function compassoGoalPicker(){
  const sel=document.querySelector('#sheet select#f-goal');if(!sel||sel.dataset.picker)return;sel.dataset.picker='1';
+ // só aparece se a pessoa tem metas (ativas, ou a já ligada); sem metas, o campo e o peso somem
+ if(![...sel.options].some(o=>o.value&&goalOf(o.value))){const row=sel.closest('.frow')||sel.closest('.field');if(row)row.hidden=true;document.querySelectorAll('#sheet [data-needgoal]').forEach(x=>x.hidden=true);return}
  const field=sel.closest('.field');const label=field.querySelector('label');label.id='f-goal-l';
  sel.hidden=true;sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');
  const btn=document.createElement('button');btn.type='button';btn.className='area-select';btn.id='f-goal-btn';btn.dataset.act='form-area-open';btn.dataset.for='f-goal';

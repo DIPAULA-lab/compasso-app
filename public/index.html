@@ -2715,6 +2715,12 @@ function applyTheme(t){
 .sheet .more-opts .more-body{margin-top:16px}
 .sheet .more-opts summary{flex-wrap:wrap;row-gap:2px}
 .sheet .more-opts summary span{flex-basis:100%;padding-left:15px;font-weight:500}
+/* dentro de "Mais opções" (fundo cinza) os seletores de área e de meta ficam brancos, como os outros campos */
+.sheet .more-opts .area-select,.sheet .more-opts .area-menu{background:var(--surface)}
+.sheet .area-menu .fchip:not(.area-chip):not([aria-pressed="true"]){background:var(--surface)}
+.sheet .more-opts .area-menu .fchip:not([aria-pressed="true"]){background:var(--fill);border-color:transparent}
+/* "Nenhuma" selecionada: preenchida em ink, texto no fundo (antes ficava um chip vazio) */
+.sheet .q-areas .fchip:not(.area-chip)[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .sheet .more-opts input[type=text],.sheet .more-opts input[type=number],.sheet .more-opts input[type=date],.sheet .more-opts input[type=time],.sheet .more-opts select,.sheet .more-opts textarea{background:var(--surface)}
 .sheet-foot{margin-top:24px}
 .sheet-foot [data-act="close"]{display:none}
