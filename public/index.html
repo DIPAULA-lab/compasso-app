@@ -1950,15 +1950,15 @@ function vAreas(){
   const tasks=S.tasks.filter(x=>x.cat===c.id&&!x.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
   const habits=activeHabits().filter(x=>x.cat===c.id),goals=S.goals.filter(g=>!g.done&&g.cat===c.id),st=areaConsStats(c),tone=areaVar(c,'ink');
   const pct=v=>v==null?'–':Math.round(v*100)+'%';
-  const sec=(title,n,kind,label,body,empty)=>`<section class="dp-sec area-sec"><div class="dp-sec-h"><h3>${title}</h3>${n?`<span class="dp-badge">${n}</span>`:''}<button type="button" class="btn small area-add" data-act="area-add" data-kind="${kind}" data-c="${esc(c.id)}">${ic('plus')}${label}</button></div>${n?body:`<p class="muted small area-empty">${empty}</p>`}</section>`;
+  // cada seção: título, a consistência de 30 dias dela ao lado (na cor da área), a contagem e o + (só o símbolo)
+  const sec=(title,n,kind,label,v,body,empty)=>`<section class="dp-sec area-sec"><div class="dp-sec-h"><h3>${title}</h3>${v!=null?`<span class="area-pct" style="color:${tone}" aria-label="${Math.round(v*100)}% de consistência em 30 dias" title="Consistência em 30 dias">${Math.round(v*100)}%</span>`:''}${n?`<span class="dp-badge">${n}</span>`:''}<button type="button" class="area-add" data-act="area-add" data-kind="${kind}" data-c="${esc(c.id)}" aria-label="Adicionar ${label.toLowerCase()} em ${esc(c.name)}" title="Adicionar ${label.toLowerCase()}">${ic('plus')}</button></div>${n?body:`<p class="muted small area-empty">${empty}</p>`}</section>`;
   const goalRows=goals.map(g=>{const p=goalProg(g)||0;return `<div class="hb-goal"><div class="hb-gb"><div class="hb-gt"><button class="hb-gn" data-act="goal-edit" data-id="${g.id}">${tn(g.title)}</button><span class="hb-gp" style="color:${tone}">${Math.round(p*100)}%</span></div><span class="hb-bar" style="background:${areaVar(c,'pill')}"><i style="width:${p*100}%;background:${areaVar(c,'graphic')}"></i></span></div></div>`}).join('');
-  const habitRows=habits.map(x=>{const d=doneOn(x.id,tk),k=consistency(x);return `<div class="row" data-key="ah:${x.id}"><button class="check round" style="--accent:${hColor(x)};--accent-ink:var(--bg)" role="checkbox" aria-checked="${d}" aria-label="${esc(x.name)} hoje" data-act="habit-toggle" data-id="${x.id}" data-k="${tk}">${CHECK}</button><div class="main"><button class="t" data-act="habit-edit" data-id="${x.id}">${esc(x.name)}</button><div class="meta"><span class="muted small">${esc(habFreqLabel(x))} · ${pct(k)} em 30 dias</span></div></div></div>`}).join('');
+  const habitRows=habits.map(x=>{const d=doneOn(x.id,tk);return `<div class="row" data-key="ah:${x.id}"><button class="check round" style="--accent:${hColor(x)};--accent-ink:var(--bg)" role="checkbox" aria-checked="${d}" aria-label="${esc(x.name)} hoje" data-act="habit-toggle" data-id="${x.id}" data-k="${tk}">${CHECK}</button><div class="main"><button class="t" data-act="habit-edit" data-id="${x.id}">${esc(x.name)}</button><div class="meta"><span class="muted small">${esc(habFreqLabel(x))}</span></div></div></div>`}).join('');
   return chips+`<section class="card area-card"><div class="area-h"><span class="area-pill" style="--ap:${areaVar(c,'pill')};--ai:${tone}">${lucide(areaIconOf(c))}</span><h2 style="color:${tone}">${esc(c.name)}</h2><button type="button" class="btn small" data-act="area-edit" data-id="${esc(c.id)}">${ic('edit')}Editar</button></div>
    <div class="area-stats"><div><b>${tasks.length}</b><span>${tasks.length===1?'tarefa aberta':'tarefas abertas'}</span></div><div><b>${habits.length}</b><span>${habits.length===1?'hábito':'hábitos'}</span></div><div><b>${goals.length}</b><span>${goals.length===1?'meta ativa':'metas ativas'}</span></div></div>
-   <div class="area-cons-line">Consistência em 30 dias: hábitos <b style="color:${tone}">${pct(st.h)}</b> · tarefas <b style="color:${tone}">${pct(st.t)}</b> · metas <b style="color:${tone}">${pct(st.g)}</b></div>
-   ${sec('Metas',goals.length,'goal','Meta',`<div class="hb-goals area-goals">${goalRows}</div>`,'Nenhuma meta nesta área.')}
-   ${sec('Hábitos',habits.length,'habit','Hábito',`<div class="list">${habitRows}</div>`,'Nenhum hábito nesta área.')}
-   ${sec('Tarefas',tasks.length,'task','Tarefa',`<div class="list">${tasks.map(x=>taskRow(x,false)).join('')}</div>`,'Nenhuma tarefa aberta nesta área.')}
+   ${sec('Metas',goals.length,'goal','Meta',st.g,`<div class="hb-goals area-goals">${goalRows}</div>`,'Nenhuma meta nesta área.')}
+   ${sec('Hábitos',habits.length,'habit','Hábito',st.h,`<div class="list">${habitRows}</div>`,'Nenhum hábito nesta área.')}
+   ${sec('Tarefas',tasks.length,'task','Tarefa',st.t,`<div class="list">${tasks.map(x=>taskRow(x,false)).join('')}</div>`,'Nenhuma tarefa aberta nesta área.')}
   </section>`;
 }
 function chartCard(key,title,legend=false,note=''){
@@ -2614,12 +2614,17 @@ function applyTheme(t){
 .area-stats>div{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:16px;background:var(--fill)}
 .area-stats b{font-family:var(--f-num);font-size:22px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .area-stats span{font-size:11px;color:var(--ink-3)}
-.area-cons-line{margin:0 0 6px;font-size:13px;color:var(--ink-3)}
 .area-sec{margin-top:18px}
-.area-sec .dp-sec-h .area-add{margin-left:8px}
-.area-sec .dp-sec-h .dp-badge+.area-add{margin-left:8px}
-.area-sec .dp-sec-h h3{margin-right:auto}
+.area-sec .dp-sec-h h3{margin-right:8px}
+.area-pct{margin-right:auto;font-family:var(--f-num);font-size:17px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.area-sec .dp-sec-h h3:has(+.dp-badge),.area-sec .dp-sec-h h3:has(+.area-add){margin-right:auto}
 .area-sec .dp-badge{margin-left:0}
+/* + só com o símbolo: 32 de desenho no círculo do app, 44 de alvo */
+.area-add{position:relative;display:grid;place-items:center;width:32px;height:32px;margin-left:10px;padding:0;border:1px solid var(--pill-line);border-radius:50%;background:var(--surface);box-shadow:var(--pill-shadow);color:var(--ink);cursor:pointer;transition:transform var(--m-fast) var(--ez)}
+.area-add svg{width:16px;height:16px}
+.area-add::after{content:"";position:absolute;inset:-6px}
+.area-add:active{transform:scale(.94)}
+.area-add:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .area-empty{margin:2px 0 0}
 .area-goals{gap:14px}
 /* Consistência por área */
