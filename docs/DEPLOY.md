@@ -2,7 +2,7 @@
 
 ## Arquitetura
 
-GitHub é a fonte do código. O workflow `.github/workflows/pages.yml` verifica branches e pull requests. Depois do merge de um PR na `main`, repete as verificações e envia somente `public/` ao projeto Cloudflare Pages existente `compasso-dipaula`. Não há compilação de frontend. O backend Supabase e a instalação Python/SQLite não são publicados nem modificados pelo pipeline.
+GitHub é a fonte do código. O workflow `.github/workflows/pages.yml` verifica branches e pull requests. Depois do merge de um PR na `main`, ou num disparo manual com a branch `main` selecionada, repete as verificações e envia somente `public/` ao projeto Cloudflare Pages existente `compasso-dipaula`. Não há compilação de frontend. O backend Supabase e a instalação Python/SQLite não são publicados nem modificados pelo pipeline.
 
 O schema e as políticas de RLS estão em `supabase/migrations/`. O banco local sobe com a CLI (`supabase start` e `supabase db reset`); o passo a passo, o deploy manual das Edge Functions e o aviso de produção estão em [supabase/README.md](../supabase/README.md). `functions/compasso-cloud` e `functions/compasso-installation` leem apenas `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`, injetadas pelo Supabase. Este pipeline não aplica migração, não faz seed e não publica as funções.
 
@@ -32,11 +32,13 @@ Com previews habilitadas, o job **Previa Pages** publica em uma branch `preview-
 
 Ao integrar um PR na main, o job **Producao Pages** verifica que o commit corresponde ao merge de um PR, recusa execuções antigas se a main já avançou e publica somente após os testes. Push direto na main não publica por esse workflow. Proteção de branch continua necessária para garantir revisão humana.
 
+Se o push do merge não criar uma execução, um mantenedor com permissão de escrita publica a `main` à mão: Actions → **Compasso CI e Pages** → **Run workflow** → branch **main** → **Run workflow**. O disparo roda **Verificacoes** e, somente quando a ref é `refs/heads/main`, o job **Producao Pages**. O guard é o mesmo do push: `GITHUB_SHA` precisa ser o `merge_commit_sha` de um PR já mergeado na main, e a main não pode ter avançado. Escolher qualquer outra branch não publica prévia nem produção. O disparo entra no mesmo grupo `compasso-pages-production` e não cancela upload em andamento. Não enfileirar um segundo disparo enquanto outro já espera: o GitHub mantém só uma execução pendente nesse grupo e descarta a anterior.
+
 O pipeline usa ações fixadas por SHA, Wrangler `4.152.0`, permissões GitHub mínimas e segredos apenas nos jobs de deploy. Publicações de produção são serializadas, sem cancelar upload em andamento. Evitar merges simultâneos durante a publicação.
 
 Acompanhar em GitHub → Actions → **Compasso CI e Pages**, no environment do repositório e em Cloudflare → Workers & Pages → compasso-dipaula → Deployments. O resumo registra URL, commit e ID. O último passo consulta o status Cloudflare e compara quatro arquivos servidos com o checkout, incluindo a configuração e o adaptador de dados. Uma falha nessa confirmação pode acontecer após o upload já ter publicado: conferir o Cloudflare antes de repetir.
 
-Produção permanece em https://compasso-dipaula.pages.dev. Para repetir um deploy com falha, usar **Re-run failed jobs** na execução do último commit da main. Não há gatilho manual para publicar uma branch em produção.
+Produção permanece em https://compasso-dipaula.pages.dev. Para repetir um deploy que falhou, usar **Re-run failed jobs** na execução do último commit da main. Se o merge não criou execução nenhuma, usar **Run workflow** na branch `main`, como descrito acima. O disparo manual não publica outra branch.
 
 ## Recuperação e limites
 
