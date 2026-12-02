@@ -1942,6 +1942,25 @@ function areaConsCard(){
    <div class="st-types" role="group" aria-label="Área">${cats.map(c=>`<button class="fchip area-chip" style="--ac-pill:${areaVar(c,'pill')};--ac-ink:${areaVar(c,'ink')};--ac-g:${areaVar(c,'graphic')}" aria-pressed="${c.id===sel.id}" data-act="cons-area" data-v="${esc(c.id)}">${catIcon(c,14)}<span class="fc-n" style="color:${catTone(c)}">${esc(c.name)}</span></button>`).join('')}</div>
    ${row('Hábitos',`${st.hn} ${st.hn===1?'hábito':'hábitos'}`,st.h)}${row('Tarefas',`${st.tn} com prazo no período`,st.t)}${row('Metas',`${st.gn} ${st.gn===1?'ativa':'ativas'}`,st.g)}</section>`;
 }
+/* Progresso › Áreas: o resumo de cada área e o lugar de cuidar dela — editar a área e ver, marcar e criar
+   as metas, hábitos e tarefas ligados a ela. Reusa os chips de área, as pílulas, taskRow e o check dos hábitos. */
+function vAreas(){
+  const cats=catList(),c=cats.find(x=>x.id===UI.areaSel)||cats[0],tk=today();
+  const chips=`<div class="st-types area-pick" role="group" aria-label="Área">${cats.map(x=>`<button class="fchip area-chip" style="--ac-pill:${areaVar(x,'pill')};--ac-ink:${areaVar(x,'ink')};--ac-g:${areaVar(x,'graphic')}" aria-pressed="${x.id===c.id}" data-act="area-pick" data-v="${esc(x.id)}">${catIcon(x,14)}<span class="fc-n" style="color:${catTone(x)}">${esc(x.name)}</span></button>`).join('')}<button class="fchip" data-act="area-new">${ic('plus')}Nova área</button></div>`;
+  const tasks=S.tasks.filter(x=>x.cat===c.id&&!x.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
+  const habits=activeHabits().filter(x=>x.cat===c.id),goals=S.goals.filter(g=>!g.done&&g.cat===c.id),st=areaConsStats(c),tone=areaVar(c,'ink');
+  const pct=v=>v==null?'–':Math.round(v*100)+'%';
+  const sec=(title,n,kind,label,body,empty)=>`<section class="dp-sec area-sec"><div class="dp-sec-h"><h3>${title}</h3>${n?`<span class="dp-badge">${n}</span>`:''}<button type="button" class="btn small area-add" data-act="area-add" data-kind="${kind}" data-c="${esc(c.id)}">${ic('plus')}${label}</button></div>${n?body:`<p class="muted small area-empty">${empty}</p>`}</section>`;
+  const goalRows=goals.map(g=>{const p=goalProg(g)||0;return `<div class="hb-goal"><div class="hb-gb"><div class="hb-gt"><button class="hb-gn" data-act="goal-edit" data-id="${g.id}">${tn(g.title)}</button><span class="hb-gp" style="color:${tone}">${Math.round(p*100)}%</span></div><span class="hb-bar" style="background:${areaVar(c,'pill')}"><i style="width:${p*100}%;background:${areaVar(c,'graphic')}"></i></span></div></div>`}).join('');
+  const habitRows=habits.map(x=>{const d=doneOn(x.id,tk),k=consistency(x);return `<div class="row" data-key="ah:${x.id}"><button class="check round" style="--accent:${hColor(x)};--accent-ink:var(--bg)" role="checkbox" aria-checked="${d}" aria-label="${esc(x.name)} hoje" data-act="habit-toggle" data-id="${x.id}" data-k="${tk}">${CHECK}</button><div class="main"><button class="t" data-act="habit-edit" data-id="${x.id}">${esc(x.name)}</button><div class="meta"><span class="muted small">${esc(habFreqLabel(x))} · ${pct(k)} em 30 dias</span></div></div></div>`}).join('');
+  return chips+`<section class="card area-card"><div class="area-h"><span class="area-pill" style="--ap:${areaVar(c,'pill')};--ai:${tone}">${lucide(areaIconOf(c))}</span><h2 style="color:${tone}">${esc(c.name)}</h2><button type="button" class="btn small" data-act="area-edit" data-id="${esc(c.id)}">${ic('edit')}Editar</button></div>
+   <div class="area-stats"><div><b>${tasks.length}</b><span>${tasks.length===1?'tarefa aberta':'tarefas abertas'}</span></div><div><b>${habits.length}</b><span>${habits.length===1?'hábito':'hábitos'}</span></div><div><b>${goals.length}</b><span>${goals.length===1?'meta ativa':'metas ativas'}</span></div></div>
+   <div class="area-cons-line">Consistência em 30 dias: hábitos <b style="color:${tone}">${pct(st.h)}</b> · tarefas <b style="color:${tone}">${pct(st.t)}</b> · metas <b style="color:${tone}">${pct(st.g)}</b></div>
+   ${sec('Metas',goals.length,'goal','Meta',`<div class="hb-goals area-goals">${goalRows}</div>`,'Nenhuma meta nesta área.')}
+   ${sec('Hábitos',habits.length,'habit','Hábito',`<div class="list">${habitRows}</div>`,'Nenhum hábito nesta área.')}
+   ${sec('Tarefas',tasks.length,'task','Tarefa',`<div class="list">${tasks.map(x=>taskRow(x,false)).join('')}</div>`,'Nenhuma tarefa aberta nesta área.')}
+  </section>`;
+}
 function chartCard(key,title,legend=false,note=''){
   const c=CH[key];const has=c.series.some(s=>s.values.some(v=>v>0));
   return `<section class="card"><div class="card-h"><h2>${title}</h2><span class="muted small">${note||'12 semanas'}</span></div>
@@ -2097,6 +2116,7 @@ function goalModal(g){
   const auto=!!g.id&&goalMode(g)==='auto';
   openModal(`<h2>${g.id?'Editar meta':'Nova meta'}</h2><form class="form" data-form="goal" data-id="${g.id||''}">
    <div class="field"><label for="f-title">Meta</label><input type="text" id="f-title" required value="${esc(g.title)}" placeholder="Ex.: Correr 200 km no ano"></div>
+   <div class="field"><label for="f-cat">Área</label><select id="f-cat">${catOptions(g.cat||catList()[0].id)}</select></div>
    ${auto?'<p class="muted small" style="margin:0">O progresso desta meta é calculado pelos hábitos e tarefas ligados a ela.</p>':`<div class="frow"><div class="field"><label for="f-current">Atual</label><input type="number" step="any" inputmode="decimal" id="f-current" value="${g.id?gCur(g):0}"></div>
    <div class="field"><label for="f-target">Alvo</label><input type="number" step="any" inputmode="decimal" id="f-target" value="${g.target??''}"></div>
    <div class="field"><label for="f-unit">Unidade</label><input type="text" id="f-unit" value="${esc(g.unit||'')}" placeholder="km, livros, R$"></div></div>`}
@@ -2507,7 +2527,7 @@ function vAgenda(){const s=UI.agSub||'cal',cur=s==='tarefas'?'tarefas':(UI.calMo
 A['ag-mode']=d=>{if(d.v==='tarefas'){UI.agSub='tarefas';quietRender();window.scrollTo(0,0);return}
   const was=UI.agSub;UI.agSub='cal';if((UI.calMode||'month')===d.v){if(was==='tarefas'){quietRender();window.scrollTo(0,0)}return}A['cal-mode']({mode:d.v})};
 function vProgresso(){const s=UI.prSub||'resumo';
-  return vhead('','Progresso')+subSeg('prSub',[['resumo','Resumo'],['habitos','Hábitos'],['treinos','Treinos']])+(s==='habitos'?demote(vHabitos()):s==='treinos'?demote(vTreinos()):goalsPanel()+vStats())}
+  return vhead('','Progresso')+subSeg('prSub',[['resumo','Resumo'],['habitos','Hábitos'],['treinos','Treinos'],['areas','Áreas']])+(s==='areas'?vAreas():s==='habitos'?demote(vHabitos()):s==='treinos'?demote(vTreinos()):goalsPanel()+vStats())}
 A.sub=d=>{UI[d.k]=d.v;quietRender();window.scrollTo(0,0)};
 A['add-menu']=()=>{const it=(act,icon,t,sub,date)=>`<button type="button" class="add-it" data-act="${act}"${date?` data-date="${UI.calSel}"`:''}><span class="add-ic">${lucide(icon,24)}</span><b>${t}</b><small>${sub}</small></button>`;
   openModal(`<div class="add-h"><h2>Adicionar</h2><button type="button" class="add-x" data-act="close" aria-label="Fechar">${ic('x')}</button></div><div class="add-grid">
@@ -2586,6 +2606,22 @@ function applyTheme(t){
 .hab-mv b{font-family:var(--f-num);font-size:17px;color:var(--ink)}
 .hab-mv span{display:block;font-size:11px}
 .hm-tap{cursor:pointer}
+/* Progresso › Áreas */
+.area-pick{margin:-4px -10px 12px}
+.area-h{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.area-h h2{flex:1;min-width:0;margin:0;font-size:24px;overflow-wrap:anywhere}
+.area-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.area-stats>div{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:16px;background:var(--fill)}
+.area-stats b{font-family:var(--f-num);font-size:22px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.area-stats span{font-size:11px;color:var(--ink-3)}
+.area-cons-line{margin:0 0 6px;font-size:13px;color:var(--ink-3)}
+.area-sec{margin-top:18px}
+.area-sec .dp-sec-h .area-add{margin-left:8px}
+.area-sec .dp-sec-h .dp-badge+.area-add{margin-left:8px}
+.area-sec .dp-sec-h h3{margin-right:auto}
+.area-sec .dp-badge{margin-left:0}
+.area-empty{margin:2px 0 0}
+.area-goals{gap:14px}
 /* Consistência por área */
 .area-cons .st-types{margin:0 -10px 6px}
 .area-cons .hb .lb small{display:block;font-size:11px;color:var(--ink-3);font-weight:500}

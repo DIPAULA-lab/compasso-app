@@ -92,7 +92,7 @@
 .fchip:not(.area-chip)[aria-pressed="true"] i.chip-ic{color:var(--bg)!important}
 .dp .it .src .chip-ic,.it .src .chip-ic{display:inline-flex;margin-right:1px}
 .it .src{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-/* chip de área selecionado: a cor da área (fundo suave, borda na cor gráfica, nome e ícone no tom da área), em toda tela */
-.fchip.area-chip[aria-pressed="true"],.st-types .fchip.area-chip[aria-pressed="true"]{background:var(--ac-pill);border-color:var(--ac-g);color:var(--ac-ink)}
+/* chip de área selecionado: a cor da área (fundo suave, sem contorno, nome e ícone no tom da área), em toda tela */
+.fchip.area-chip[aria-pressed="true"],.st-types .fchip.area-chip[aria-pressed="true"]{background:var(--ac-pill);border-color:var(--ac-pill);color:var(--ac-ink)}
 .st-types .fchip.area-chip[aria-pressed="true"] i.chip-ic,.fchip.area-chip[aria-pressed="true"] i.chip-ic{color:var(--ac-ink)!important}
 .fchip.area-chip[aria-pressed="true"] .n{color:var(--ac-ink);opacity:.75}

@@ -121,6 +121,15 @@ function saveCategory(){
 function settingsStash(){if($('#sheet form[data-form="settings"]'))readCatDraft()}
 A['category-new']=d=>{const from=d&&d.from==='settings'?'settings':'';if(from)settingsStash();categoryModal(null,from)};
 A['category-edit']=d=>{const c=catList().find(x=>x.id===d.id);if(!c)return;settingsStash();categoryModal(c,'settings')};
+// Progresso › Áreas: escolher, criar e editar a área; criar meta, hábito ou tarefa já nela
+A['area-pick']=d=>{UI.areaSel=d.v;quietRender();document.querySelector('.area-pick [aria-pressed="true"]')?.scrollIntoView({inline:'nearest',block:'nearest',behavior:motionOK()?'smooth':'auto'})};
+A['area-new']=()=>categoryModal(null,'');
+A['area-edit']=d=>{const c=catList().find(x=>x.id===d.id);if(c)categoryModal(c,'')};
+A['area-add']=d=>{
+ if(d.kind==='task')return taskModal(null,'',null,d.c);
+ if(d.kind==='habit')return habitModal({name:'',freq:'daily',target:3,goalId:'',cat:d.c});
+ if(d.kind==='goal')return goalModal({title:'',deadline:'',target:'',current:0,unit:'',notes:'',done:false,period:'none',mode:'manual',cat:d.c});
+};
 // Resumo › Consistência por área: troca a área mostrada
 A['cons-area']=d=>{UI.consArea=d.v;quietRender()};
 A['settings-back']=()=>{UI.catFrom='';renderSettings()};
