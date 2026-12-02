@@ -1115,12 +1115,12 @@ function applyInicio(){
   if(!p||S.habits.length)return;
   const areas=Array.isArray(p.areas)?p.areas:[],habitos=Array.isArray(p.habitos)?p.habitos:[];
   if(!habitos.length&&!areas.length)return;
-  const cats=S.cats.slice(),t=today(),now=new Date().toISOString();
+  const cats=S.cats.slice(),t=today(),now=new Date().toISOString(),n0=cats.length;
   // v2 traz a cor e o ícone escolhidos; o localStorage é entrada não confiável: só vale cor da paleta e ícone que existe,
-  // senão cai no balde (v1). Uma área que a conta já tem (mesmo nome) é reaproveitada como está.
-  const corDe=o=>AREA_IDS.includes(o.cor)?o.cor:(INICIO_COR[o.pal]||'azul');
-  const iconeDe=o=>(typeof o.icone==='string'&&Object.prototype.hasOwnProperty.call(LUCIDE,o.icone))?o.icone:(INICIO_ICONE[o.pal]||'layers');
-  const catNamed=(nome,o)=>{const name=String(nome||'Geral').slice(0,60);let c=cats.find(x=>String(x.name).toLowerCase()===name.toLowerCase());
+  // senão cai no balde (v1). Uma área que a conta já tem (mesmo nome, sem caixa nem acento) é reaproveitada como está.
+  const corDe=o=>AREA_IDS.includes(o.cor)?o.cor:(Object.hasOwn(INICIO_COR,o.pal)?INICIO_COR[o.pal]:'azul');
+  const iconeDe=o=>(typeof o.icone==='string'&&Object.prototype.hasOwnProperty.call(LUCIDE,o.icone))?o.icone:(Object.hasOwn(INICIO_ICONE,o.pal)?INICIO_ICONE[o.pal]:'layers');
+  const catNamed=(nome,o)=>{const name=String(nome||'Geral').slice(0,60);let c=cats.find(x=>normName(x.name)===normName(name));
     if(!c){c={id:uid(),name,c:corDe(o),icon:iconeDe(o)};cats.push(c)}return c.id};
   // áreas escolhidas na trilha viram categorias mesmo sem hábito
   areas.slice(0,50).forEach(a=>{if(a&&typeof a==='object'&&String(a.nome||'').trim())catNamed(a.nome,a)});
@@ -1139,8 +1139,10 @@ function applyInicio(){
     const time=/^([01]\d|2[0-3]):[0-5]\d$/.test(h.horario)?h.horario:notificationPrefs().habitTime;
     put('habits',uid(),{name,freq,rec,target:3,cat:catFor(h),autoW:'',c:7,goalId:'',goalW:1,goalTarget:null,archived:false,order:i,reminderEnabled:!!h.lembrete,reminderTime:time,createdAt:now});
   });
-  if(cats.length!==S.cats.length)putMeta('categories',{items:cats});
-  toast(habitos.length?'Seus hábitos da trilha de início foram criados.':'Suas áreas da trilha de início foram criadas.');
+  const criadas=cats.length-n0;
+  if(criadas)putMeta('categories',{items:cats});
+  if(habitos.length)toast('Seus hábitos da trilha de início foram criados.');
+  else if(criadas)toast('Suas áreas da trilha de início foram criadas.');
 }
 let inicioChecked=false;
 

@@ -182,7 +182,8 @@ button{cursor:pointer;touch-action:manipulation}
 .ah .lbl{margin-left:8px;font-size:14px;line-height:20px;white-space:nowrap}
 .ah .tools{position:absolute;right:0;top:0;display:flex;gap:6px}
 .pills{display:flex;flex-wrap:wrap;gap:7px 4.5px;align-items:center}
-.hp{height:28px;min-width:120px;padding:0 17px;border-radius:14px;background:var(--light);color:#fff;font-size:11px;font-weight:500;line-height:28px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:background-color var(--t,300ms) cubic-bezier(.2,.8,.2,1)}
+/* desmarcada: texto na cor da página. Branco sobre o graphic a 50% do fundo claro fica em 1,66:1–2,60:1. */
+.hp{height:28px;min-width:120px;padding:0 17px;border-radius:14px;background:var(--light);color:var(--ink);font-size:11px;font-weight:500;line-height:28px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:background-color var(--t,300ms) cubic-bezier(.2,.8,.2,1)}
 .hp.on{background:var(--ink-a);color:var(--on-a)}
 .hp.open{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink-a)}
 .add{width:24px;height:24px;border-radius:50%;background:var(--pill);color:var(--ink-a);position:relative;flex:none}

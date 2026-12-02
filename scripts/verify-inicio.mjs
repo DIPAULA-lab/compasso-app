@@ -1,0 +1,122 @@
+// Contraste das pílulas de hábito da trilha e os ajustes da revisão da trilha de início.
+// A pílula desmarcada usa o graphic misturado a 50% com o fundo e o texto na cor da página.
+// Aceite: pelo menos 3:1 nas 16 cores da paleta v4, no claro e no escuro.
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+
+const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
+const css=read('../public/inicio.css');
+const trail=read('../public/inicio.js');
+const areas=read('../public/compasso-areas.js');
+const ux=read('../public/compasso-ux.js');
+const html=read('../public/index.html');
+const NAMES=['vermelho','salmao','laranja','ambar','lima','oliva','verde','menta','turquesa','azul','indigo','violeta','lilas','ameixa','rosa','carmesim'];
+const LABEL={vermelho:'Vermelho',salmao:'Salmão',laranja:'Laranja',ambar:'Âmbar',lima:'Lima',oliva:'Oliva',verde:'Verde',menta:'Menta',turquesa:'Turquesa',azul:'Azul',indigo:'Índigo',violeta:'Violeta',lilas:'Lilás',ameixa:'Ameixa',rosa:'Rosa',carmesim:'Carmesim'};
+
+function blocks(source,re){
+  const out=[];
+  for(const m of source.matchAll(re)){
+    let i=source.indexOf('{',m.index),depth=0;
+    for(let j=i;j<source.length;j++){
+      if(source[j]==='{')depth++;
+      else if(source[j]==='}'){if(--depth===0){out.push(source.slice(i+1,j));break}}
+    }
+  }
+  return out;
+}
+function varsIn(source){
+  const out={};
+  for(const m of source.matchAll(/--([a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,8})/g))out[m[1]]=m[2].toLowerCase();
+  return out;
+}
+const light=varsIn(css.slice(0,css.indexOf('@media (prefers-color-scheme: dark)')));
+const scheme=Object.assign({},light,...blocks(css,/@media \(prefers-color-scheme: dark\)/g).map(varsIn));
+const forced=Object.assign({},light,...blocks(css,/:root\[data-theme="dark"\]/g).map(varsIn));
+for(const name of NAMES){
+  assert.equal(scheme[`area-${name}-graphic`],forced[`area-${name}-graphic`],name+' graphic claro/forçado');
+  assert.equal(scheme[`area-${name}-ink`],forced[`area-${name}-ink`],name+' ink');
+}
+assert.equal(scheme.bg,forced.bg);assert.equal(scheme.ink,forced.ink);assert.equal(scheme['on-a'],forced['on-a']);
+
+const hex=h=>{let s=h.slice(1);if(s.length===3)s=[...s].map(c=>c+c).join('');const n=parseInt(s,16);return[(n>>16)&255,(n>>8)&255,n&255]};
+const lin=c=>{const x=c/255;return x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4};
+const lum=([r,g,b])=>0.2126*lin(r)+0.7152*lin(g)+0.0722*lin(b);
+const ratio=(a,b)=>{const [hi,lo]=lum(a)>lum(b)?[lum(a),lum(b)]:[lum(b),lum(a)];return (hi+0.05)/(lo+0.05)};
+const mix=(a,b,p)=>a.map((v,i)=>v*p+b[i]*(1-p));
+const mixes=[...trail.matchAll(/color-mix\(in srgb,var\(--area-\$\{[^}]+\}-graphic\) (\d+)%,var\(--bg\)\)/g)].map(m=>+m[1]);
+assert.deepEqual(mixes,[50,50],'a pílula desmarcada mistura o graphic a 50% com o fundo');
+const hp=css.match(/\.hp\{([^}]*)\}/)[1];
+assert.equal(hp.match(/color:([^;]+)/)[1].trim(),'var(--ink)','texto da pílula desmarcada segue a cor da página');
+const on=css.match(/\.hp\.on\{([^}]*)\}/)[1];
+assert.equal(on.match(/color:([^;]+)/)[1].trim(),'var(--on-a)');
+assert.match(on,/background:var\(--ink-a\)/);
+
+const rows=[];
+for(const [theme,tok] of [['claro',light],['escuro',forced]]){
+  for(const name of NAMES){
+    const bg=mix(hex(tok[`area-${name}-graphic`]),hex(tok.bg),0.5);
+    const fg=hex(tok.ink);
+    const marked=ratio(hex(tok['on-a']),hex(tok[`area-${name}-ink`]));
+    const open=ratio(fg,bg);
+    rows.push({theme,name,open,marked});
+    assert.ok(open>=3,`${LABEL[name]} ${theme} desmarcada ${open.toFixed(2)}:1`);
+    assert.ok(marked>=3,`${LABEL[name]} ${theme} marcada ${marked.toFixed(2)}:1`);
+  }
+}
+const fmt=n=>n.toFixed(2).replace('.',',');
+console.log('Pílula desmarcada (texto sobre graphic 50% + fundo), razão de contraste:');
+console.log('cor'.padEnd(12)+'claro'.padStart(8)+'escuro'.padStart(8));
+for(const name of NAMES){
+  const a=rows.find(r=>r.theme==='claro'&&r.name===name).open;
+  const b=rows.find(r=>r.theme==='escuro'&&r.name===name).open;
+  console.log(LABEL[name].padEnd(12)+fmt(a).padStart(8)+fmt(b).padStart(8));
+}
+const min=theme=>Math.min(...rows.filter(r=>r.theme===theme).map(r=>r.open));
+console.log('mínimo'.padEnd(12)+fmt(min('claro')).padStart(8)+fmt(min('escuro')).padStart(8));
+console.log('Marcada (on-a sobre ink): mínimo claro '+fmt(Math.min(...rows.filter(r=>r.theme==='claro').map(r=>r.marked)))+' · escuro '+fmt(Math.min(...rows.filter(r=>r.theme==='escuro').map(r=>r.marked))));
+
+const normDef=[...areas.matchAll(/const normName=/g)];
+assert.equal(normDef.length,1,'uma só definição de normName');
+assert.equal([...trail.matchAll(/const normName=/g)].length,0,'a trilha não copia a função');
+assert.equal([...ux.matchAll(/const normName=/g)].length,0);
+assert.match(trail,/normName\(a\.name\)===normName\(name\)/);
+assert.match(ux,/normName\(category\.name\)===normName\(name\)/);
+assert.doesNotMatch(ux,/normalize\('NFC'\)/);
+const hint=trail.slice(trail.indexOf('function sheetHint'),trail.indexOf('function closeSheet'));
+assert.match(hint,/setAttribute\('aria-invalid','true'\)/);
+assert.match(hint,/removeAttribute\('aria-invalid'\)/);
+
+const apply=html.slice(html.indexOf('function applyInicio()'),html.indexOf('let inicioChecked'));
+assert.match(apply,/Object\.hasOwn\(INICIO_COR,o\.pal\)\?INICIO_COR\[o\.pal\]/);
+assert.match(apply,/Object\.hasOwn\(INICIO_ICONE,o\.pal\)\?INICIO_ICONE\[o\.pal\]/);
+assert.match(apply,/normName\(x\.name\)===normName\(name\)/);
+assert.match(apply,/else if\(criadas\)toast\('Suas áreas da trilha de início foram criadas\.'\)/);
+const normLine=areas.slice(areas.indexOf('const normName='),areas.indexOf('const AREA_BY_COLOR'));
+const prelude=html.slice(html.indexOf('const AREA_COLORS='),html.indexOf('const AREA_OLD'));
+const maps=html.slice(html.indexOf('const INICIO_COR='),html.indexOf('function applyInicio()'));
+const src=normLine+prelude+maps+apply;
+function run(payload,cats,habits=[]){
+  const messages=[],meta=[],puts=[];let n=0;
+  const S={cats:cats.map(c=>({...c})),habits:[...habits]};
+  const localStorage={data:{'compasso:inicio:escolhas':JSON.stringify(payload)},getItem(k){return this.data[k]??null},removeItem(k){delete this.data[k]},setItem(k,v){this.data[k]=String(v)}};
+  vm.runInNewContext(src+'\napplyInicio()',{S,localStorage,LUCIDE:{wallet:1,layers:1,book:1,'heart-pulse':1,user:1,briefcase:1,house:1,football:1},today:()=>'2026-12-02',uid:()=>'c'+(++n),put:(col,id,data)=>puts.push({col,id,data}),putMeta:(name,data)=>meta.push(data.items),toast:msg=>messages.push(msg)});
+  return {messages,meta,puts,gone:localStorage.data['compasso:inicio:escolhas']};
+}
+const none=run({v:2,areas:[{nome:'Saude',pal:'saude'}],habitos:[]},[{id:'1',name:'Saúde',c:'azul'}]);
+assert.deepEqual(none.messages,[]);assert.deepEqual(none.meta,[]);assert.equal(none.gone,undefined);
+const created=run({v:2,areas:[{nome:'Casa',pal:'casa'},{nome:'  MINHA   SAÚDE ',pal:'saude'}],habitos:[]},[{id:'1',name:'Minha Saúde'}]);
+assert.deepEqual(created.messages,['Suas áreas da trilha de início foram criadas.']);
+assert.equal(created.meta.length,1);assert.equal(created.meta[0].length,2);assert.equal(created.meta[0][1].name,'Casa');assert.equal(created.meta[0][1].c,'vermelho');
+const bad=run({v:2,areas:[{nome:'X',pal:'constructor'},{nome:'Y',pal:'__proto__'},{nome:'Z',pal:'toString'}],habitos:[]},[]);
+assert.deepEqual(bad.meta[0].map(c=>c.c),['azul','azul','azul']);
+assert.deepEqual(bad.meta[0].map(c=>c.icon),['layers','layers','layers']);
+const own=run({v:2,areas:[{nome:'Fin',pal:'fin',cor:'lima',icone:'book'}],habitos:[]},[]);
+assert.equal(own.meta[0][0].c,'lima');assert.equal(own.meta[0][0].icon,'book');
+const habits=run({v:2,areas:[{nome:'Saúde',pal:'saude'}],habitos:[{nome:'Água',area:'Saúde',horario:'09:00',pal:'saude'}]},[{id:'1',name:'Saúde',c:'azul'}]);
+assert.deepEqual(habits.messages,['Seus hábitos da trilha de início foram criados.']);
+assert.deepEqual(habits.meta,[]);assert.equal(habits.puts[0].data.cat,'1');
+const both=run({v:2,areas:[],habitos:[{nome:'Água',area:'Casa Nova',pal:'casa',horario:'09:00'}]},[]);
+assert.deepEqual(both.messages,['Seus hábitos da trilha de início foram criados.']);
+assert.equal(both.meta[0][0].c,'vermelho');assert.equal(both.puts.length,1);
+console.log('OK: contraste ≥ 3:1, normName compartilhada, paleta própria, aria-invalid e toast só quando cria área.');

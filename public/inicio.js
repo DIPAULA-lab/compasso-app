@@ -1118,8 +1118,6 @@ function demo(){
    busca e grupos (AREA_CATALOG, lucideSearch de compasso-areas.js). Fica fora do #stage, em px reais. */
 window.areaColorId=c=>String(c&&c.c||'');
 const AREA_COLORS=[['vermelho','Vermelho'],['salmao','Salmão'],['laranja','Laranja'],['ambar','Âmbar'],['lima','Lima'],['oliva','Oliva'],['verde','Verde'],['menta','Menta'],['turquesa','Turquesa'],['azul','Azul'],['indigo','Índigo'],['violeta','Violeta'],['lilas','Lilás'],['ameixa','Ameixa'],['rosa','Rosa'],['carmesim','Carmesim']];
-// duplicado sem diferenciar caixa nem acento ("MINHA SAUDE" = "Minha Saúde"), como pedem os critérios de aceite
-const normName=v=>String(v).trim().replace(/\s+/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
 const cleanName=v=>String(v).trim().replace(/\s+/g,' ').slice(0,28);
 const suggestIcon=name=>{const n=cleanName(name);if(n&&typeof areaIconOf==='function'){const i=areaIconOf({name:n});if(i&&i!=='layers')return i}return PAL[palFor(n)].icon};
 const AM=$('#amodal'),AS=$('#asheet');let ash=null;
@@ -1154,7 +1152,7 @@ function paintSheet(icons){
   else box.querySelectorAll('[data-ic]').forEach(b=>{const on=b.dataset.ic===ash.icon;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
   $('#asave').setAttribute('aria-disabled',String(!cleanName($('#an').value)));
 }
-function sheetHint(t){const n=$('#an'),h=$('#an-hint');h.textContent=t;if(t)shake(n);else n.removeAttribute('aria-invalid')}
+function sheetHint(t){const n=$('#an'),h=$('#an-hint');h.textContent=t;if(t){n.setAttribute('aria-invalid','true');shake(n)}else n.removeAttribute('aria-invalid')}
 function closeSheet(){
   if(AM.hidden||!ash)return;const from=ash.from;ash=null;
   const done=()=>{AM.hidden=true;AM.classList.remove('closing');AS.innerHTML='';stage.inert=false;document.body.style.overflow='';
