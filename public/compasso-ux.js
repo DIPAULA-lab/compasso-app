@@ -97,7 +97,7 @@ A['cat-icon']=d=>{compassoCatIconPicked=true;compassoCatIconTouched=true;categor
 function saveCategory(){
  const input=$('#f-category-name'),name=input.value.trim(),id=$('#sheet form[data-form="category"]')?.dataset.id||'';
  const existing=catList();
- const duplicate=existing.some(category=>category.id!==id&&category.name.trim().normalize('NFC').toLocaleLowerCase('pt-BR')===name.normalize('NFC').toLocaleLowerCase('pt-BR'));
+ const duplicate=existing.some(category=>category.id!==id&&normName(category.name)===normName(name));
  input.setCustomValidity(!name?'Informe o nome da área.':duplicate?'Já existe uma área com esse nome.':'');
  if(!input.reportValidity())return false;
  const color=fv('f-category-color');
