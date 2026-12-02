@@ -112,10 +112,10 @@
   --area-carmesim-ink:#D6003D; --area-carmesim-graphic:#D6003D; --area-carmesim-pill:#FDCAD0;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-    --area-vermelho-ink:#FF613D; --area-vermelho-graphic:#FF613D; --area-vermelho-pill:#4A241B;
+    --area-vermelho-ink:#FF453A; --area-vermelho-graphic:#FF453A; --area-vermelho-pill:#4A1A18;
     --area-salmao-ink:#FD587A; --area-salmao-graphic:#FD587A; --area-salmao-pill:#581323;
-    --area-laranja-ink:#DC7E00; --area-laranja-graphic:#DC7E00; --area-laranja-pill:#3D2B1A;
-    --area-ambar-ink:#D4BA43; --area-ambar-graphic:#D4BA43; --area-ambar-pill:#382E00;
+    --area-laranja-ink:#FF9F0A; --area-laranja-graphic:#FF9F0A; --area-laranja-pill:#3D2B1A;
+    --area-ambar-ink:#FFD60A; --area-ambar-graphic:#FFD60A; --area-ambar-pill:#382E00;
     --area-lima-ink:#C4D016; --area-lima-graphic:#C4D016; --area-lima-pill:#2B2E06;
     --area-oliva-ink:#60AC0E; --area-oliva-graphic:#60AC0E; --area-oliva-pill:#1B3306;
     --area-verde-ink:#31AA63; --area-verde-graphic:#31AA63; --area-verde-pill:#1E3324;
@@ -127,13 +127,13 @@
     --area-lilas-ink:#D5A7FE; --area-lilas-graphic:#D5A7FE; --area-lilas-pill:#3E1E56;
     --area-ameixa-ink:#C94FD5; --area-ameixa-graphic:#C94FD5; --area-ameixa-pill:#481A4C;
     --area-rosa-ink:#F44DAB; --area-rosa-graphic:#F44DAB; --area-rosa-pill:#531437;
-    --area-carmesim-ink:#FF9BA8; --area-carmesim-graphic:#FF9BA8; --area-carmesim-pill:#46252A;
+    --area-carmesim-ink:#FF375F; --area-carmesim-graphic:#FF375F; --area-carmesim-pill:#4A1726;
 }}
 :root[data-theme="dark"]{
-  --area-vermelho-ink:#FF613D; --area-vermelho-graphic:#FF613D; --area-vermelho-pill:#4A241B;
+  --area-vermelho-ink:#FF453A; --area-vermelho-graphic:#FF453A; --area-vermelho-pill:#4A1A18;
   --area-salmao-ink:#FD587A; --area-salmao-graphic:#FD587A; --area-salmao-pill:#581323;
-  --area-laranja-ink:#DC7E00; --area-laranja-graphic:#DC7E00; --area-laranja-pill:#3D2B1A;
-  --area-ambar-ink:#D4BA43; --area-ambar-graphic:#D4BA43; --area-ambar-pill:#382E00;
+  --area-laranja-ink:#FF9F0A; --area-laranja-graphic:#FF9F0A; --area-laranja-pill:#3D2B1A;
+  --area-ambar-ink:#FFD60A; --area-ambar-graphic:#FFD60A; --area-ambar-pill:#382E00;
   --area-lima-ink:#C4D016; --area-lima-graphic:#C4D016; --area-lima-pill:#2B2E06;
   --area-oliva-ink:#60AC0E; --area-oliva-graphic:#60AC0E; --area-oliva-pill:#1B3306;
   --area-verde-ink:#31AA63; --area-verde-graphic:#31AA63; --area-verde-pill:#1E3324;
@@ -145,7 +145,7 @@
   --area-lilas-ink:#D5A7FE; --area-lilas-graphic:#D5A7FE; --area-lilas-pill:#3E1E56;
   --area-ameixa-ink:#C94FD5; --area-ameixa-graphic:#C94FD5; --area-ameixa-pill:#481A4C;
   --area-rosa-ink:#F44DAB; --area-rosa-graphic:#F44DAB; --area-rosa-pill:#531437;
-  --area-carmesim-ink:#FF9BA8; --area-carmesim-graphic:#FF9BA8; --area-carmesim-pill:#46252A;
+  --area-carmesim-ink:#FF375F; --area-carmesim-graphic:#FF375F; --area-carmesim-pill:#4A1726;
 }
 /* Each area tints its own screen */
 [data-area="habitos"]{--accent:var(--hab);--accent-ink:var(--on-hab);--accent-soft:color-mix(in srgb,var(--hab) 16%,transparent)}
@@ -1112,12 +1112,21 @@ const INICIO_COR={fin:'verde',saude:'azul',vida:'carmesim',trab:'ambar',casa:'ve
 const INICIO_ICONE={fin:'wallet',saude:'heart-pulse',vida:'user',trab:'briefcase',casa:'house',estudo:'book',lazer:'football'};
 function applyInicio(){
   let p=null;try{p=JSON.parse(localStorage.getItem('compasso:inicio:escolhas')||'null');localStorage.removeItem('compasso:inicio:escolhas')}catch{}
-  if(!p||!Array.isArray(p.habitos)||!p.habitos.length||S.habits.length)return;
+  if(!p||S.habits.length)return;
+  const areas=Array.isArray(p.areas)?p.areas:[],habitos=Array.isArray(p.habitos)?p.habitos:[];
+  if(!habitos.length&&!areas.length)return;
   const cats=S.cats.slice(),t=today(),now=new Date().toISOString();
-  const catFor=h=>{const name=String(h.area||'Geral').slice(0,60);let c=cats.find(x=>String(x.name).toLowerCase()===name.toLowerCase());
-    if(!c){c={id:uid(),name,c:INICIO_COR[h.pal]||'azul',icon:INICIO_ICONE[h.pal]||'layers'};cats.push(c)}return c.id};
+  // v2 traz a cor e o ícone escolhidos; o localStorage é entrada não confiável: só vale cor da paleta e ícone que existe,
+  // senão cai no balde (v1). Uma área que a conta já tem (mesmo nome) é reaproveitada como está.
+  const corDe=o=>AREA_IDS.includes(o.cor)?o.cor:(INICIO_COR[o.pal]||'azul');
+  const iconeDe=o=>(typeof o.icone==='string'&&Object.prototype.hasOwnProperty.call(LUCIDE,o.icone))?o.icone:(INICIO_ICONE[o.pal]||'layers');
+  const catNamed=(nome,o)=>{const name=String(nome||'Geral').slice(0,60);let c=cats.find(x=>String(x.name).toLowerCase()===name.toLowerCase());
+    if(!c){c={id:uid(),name,c:corDe(o),icon:iconeDe(o)};cats.push(c)}return c.id};
+  // áreas escolhidas na trilha viram categorias mesmo sem hábito
+  areas.slice(0,50).forEach(a=>{if(a&&typeof a==='object'&&String(a.nome||'').trim())catNamed(a.nome,a)});
+  const catFor=h=>catNamed(h.area,h);
   const days=a=>(Array.isArray(a)?a:[]).map(Number).filter(d=>Number.isInteger(d));
-  p.habitos.slice(0,50).forEach((h,i)=>{
+  habitos.slice(0,50).forEach((h,i)=>{
     const name=String(h.nome||'').trim().slice(0,120);if(!name)return;
     let freq='daily',rec=null;const wd=days(h.dias).filter(d=>d>=0&&d<7);
     if(h.freq==='weekly'&&wd.length&&wd.length<7){freq='sched';rec={freq:'weekly',every:1,days:[...new Set(wd)].sort((a,b)=>a-b),start:t,until:''}}
@@ -1131,7 +1140,7 @@ function applyInicio(){
     put('habits',uid(),{name,freq,rec,target:3,cat:catFor(h),autoW:'',c:7,goalId:'',goalW:1,goalTarget:null,archived:false,order:i,reminderEnabled:!!h.lembrete,reminderTime:time,createdAt:now});
   });
   if(cats.length!==S.cats.length)putMeta('categories',{items:cats});
-  toast('Seus hábitos da trilha de início foram criados.');
+  toast(habitos.length?'Seus hábitos da trilha de início foram criados.':'Suas áreas da trilha de início foram criadas.');
 }
 let inicioChecked=false;
 
@@ -1251,7 +1260,7 @@ function dueTag(x,opt={}){
 }
 const PRIO={1:'Alta',2:'Média',3:'Baixa'};
 function taskRow(x,showCategory=true){
-  const meta=`${showCategory?catChip(x.cat):''}${dueBtn(x)}${x.prio&&x.prio!=2?`<span class="prio p${x.prio}"${x.prio==1?` style="color:${areaVar(catOf(x.cat).c,'tone')}"`:''}>${x.prio==1?'▲ Alta':'▽ Baixa'}</span>`:''}${hasRec(x.rec)?`<span class="tag rec">↻ ${esc(recLabel(x.rec))}</span>`:''}${goalOf(x.goalId)?`<span class="tag goal">◎ ${esc(goalOf(x.goalId).title)}</span>`:''}${x.notes?'<span class="muted small">· nota</span>':''}`;
+  const meta=`${showCategory?catChip(x.cat):''}${dueBtn(x)}${x.prio&&x.prio!=2?`<span class="prio p${x.prio}"${x.prio==1?` style="color:${areaVar(catOf(x.cat).c,'tone')}"`:''}>${x.prio==1?'▲ Alta':'▽ Baixa'}</span>`:''}${hasRec(x.rec)?`<span class="tag rec">↻ ${esc(recLabel(x.rec))}</span>`:''}${goalOf(x.goalId)?`<span class="tag goal"><span style="color:${catTone(catOf(x.cat))}">◎</span> ${esc(goalOf(x.goalId).title)}</span>`:''}${x.notes?'<span class="muted small">· nota</span>':''}`;
   return `<div class="row ${x.done?'done':''}" data-key="t:${x.id}">
     <button class="check" role="checkbox" aria-checked="${!!x.done}" aria-label="Concluir ${esc(x.title)}" data-act="task-toggle" data-id="${x.id}">${CHECK}</button>
     <div class="main"><button class="t" data-act="task-edit" data-id="${x.id}">${esc(x.title)}</button>
@@ -1600,7 +1609,7 @@ function tasksByCat(open){
     const items=[...gr.items].sort(sorter);const late=items.filter(x=>x.due&&x.due<t).length;
     return `<div class="cg" data-key="cg:${gr.cat.id}" style="--gc:${cv(gr.cat.c)}"><div class="cg-h"><i></i>${esc(gr.cat.name)}<span class="mono">${items.length} aberta${items.length>1?'s':''}${late?` · <b style="color:var(--ink);font-weight:600">${late} atrasada${late>1?'s':''}</b>`:''}</span></div>
       <div class="list">${items.slice(0,5).map(x=>`<div class="row compact" data-key="t:${x.id}"><button class="check" role="checkbox" aria-checked="false" aria-label="Concluir ${esc(x.title)}" data-act="task-toggle" data-id="${x.id}">${CHECK}</button>
-        <div class="main"><button class="t" data-act="task-edit" data-id="${x.id}">${esc(x.title)}</button></div>${goalOf(x.goalId)?`<span class="goalic" title="Meta: ${esc(goalOf(x.goalId).title)}">◎</span>`:''}${hasRec(x.rec)?`<span class="recic" title="${esc(recLabel(x.rec))}">↻</span>`:''}${x.prio==1?'<span class="prio p1" title="Prioridade alta">▲</span>':''}${dueTag(x)}</div>`).join('')}</div>
+        <div class="main"><button class="t" data-act="task-edit" data-id="${x.id}">${esc(x.title)}</button></div>${goalOf(x.goalId)?`<span class="goalic" style="color:${catTone(catOf(x.cat))}" title="Meta: ${esc(goalOf(x.goalId).title)}">◎</span>`:''}${hasRec(x.rec)?`<span class="recic" title="${esc(recLabel(x.rec))}">↻</span>`:''}${x.prio==1?'<span class="prio p1" title="Prioridade alta">▲</span>':''}${dueTag(x)}</div>`).join('')}</div>
       ${items.length>5?`<button class="btn ghost small" data-act="task-go" data-c="${gr.cat.id}">+${items.length-5} em ${esc(gr.cat.name)}</button>`:''}</div>`}).join('');
   return h+`</section>`;
 }
@@ -2091,7 +2100,8 @@ function taskModal(x,date,goalId,categoryId){
    ${rangeFields('f-due',x.startDate||x.due,x.startDate?x.due:'')}
    <details class="more-opts" ${x.dueTime||x.goalId||hasRec(x.rec)||x.notes?'open':''}><summary>Mais opções <span>horário, lembrete, repetição e notas</span></summary><div class="more-body">
    <div class="frow"><div class="field"><label for="f-due-time">Horário do prazo (opcional)</label><input type="time" id="f-due-time" value="${esc(x.dueTime||'')}"><span class="muted small">Sem horário: ${esc(notificationPrefs().taskTime)}.</span></div><label class="chip"><input type="checkbox" id="f-remind" ${x.reminderEnabled!==false?'checked':''}> Lembrar desta tarefa</label></div>
-   <input type="hidden" id="f-goal" value="${esc(x.goalId||'')}"><input type="hidden" id="f-gw" value="${x.goalW||1}">
+   <div class="frow"><div class="field"><label for="f-goal">Faz parte da meta</label><select id="f-goal">${goalOptions(x.goalId)}</select></div>
+   <div class="field" data-needgoal><label for="f-gw">Peso na meta</label><select id="f-gw">${weightOptions(x.goalW)}</select></div></div>
    ${recFields('tr',x.rec,{hideStart:true,label:'Repetir tarefa'})}
    <p class="muted small" style="margin:0" data-show-note>Tarefas recorrentes: ao concluir, a próxima ocorrência é criada com o novo prazo.</p>
    <div class="field"><label for="f-notes">Notas</label><textarea id="f-notes">${esc(x.notes||'')}</textarea></div></div></details>${foot('task-del',x.id)}</form>`);
@@ -2119,7 +2129,10 @@ function habitModal(x){
    <div class="field"><label for="f-autow">Marcar com treino</label><select id="f-autow">${AUTOW.map(([v,l])=>`<option value="${v}" ${(x.autoW||'')===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
    <p class="muted small" style="margin:0">Um treino no dia marca o hábito.</p>
    <div class="frow"><label class="chip"><input type="checkbox" id="f-remind" ${x.reminderEnabled!==false?'checked':''}> Lembrar deste hábito</label><div class="field"><label for="f-remind-time">Horário do lembrete</label><input type="time" id="f-remind-time" value="${esc(x.reminderTime||notificationPrefs().habitTime)}"></div></div>
-   <input type="hidden" id="f-goal" value="${esc(x.goalId||'')}"><input type="hidden" id="f-gw" value="${x.goalW||1}"><input type="hidden" id="f-gtarget" value="${x.goalTarget||''}">
+   <div class="frow"><div class="field"><label for="f-goal">Faz parte da meta</label><select id="f-goal">${goalOptions(x.goalId)}</select></div>
+   <div class="field" data-needgoal><label for="f-gw">Peso na meta</label><select id="f-gw">${weightOptions(x.goalW)}</select></div>
+   <div class="field" data-needgoal><label for="f-gtarget">Execuções para 100%</label><input type="number" min="1" id="f-gtarget" value="${x.goalTarget||''}" placeholder="automático"></div></div>
+   <p class="muted small" style="margin:0" data-needgoal id="f-gtarget-hint"></p>
    ${x.id?`<label class="chip" style="font-size:13px"><input type="checkbox" id="f-arch" ${x.archived?'checked':''}> Arquivado (some das listas, mantém o histórico)</label>`:''}
    ${foot('habit-del',x.id)}</form>`);
 }
@@ -2711,6 +2724,12 @@ function applyTheme(t){
 .sheet .more-opts .more-body{margin-top:16px}
 .sheet .more-opts summary{flex-wrap:wrap;row-gap:2px}
 .sheet .more-opts summary span{flex-basis:100%;padding-left:15px;font-weight:500}
+/* dentro de "Mais opções" (fundo cinza) os seletores de área e de meta ficam brancos, como os outros campos */
+.sheet .more-opts .area-select,.sheet .more-opts .area-menu{background:var(--surface)}
+.sheet .area-menu .fchip:not(.area-chip):not([aria-pressed="true"]){background:var(--surface)}
+.sheet .more-opts .area-menu .fchip:not([aria-pressed="true"]){background:var(--fill);border-color:transparent}
+/* "Nenhuma" selecionada: preenchida em ink, texto no fundo (antes ficava um chip vazio) */
+.sheet .q-areas .fchip:not(.area-chip)[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .sheet .more-opts input[type=text],.sheet .more-opts input[type=number],.sheet .more-opts input[type=date],.sheet .more-opts input[type=time],.sheet .more-opts select,.sheet .more-opts textarea{background:var(--surface)}
 .sheet-foot{margin-top:24px}
 .sheet-foot [data-act="close"]{display:none}

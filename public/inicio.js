@@ -35,6 +35,7 @@ const easeInOut=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
    A trilha desenha as 7 áreas atuais e os controles. AREA_ICONES guarda as outras 49
    no mesmo formato, sem mostrá-las. As cores vêm dos tokens da paleta v4 (inicio.css). */
 const IC={
+  'x':'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   'wallet':'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />',
   'heart-pulse':'<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" />',
   'user':'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />',
@@ -96,7 +97,7 @@ const IC={
   'chevron-left':'<path d="m15 18-6-6 6-6" />',
   'chevron-right':'<path d="m9 18 6-6-6-6" />',
 };
-const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||(typeof LUCIDE!=='undefined'&&LUCIDE[n])||''}</svg>`;
 const AREA_ICONES={
   'financas':'wallet',
   'saude':'heart-pulse',
@@ -186,7 +187,14 @@ const st={areas:BASE.map(a=>({...a})),sel:new Set(),habits:[],cur:null,wstep:0,s
 let uidN=0;const uid=p=>p+(++uidN);
 const areaOf=id=>st.areas.find(a=>a.id===id);
 const habit=id=>st.habits.find(h=>h.id===id);
-const palOf=a=>PAL[a.pal];
+// cada área tem cor (id da paleta v4) e ícone (nome Lucide) próprios; sem escolha, valem os do balde (pal)
+const areaColor=a=>a.color||PAL[a.pal].area;
+const areaIcon=a=>a.icon||PAL[a.pal].icon;
+function palOf(a){
+  const c=areaColor(a);
+  return{icon:areaIcon(a),area:c,pill:`var(--area-${c}-pill)`,ink:`var(--area-${c}-ink)`,inkIcon:`var(--area-${c}-ink)`,
+    light:`color-mix(in srgb,var(--area-${c}-graphic) 50%,var(--bg))`};
+}
 const iconInk=p=>p.inkIcon||p.ink;
 const vars=a=>{const p=palOf(a);return `--pill:${p.pill};--ink-a:${p.ink};--ink-icon:${iconInk(p)};--light:${p.light}`};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -388,8 +396,10 @@ function popIn(el,delay=0,from=.4){
 }
 // toque: afunda já no aperto e volta com a mola ao soltar
 stage.addEventListener('pointerdown',e=>{
-  const b=e.target.closest('.cta,.acard,.hp,.add,.fq button,.days button,.mdays button,.months button,.radio,.time,.acc-btn,.ipill.plus');
+  let b=e.target.closest('.cta,.acard,.aedit,.hp,.add,.fq button,.days button,.mdays button,.months button,.radio,.time,.acc-btn,.ipill.plus');
   if(!b||b.getAttribute('aria-disabled')==='true'||calm())return;
+  // cartão de área: afunda o cartão junto com o lápis (o .arow inteiro), para os dois se moverem juntos
+  if(b.matches('.acard')&&b.parentElement.matches('.arow'))b=b.parentElement;
   b._press?.cancel();
   b._press=anim(b,[{transform:'scale(1)'},{transform:'scale(.95)'}],{duration:T.tap,easing:EZ.standard,fill:'forwards'});
   const up=()=>{removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
@@ -529,10 +539,11 @@ SCR.w.addEventListener('click',()=>{if(st.cur!=='w'||st.wstep>=5)return;const id
 /* ---------- Áreas ---------- */
 function areaCard(a){
   const p=palOf(a),on=st.sel.has(a.id);
-  return `<button type="button" class="acard${on?' sel':''}" data-area="${a.id}" aria-pressed="${on}" style="${vars(a)}"><span class="ipill" style="background:${p.pill};color:${iconInk(p)}">${icon(p.icon)}</span><span class="lbl">${esc(a.name)}</span></button>`;
+  return `<div class="arow" data-row="${a.id}" style="${vars(a)}"><button type="button" class="acard${on?' sel':''}" data-area="${a.id}" aria-pressed="${on}" style="${vars(a)}"><span class="ipill" style="background:${p.pill};color:${iconInk(p)}">${icon(p.icon)}</span><span class="lbl">${esc(a.name)}</span></button><button type="button" class="aedit" data-edit-area="${a.id}" aria-label="Editar ${esc(a.name)}">${icon('pencil')}</button></div>`;
 }
 function renderAreas(){$('#areas').innerHTML=st.areas.map(areaCard).join('')}
 $('#areas').addEventListener('click',e=>{
+  const ed=e.target.closest('.aedit');if(ed){areaSheet({edit:areaOf(ed.dataset.editArea),from:ed});return}
   const b=e.target.closest('.acard');if(!b)return;
   const id=b.dataset.area,on=!st.sel.has(id);
   on?st.sel.add(id):st.sel.delete(id);
@@ -541,14 +552,8 @@ $('#areas').addEventListener('click',e=>{
   chrome('a');
 });
 $('#outra').addEventListener('submit',e=>{
-  e.preventDefault();const inp=$('#outra-in'),name=inp.value.trim();
-  if(!name){inp.focus();return}
-  if(st.areas.some(a=>a.name.toLowerCase()===name.toLowerCase())){inp.value='';return}
-  const a={id:uid('a'),name,pal:palFor(name),custom:true};st.areas.push(a);st.sel.add(a.id);habitsFor(a.id);
-  $('#areas').insertAdjacentHTML('beforeend',areaCard(a));
-  popIn($('#areas').lastElementChild,0,.85);
-  inp.value='';chrome('a');
-  const sc=$('#a-scroll');sc.scrollTo({top:sc.scrollHeight,behavior:calm()?'auto':'smooth'});
+  e.preventDefault();const inp=$('#outra-in');
+  areaSheet({name:inp.value.trim().replace(/\s+/g,' ').slice(0,28),from:e.submitter||$('#outra .plus')});
 });
 
 /* ---------- Hábitos: criar, marcar e editar nomes ---------- */
@@ -1034,7 +1039,8 @@ skip.addEventListener('click',()=>go('f'));
    só se a conta ainda não tiver hábitos. */
 const KEEP='compasso:inicio:escolhas',DONE='compasso:inicio:feito';
 const store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
-const escolhas=()=>({v:1,habitos:chosen().map(h=>{const a=areaOf(h.area);return{nome:h.name,area:a.name,pal:a.pal,freq:h.freq,
+const escolhas=()=>({v:2,areas:orderedSel().map(a=>({nome:a.name,cor:palOf(a).area,icone:palOf(a).icon,pal:a.pal})),
+  habitos:chosen().map(h=>{const a=areaOf(h.area);return{nome:h.name,area:a.name,pal:a.pal,cor:palOf(a).area,icone:palOf(a).icon,freq:h.freq,
   dias:[...h.days].sort((x,y)=>x-y),diasMes:[...h.mdays].sort((x,y)=>x-y),meses:[...h.months].sort((x,y)=>x-y),horario:h.time,lembrete:!!h.remind}})});
 const ask=msg=>new Promise(res=>{const id=uid('r');
   const on=e=>{if(e.origin!==location.origin||e.source!==parent||!e.data||e.data.id!==id)return;removeEventListener('message',on);res(e.data)};
@@ -1079,7 +1085,7 @@ $('#account').addEventListener('submit',async e=>{
   inp.removeAttribute('aria-invalid');
   store(DONE,'1');
   // Sem escolhas na memória (página recarregada), as já guardadas neste aparelho são preservadas.
-  if(chosen().length)store(KEEP,JSON.stringify(escolhas()));else if(st.sel.size)store(KEEP,null);
+  if(st.sel.size)store(KEEP,JSON.stringify(escolhas()));
   busy=true;paint();
   const r=await request({type:'compasso-inicio:enviar',email:v});
   busy=false;
@@ -1107,6 +1113,98 @@ function demo(){
   const a=st.habits.find(h=>h.name==='Sessão de Alongamento');a.freq='weekly';a.days=new Set([0,2,4]);a.remind=true;
   const l=st.habits.find(h=>h.name==='Leitura 20 minutos');l.freq='weekly';l.days=new Set([0,1,2,4,5,6]);l.time='20:00';l.remind=true;
 }
+/* ---------- Nova área / Editar área (§3–§10 da especificação de 2/12) ----------
+   A mesma folha do app ("Nova área" em compasso-ux.js): nome, as 16 cores da paleta v4 e ícones Lucide com
+   busca e grupos (AREA_CATALOG, lucideSearch de compasso-areas.js). Fica fora do #stage, em px reais. */
+window.areaColorId=c=>String(c&&c.c||'');
+const AREA_COLORS=[['vermelho','Vermelho'],['salmao','Salmão'],['laranja','Laranja'],['ambar','Âmbar'],['lima','Lima'],['oliva','Oliva'],['verde','Verde'],['menta','Menta'],['turquesa','Turquesa'],['azul','Azul'],['indigo','Índigo'],['violeta','Violeta'],['lilas','Lilás'],['ameixa','Ameixa'],['rosa','Rosa'],['carmesim','Carmesim']];
+// duplicado sem diferenciar caixa nem acento ("MINHA SAUDE" = "Minha Saúde"), como pedem os critérios de aceite
+const normName=v=>String(v).trim().replace(/\s+/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
+const cleanName=v=>String(v).trim().replace(/\s+/g,' ').slice(0,28);
+const suggestIcon=name=>{const n=cleanName(name);if(n&&typeof areaIconOf==='function'){const i=areaIconOf({name:n});if(i&&i!=='layers')return i}return PAL[palFor(n)].icon};
+const AM=$('#amodal'),AS=$('#asheet');let ash=null;
+function iconGrid(selected,q){
+  const it=(n,l)=>`<button type="button" class="ic-it" role="radio" aria-checked="${n===selected}" tabindex="${n===selected?0:-1}" aria-label="${esc(l||n)}" data-ic="${n}">${icon(n)}</button>`;
+  const found=q&&typeof lucideSearch==='function'?lucideSearch(q):null;
+  if(found)return found.length?`<div class="ic-grid">${found.map(n=>it(n,((typeof LUCIDE_WORDS!=='undefined'&&LUCIDE_WORDS[n])||[])[0]||n)).join('')}</div>`:'<p class="ic-none" role="status">Nenhum ícone encontrado.</p>';
+  return (typeof AREA_CATALOG!=='undefined'?AREA_CATALOG:[]).map(g=>`<div class="ic-group"><span class="lbl">${esc(g.nome)}</span><div class="ic-grid">${g.itens.map(([nome,ic])=>it(ic,nome)).join('')}</div></div>`).join('');
+}
+function areaSheet(o){
+  const edit=o.edit||null,name=edit?edit.name:(o.name||'');
+  ash={edit,from:o.from||null,color:edit?areaColor(edit):PAL[palFor(name)].area,icon:edit?areaIcon(edit):suggestIcon(name),
+    // ao criar, cor e ícone acompanham o nome até a pessoa tocar neles; ao editar, não acompanham
+    followColor:!edit,followIcon:!edit,tried:false};
+  AS.innerHTML=`<h2 id="asheet-t">${edit?'Editar área':'Nova área'}</h2>
+  <button type="button" class="add-x sheet-x" data-ax="close" aria-label="Fechar">${icon('x')}</button>
+  <form class="form" id="aform" novalidate autocomplete="off">
+   <div class="field"><label for="an">Nome da área</label><input type="text" id="an" maxlength="28" autocomplete="off" enterkeyhint="done" value="${esc(name)}" aria-describedby="an-hint"><p class="hint" id="an-hint" role="status"></p></div>
+   <div class="field"><span class="lbl" id="ac-l">Cor</span><div class="sw-grid" id="acolors" role="radiogroup" aria-labelledby="ac-l">${AREA_COLORS.map(([id,n])=>`<button type="button" class="sw" role="radio" aria-checked="${id===ash.color}" tabindex="${id===ash.color?0:-1}" aria-label="${n}" data-sw="${id}" style="--sw:var(--area-${id}-base)"></button>`).join('')}</div></div>
+   <div class="field"><span class="lbl" id="ai-l">Ícone</span>
+    <div class="ic-pick" id="aicons" role="radiogroup" aria-labelledby="ai-l"></div></div>
+   <div class="sheet-foot"><div class="r"><button type="submit" class="btn primary" id="asave">Salvar</button></div></div>
+  </form>`;
+  paintSheet(true);
+  AM.hidden=false;AM.classList.remove('closing');stage.inert=true;document.body.style.overflow='hidden';
+  const n=$('#an');if(edit||!name)setTimeout(()=>n.focus(),30);else setTimeout(()=>AS.focus({preventScroll:true}),30);
+}
+function paintSheet(icons){
+  AS.querySelectorAll('[data-sw]').forEach(b=>{const on=b.dataset.sw===ash.color;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
+  const box=$('#aicons');box.style.setProperty('--ap',`var(--area-${ash.color}-pill)`);box.style.setProperty('--ai',`var(--area-${ash.color}-ink)`);
+  if(icons)box.innerHTML=iconGrid(ash.icon,'');
+  else box.querySelectorAll('[data-ic]').forEach(b=>{const on=b.dataset.ic===ash.icon;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
+  $('#asave').setAttribute('aria-disabled',String(!cleanName($('#an').value)));
+}
+function sheetHint(t){const n=$('#an'),h=$('#an-hint');h.textContent=t;if(t)shake(n);else n.removeAttribute('aria-invalid')}
+function closeSheet(){
+  if(AM.hidden||!ash)return;const from=ash.from;ash=null;
+  const done=()=>{AM.hidden=true;AM.classList.remove('closing');AS.innerHTML='';stage.inert=false;document.body.style.overflow='';
+    if(from&&from.isConnected)from.focus({preventScroll:true})};
+  if(calm())return done();AM.classList.add('closing');setTimeout(done,210);
+}
+function saveSheet(){
+  const n=$('#an'),name=cleanName(n.value);
+  if(!name)return sheetHint('Informe o nome da área.');
+  const self=ash.edit&&ash.edit.id;
+  if(st.areas.some(a=>a.id!==self&&normName(a.name)===normName(name)))return sheetHint('Já existe uma área com esse nome.');
+  if(ash.edit){
+    const a=ash.edit;a.name=name;a.color=ash.color;a.icon=ash.icon;
+    const row=$(`#areas [data-row="${a.id}"]`);
+    if(row){row.outerHTML=areaCard(a);const nr=$(`#areas [data-row="${a.id}"]`);ash.from=nr.querySelector('.aedit');
+      if(!calm())anim(nr.querySelector('.ipill svg'),[{transform:'scale(1)'},{transform:'scale(1.2)',offset:.4},{transform:'scale(1)'}],{duration:T.state,easing:EZ.standard})}
+  }else{
+    const a={id:uid('a'),name,pal:palFor(name),color:ash.color,icon:ash.icon,custom:true};
+    st.areas.push(a);st.sel.add(a.id);habitsFor(a.id);
+    $('#areas').insertAdjacentHTML('beforeend',areaCard(a));popIn($('#areas').lastElementChild,0,.85);
+    $('#outra-in').value='';ash.from=$('#outra-in');chrome('a');
+    const sc=$('#a-scroll');sc.scrollTo({top:sc.scrollHeight,behavior:calm()?'auto':'smooth'});
+  }
+  closeSheet();
+}
+AM.addEventListener('click',e=>{
+  if(e.target===AM||e.target.closest('[data-ax="close"]'))return closeSheet();
+  const sw=e.target.closest('[data-sw]');if(sw){ash.color=sw.dataset.sw;ash.followColor=false;paintSheet(false);return}
+  const ic=e.target.closest('[data-ic]');if(ic){ash.icon=ic.dataset.ic;ash.followIcon=false;paintSheet(false)}
+});
+AM.addEventListener('submit',e=>{e.preventDefault();saveSheet()});
+AM.addEventListener('input',e=>{
+  if(e.target.id==='an'){$('#an-hint').textContent='';e.target.removeAttribute('aria-invalid');
+    const name=e.target.value,redo=ash.followIcon;
+    if(ash.followColor)ash.color=PAL[palFor(name)].area;if(ash.followIcon)ash.icon=suggestIcon(name);
+    paintSheet(redo)}
+});
+AM.addEventListener('pointerdown',e=>{const b=e.target.closest('.sw,.ic-it,.add-x,#asave');if(!b||calm())return;b._press?.cancel();
+  b._press=anim(b,[{transform:'scale(1)'},{transform:`scale(${b.matches('.sw')?.92:.94})`}],{duration:T.tap,easing:EZ.standard,fill:'forwards'});
+  const up=()=>{removeEventListener('pointerup',up);removeEventListener('pointercancel',up);b._press?.cancel()};addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+document.addEventListener('keydown',e=>{
+  if(AM.hidden)return;
+  if(e.key==='Escape'){e.preventDefault();return closeSheet()}
+  if(e.key==='Tab'){const f=[...AS.querySelectorAll('button,input')].filter(x=>!x.disabled&&x.tabIndex>=0&&x.getClientRects().length),a=f[0],z=f.at(-1);
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}return}
+  // setas movem a seleção dentro do grupo de cores ou de ícones
+  const g=e.target.closest&&e.target.closest('#acolors,#aicons');const k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+  if(g&&k){e.preventDefault();const items=[...g.querySelectorAll('[role="radio"]')],i=items.indexOf(e.target),nx=items[(i+k+items.length)%items.length];if(nx){nx.click();nx.focus()}}
+});
+
 const startAt=APP?null:Q.get('go');
 if(!APP&&Q.has('demo')||(startAt&&!/^w|^a$/.test(startAt)))demo();
 if(startAt&&Q.has('ref')){const r=$('#refimg');r.src='ref/'+(REF[startAt]||'')+'.png';r.classList.add('on')}
@@ -1127,3 +1225,4 @@ const unscroll=()=>{if(document.activeElement?.matches?.('input'))return;if(scro
 document.addEventListener('focusout',()=>setTimeout(unscroll,60));
 addEventListener('scroll',()=>requestAnimationFrame(unscroll),{passive:true});
 visualViewport?.addEventListener('resize',()=>setTimeout(unscroll,60));
+

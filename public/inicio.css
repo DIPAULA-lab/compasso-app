@@ -19,6 +19,9 @@
   --shadow-card:0 0 0 .5px rgba(0,0,0,.08),0 1.5px 4px rgba(0,0,0,.1);
   --shadow-btn:0 2px 4px rgba(0,0,0,.22);
   --s:1;
+  /* folha "Nova área": mesmos tokens do app (index.html) */
+  --surface:#FFFFFF;--fill:#F1F1F1;--ink-3:#6E6E73;--shadow:0 2px 6px rgba(0,0,0,.08),0 18px 40px -14px rgba(0,0,0,.25);
+  --m-fast:120ms;--ez:cubic-bezier(.2,.8,.2,1);--ez-in:cubic-bezier(.4,0,1,1);--ez-sheet:cubic-bezier(.32,.72,0,1);
 }
 /* Paleta de áreas v4 (mesmos tokens do app) */
 :root{
@@ -58,10 +61,10 @@
   --area-carmesim-ink:#D6003D; --area-carmesim-graphic:#D6003D; --area-carmesim-pill:#FDCAD0;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-    --area-vermelho-ink:#FF613D; --area-vermelho-graphic:#FF613D; --area-vermelho-pill:#4A241B;
+    --area-vermelho-ink:#FF453A; --area-vermelho-graphic:#FF453A; --area-vermelho-pill:#4A1A18;
     --area-salmao-ink:#FD587A; --area-salmao-graphic:#FD587A; --area-salmao-pill:#581323;
-    --area-laranja-ink:#DC7E00; --area-laranja-graphic:#DC7E00; --area-laranja-pill:#3D2B1A;
-    --area-ambar-ink:#D4BA43; --area-ambar-graphic:#D4BA43; --area-ambar-pill:#382E00;
+    --area-laranja-ink:#FF9F0A; --area-laranja-graphic:#FF9F0A; --area-laranja-pill:#3D2B1A;
+    --area-ambar-ink:#FFD60A; --area-ambar-graphic:#FFD60A; --area-ambar-pill:#382E00;
     --area-lima-ink:#C4D016; --area-lima-graphic:#C4D016; --area-lima-pill:#2B2E06;
     --area-oliva-ink:#60AC0E; --area-oliva-graphic:#60AC0E; --area-oliva-pill:#1B3306;
     --area-verde-ink:#31AA63; --area-verde-graphic:#31AA63; --area-verde-pill:#1E3324;
@@ -73,13 +76,13 @@
     --area-lilas-ink:#D5A7FE; --area-lilas-graphic:#D5A7FE; --area-lilas-pill:#3E1E56;
     --area-ameixa-ink:#C94FD5; --area-ameixa-graphic:#C94FD5; --area-ameixa-pill:#481A4C;
     --area-rosa-ink:#F44DAB; --area-rosa-graphic:#F44DAB; --area-rosa-pill:#531437;
-    --area-carmesim-ink:#FF9BA8; --area-carmesim-graphic:#FF9BA8; --area-carmesim-pill:#46252A;
+    --area-carmesim-ink:#FF375F; --area-carmesim-graphic:#FF375F; --area-carmesim-pill:#4A1726;
 }}
 :root[data-theme="dark"]{
-  --area-vermelho-ink:#FF613D; --area-vermelho-graphic:#FF613D; --area-vermelho-pill:#4A241B;
+  --area-vermelho-ink:#FF453A; --area-vermelho-graphic:#FF453A; --area-vermelho-pill:#4A1A18;
   --area-salmao-ink:#FD587A; --area-salmao-graphic:#FD587A; --area-salmao-pill:#581323;
-  --area-laranja-ink:#DC7E00; --area-laranja-graphic:#DC7E00; --area-laranja-pill:#3D2B1A;
-  --area-ambar-ink:#D4BA43; --area-ambar-graphic:#D4BA43; --area-ambar-pill:#382E00;
+  --area-laranja-ink:#FF9F0A; --area-laranja-graphic:#FF9F0A; --area-laranja-pill:#3D2B1A;
+  --area-ambar-ink:#FFD60A; --area-ambar-graphic:#FFD60A; --area-ambar-pill:#382E00;
   --area-lima-ink:#C4D016; --area-lima-graphic:#C4D016; --area-lima-pill:#2B2E06;
   --area-oliva-ink:#60AC0E; --area-oliva-graphic:#60AC0E; --area-oliva-pill:#1B3306;
   --area-verde-ink:#31AA63; --area-verde-graphic:#31AA63; --area-verde-pill:#1E3324;
@@ -91,7 +94,7 @@
   --area-lilas-ink:#D5A7FE; --area-lilas-graphic:#D5A7FE; --area-lilas-pill:#3E1E56;
   --area-ameixa-ink:#C94FD5; --area-ameixa-graphic:#C94FD5; --area-ameixa-pill:#481A4C;
   --area-rosa-ink:#F44DAB; --area-rosa-graphic:#F44DAB; --area-rosa-pill:#531437;
-  --area-carmesim-ink:#FF9BA8; --area-carmesim-graphic:#FF9BA8; --area-carmesim-pill:#46252A;
+  --area-carmesim-ink:#FF375F; --area-carmesim-graphic:#FF375F; --area-carmesim-pill:#4A1726;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:var(--bg);overflow:hidden;-webkit-text-size-adjust:100%}
@@ -302,11 +305,66 @@ button{cursor:pointer;touch-action:manipulation}
   --ink:#FFFFFF;--gray:#8E8E93;--line:#303030;--bg:#000000;
   --card:#121212;--btn:#FFFFFF;--btn-fg:#000000;--on-a:#000000;
   --shadow-card:0 0 0 1px rgba(255,255,255,.08);--shadow-sel:none;--shadow-pop:0 0 0 1px rgba(255,255,255,.08);--shadow-ctl:0 0 0 1px rgba(255,255,255,.08);
-  --shadow-box:0 0 0 1px rgba(255,255,255,.08);--shadow-in:0 0 0 1px rgba(255,255,255,.08);--shadow-btn:none;--focus-ring:rgba(255,255,255,.32)}
+  --shadow-box:0 0 0 1px rgba(255,255,255,.08);--shadow-in:0 0 0 1px rgba(255,255,255,.08);--shadow-btn:none;--focus-ring:rgba(255,255,255,.32);--surface:#121212;--fill:#262626;--ink-3:#8E8E93;--shadow:0 0 0 1px rgba(255,255,255,.08),0 18px 44px -12px rgba(0,0,0,.85);}
   :root:not([data-theme="light"]) .mark img,:root:not([data-theme="light"]) .acc-logo img{filter:invert(1)}}
 :root[data-theme="dark"]{color-scheme:dark;
   --ink:#FFFFFF;--gray:#8E8E93;--line:#303030;--bg:#000000;
   --card:#121212;--btn:#FFFFFF;--btn-fg:#000000;--on-a:#000000;
   --shadow-card:0 0 0 1px rgba(255,255,255,.08);--shadow-sel:none;--shadow-pop:0 0 0 1px rgba(255,255,255,.08);--shadow-ctl:0 0 0 1px rgba(255,255,255,.08);
-  --shadow-box:0 0 0 1px rgba(255,255,255,.08);--shadow-in:0 0 0 1px rgba(255,255,255,.08);--shadow-btn:none;--focus-ring:rgba(255,255,255,.32)}
+  --shadow-box:0 0 0 1px rgba(255,255,255,.08);--shadow-in:0 0 0 1px rgba(255,255,255,.08);--shadow-btn:none;--focus-ring:rgba(255,255,255,.32);--surface:#121212;--fill:#262626;--ink-3:#8E8E93;--shadow:0 0 0 1px rgba(255,255,255,.08),0 18px 44px -12px rgba(0,0,0,.85);}
 :root[data-theme="dark"] .mark img,:root[data-theme="dark"] .acc-logo img{filter:invert(1)}
+
+/* ---------- cartão de área com lápis (dentro do quadro: px do quadro 402×874) ---------- */
+.arow{position:relative;width:224px}
+/* o nome fica entre a pílula do ícone (até 48,5px) e o lápis (a partir de 192px); sem encostar em nenhum dos dois */
+.arow .acard .lbl{left:49px;right:34px;padding:0 4px}
+.aedit{position:absolute;right:8px;top:50%;translate:0 -50%;width:24px;height:24px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--ink-icon,var(--ink));z-index:1;cursor:pointer}
+.aedit svg{width:12px;height:12px;display:block}
+.aedit::after{content:"";position:absolute;left:50%;top:50%;width:calc(44px / var(--s));height:calc(44px / var(--s));translate:-50% -50%}
+.aedit:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;border-radius:50%}
+
+/* ---------- folha "Nova área" / "Editar área": as regras do app (index.html), fora do quadro, em px reais ---------- */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.32);display:grid;place-items:end center;padding:0;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.modal[hidden]{display:none}
+.sheet{position:relative;width:calc(100% - 16px);max-width:calc(430px - 16px);max-height:92%;overflow:auto;margin:0 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--surface);border-radius:32px;box-shadow:var(--shadow);padding:26px 26px 22px;color:var(--ink);font-family:var(--f);text-align:left;overscroll-behavior:contain;animation:m-sheet-up .44s var(--ez-sheet)}
+.sheet:focus{outline:none}
+.sheet>h2{margin:0 0 20px;padding-right:52px;font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.add-x{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink);cursor:pointer}
+.add-x svg{width:18px;height:18px}
+.add-x::after{content:"";position:absolute;inset:-4px}
+.sheet>.add-x.sheet-x{position:absolute;top:22px;right:20px;z-index:2}
+.sheet .form{display:flex;flex-direction:column;gap:16px}
+.sheet .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.sheet .field>label,.sheet .lbl{font-size:13px;font-weight:600;color:var(--ink-3);letter-spacing:.01em}
+.sheet input[type=text],.sheet input[type=search]{min-height:50px;padding:13px 16px;border-radius:16px;background:var(--fill);border:0;font:inherit;font-size:17px;color:var(--ink);width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none}
+.sheet input:focus-visible{outline:2px solid var(--ink);outline-offset:0}
+.sheet input[aria-invalid="true"]{box-shadow:0 0 0 1px #d6003d}
+.sheet .hint{margin:0;font-size:13px;color:var(--ink-3)}
+.sheet .hint:empty{display:none}
+/* cores: 8 colunas como no app; 14px entre as linhas dá 44 de altura exclusiva a cada amostra */
+.sw-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px 0;justify-items:center}
+.sw{position:relative;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--sw);cursor:pointer;transition:transform var(--m-fast) var(--ez)}
+.sw::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+.sw[aria-checked="true"]{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--ink)}
+.sw:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.ic-pick{display:flex;flex-direction:column;gap:12px;max-height:360px;overflow-y:auto;margin-top:4px;padding:4px 2px 8px;overscroll-behavior:contain}
+.ic-group{display:flex;flex-direction:column;gap:8px}
+.ic-grid{display:flex;flex-wrap:wrap;gap:16px 8px}
+.ic-it{position:relative;display:grid;place-items:center;width:41px;height:28px;padding:0;border:0;border-radius:14px;background:var(--fill);color:var(--ink);cursor:pointer;transition:transform var(--m-fast) var(--ez)}
+.ic-it svg{width:16px;height:16px;display:block}
+.ic-it::after{content:"";position:absolute;inset:-8px -2px}
+.ic-it[aria-checked="true"]{background:var(--ap);color:var(--ai)}
+.ic-it:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ic-none{margin:4px 0;font-size:13px;color:var(--ink-3)}
+/* rodapé fixo no fundo da folha: o Salvar fica alcançável em 375×667 sem rolar até o fim */
+.sheet-foot{position:sticky;bottom:-22px;display:flex;justify-content:space-between;gap:8px;margin:24px -26px -22px;padding:12px 26px 22px;background:var(--surface)}
+.sheet-foot .r{display:flex;flex:1;justify-content:flex-end}
+.sheet .btn.primary{flex:1;min-height:52px;border:0;border-radius:26px;background:var(--btn);color:var(--btn-fg);font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+.sheet .btn.primary[aria-disabled="true"]{opacity:.28}
+.sheet .btn.primary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.modal.closing{animation:m-fade-out .21s var(--ez-in) forwards;pointer-events:none}
+.modal.closing .sheet{animation:m-sheet-down .26s var(--ez-in) forwards}
+@keyframes m-fade-out{to{opacity:0}}
+@keyframes m-sheet-up{from{transform:translateY(100%)}}
+@keyframes m-sheet-down{to{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.sheet,.modal,.modal.closing,.modal.closing .sheet{animation:none}.sw,.ic-it{transition:none}}
