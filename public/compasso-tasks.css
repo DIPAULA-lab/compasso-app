@@ -5,7 +5,7 @@
 .qa-plus{display:grid;place-items:center;flex:none;color:var(--ink-3)}
 .qa-plus svg{width:15px;height:15px}
 .qa:focus-within .qa-plus{color:var(--ink)}
-.qa input#qa-title{flex:1;min-width:0;height:34px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0;font-size:15px;font-weight:500;color:var(--ink)}
+.qa input#qa-title{flex:1;min-width:0;height:34px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0;font-size:17px;font-weight:500;color:var(--ink)}
 .qa input#qa-title::placeholder{color:var(--ink-3);opacity:1}
 .qa-go{display:none;flex:none}
 .qa.has-text .qa-go{display:inline-flex}

@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset=utf8><title>Compasso</title><script>/* tema escolhido em Ajustes (padrão: claro) */try{var t=localStorage.getItem("compasso:theme")||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px);overflow-anchor:none;overflow-x:clip}body{overflow-anchor:none;overflow-x:clip}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="pt-BR"><head><meta charset=utf8><title>Compasso</title><script>/* tema escolhido em Ajustes (padrão: claro) */try{var t=localStorage.getItem("compasso:theme")||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px);overflow-anchor:none}body{overflow-anchor:none}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <style>
 /* Tokens · design 2026 (Figma "compass"): branco, cartões com sombra suave, Helvetica Neue do sistema em tudo, inclusive no logo */
 /* Fallback com as métricas da Helvetica Neue, só com fontes locais (Android não tem Helvetica Neue nem Arial).
@@ -171,7 +171,8 @@ h3{font-size:15px;font-weight:600}
 .small{font-size:13px}
 
 /* Shell só celular: cabeçalho no topo e barra de abas flutuante, ancorados à coluna do app (--app-max) */
-.app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+/* nada pode alargar a página (no iPhone isso afasta o zoom e muda o tamanho da barra); clip não quebra o cabeçalho fixo */
+.app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:clip}
 .side{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;width:100%;max-width:var(--app-max);margin-inline:auto;padding:calc(12px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) 10px calc(16px + env(safe-area-inset-left,0px));background:var(--bg);border-bottom:.5px solid transparent}
 .brand{display:flex;align-items:center;gap:9px}
 .brand svg{width:24px;height:24px;flex:none}
@@ -286,7 +287,7 @@ main{width:100%;max-width:var(--app-max);min-width:0;margin:0 auto;padding:6px c
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .quick input[type=text]{flex:1 1 200px}
 .quick .btn.primary{padding:8px 12px}
-input[type=text],input[type=search],input[type=password],input[type=number],input[type=date],input[type=time],select,textarea{background:var(--fill);border:0;border-radius:var(--r-ctl);padding:10px 12px;min-width:0;max-width:100%;font-size:15px}
+input[type=text],input[type=search],input[type=password],input[type=number],input[type=date],input[type=time],select,textarea{background:var(--fill);border:0;border-radius:var(--r-ctl);padding:10px 12px;min-width:0;max-width:100%;font-size:17px}
 input::placeholder,textarea::placeholder{color:var(--ink-3)}
 input:focus,select:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px var(--accent-soft),inset 0 0 0 1.5px var(--accent)}
 textarea{width:100%;min-height:80px;resize:vertical}
@@ -2700,7 +2701,8 @@ button.t,.hl-t,.hab .name>button{padding-block:3px}
 .days{grid-template-columns:repeat(7,1fr);gap:6px}.dcell{width:100%;max-width:40px;height:auto;aspect-ratio:1;justify-self:center}
 /* links em tinta, sublinhados: o azul da paleta não tem contraste para texto pequeno */
 details.tbl summary{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-/* bateria 2: texto de lista no padrão do iPhone; campos com 17 pt não disparam o zoom do Safari */
+/* bateria 2: texto de lista no padrão do iPhone; campos com 17 pt não disparam o zoom do Safari
+   (todo campo precisa de 16px ou mais: abaixo disso o iPhone dá zoom ao focar e o zoom fica, encolhendo a barra de abas) */
 .row .t,.hl-t{font-size:17px}
 .dp-sum{font-size:15px}
 input,select,textarea{font-size:17px}

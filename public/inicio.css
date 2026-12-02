@@ -158,7 +158,7 @@ button{cursor:pointer;touch-action:manipulation}
 .outra .plus{background:var(--btn);color:var(--btn-fg)}
 .outra .plus::before,.outra .plus::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:1.6px;border-radius:1px;background:var(--btn-fg);transform:translate(-50%,-50%)}
 .outra .plus::after{transform:translate(-50%,-50%) rotate(90deg)}
-.outra input{position:absolute;left:48px;right:20px;height:100%;text-align:center;font-size:15px;color:var(--ink);padding-left:0}
+.outra input{position:absolute;left:48px;right:20px;height:100%;text-align:center;font-size:16px;color:var(--ink);padding-left:0}
 .outra input::placeholder{color:var(--gray);opacity:1}
 
 /* Consistência: hábitos no centro e áreas em órbita */
