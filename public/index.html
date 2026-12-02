@@ -994,7 +994,7 @@ function recFields(p,r,o={}){
      <option value="monthly" ${f==='monthly'?'selected':''}>Mensal · mesmo dia</option></select></div>
    <div class="field" data-show="daily,weekly,monthly"><label for="${p}-every" id="${p}-everyl">Intervalo</label><input type="number" id="${p}-every" min="1" max="52" value="${r.every||1}"></div></div>
    <div class="field" data-show="weekly"><span class="lbl">Dias da semana</span><div class="wdays">${DOW.map((d,i)=>`<label class="wd"><input type="checkbox" id="${p}-d${i}" ${(r.days||[]).includes(i)?'checked':''}><span>${d}</span></label>`).join('')}</div></div>
-   <div class="frow" data-show="daily,weekly,monthly">${o.hideStart?'':`<div class="field"><label for="${p}-start">${o.startLabel||'Começa em'}</label><input type="date" id="${p}-start" value="${esc(r.start||o.start||today())}"></div>`}<div class="field"><label for="${p}-until">Termina em (opcional)</label><input type="date" id="${p}-until" value="${esc(r.until||'')}"></div></div>
+   <div class="frow rec-dates" data-show="daily,weekly,monthly">${o.hideStart?'':`<div class="field"><label for="${p}-start">${o.startLabel||'Começa em'}</label><input type="date" id="${p}-start" value="${esc(r.start||o.start||today())}"></div>`}<div class="field"><label for="${p}-until">Termina em (opcional)</label><input type="date" id="${p}-until" value="${esc(r.until||'')}"></div></div>
    <p class="rec-sum" id="${p}-sum" data-show="daily,weekly,monthly"></p></div>`;
 }
 function readRec(p){
@@ -2169,7 +2169,7 @@ function notificationModal(){
   openModal(`<h2>Notificações e lembretes</h2><form class="form" data-form="notifications">
     <div class="recbox"><div id="notification-device">${notificationDevice()}</div><p class="muted small" style="margin:0">Ative em cada aparelho que deve receber os avisos. Os horários abaixo são compartilhados pela sua conta. A entrega depende da conexão e das configurações de notificações e Foco do aparelho.</p></div>
     ${tick('n-enabled','Receber lembretes do Compasso',p.enabled)}<div class="lbl">Avisar sobre</div><div class="n-ticks">${tick('n-tasks','Tarefas perto do prazo',p.tasks)}${tick('n-habits','Hábitos',p.habits)}${tick('n-pending','Hábitos pendentes',p.pendingHabits)}${tick('n-events','Compromissos',p.events)}${tick('n-summary','Resumo do dia',p.summary)}</div><details class="more-opts"><summary>Horários e antecedência <span>fuso, avisos e horários</span></summary><div class="more-body">
-    <div class="field"><label for="n-zone">Fuso dos lembretes</label><input id="n-zone" value="${esc(p.timeZone)}" required list="n-zones"><datalist id="n-zones"><option value="America/Sao_Paulo"><option value="America/Manaus"><option value="America/Rio_Branco"><option value="America/Noronha"><option value="Europe/Lisbon"></datalist></div>
+    <div class="field"><label for="n-zone">Fuso dos lembretes</label><input type="text" id="n-zone" value="${esc(p.timeZone)}" required list="n-zones"><datalist id="n-zones"><option value="America/Sao_Paulo"><option value="America/Manaus"><option value="America/Rio_Branco"><option value="America/Noronha"><option value="Europe/Lisbon"></datalist></div>
     <div class="lbl">Tarefas</div>
     <div class="frow"><div class="field"><label for="n-task-days">Primeiro aviso: dias antes</label><input id="n-task-days" type="number" min="0" max="30" value="${(p.taskLeadMinutes[0]??1440)/1440}" step="1"></div><div class="field"><label for="n-task-minutes">Segundo aviso: minutos antes</label><input id="n-task-minutes" type="number" min="0" max="1440" value="${p.taskLeadMinutes[1]??60}"></div>${time('n-task-time','Prazo quando não houver horário',p.taskTime)}</div>
     <div class="lbl">Hábitos</div>${time('n-habit-time','Horário padrão para hábitos sem horário próprio',p.habitTime)}<p class="muted small" style="margin:0">Você pode alterar o horário de cada hábito na edição dele. Hábitos concluídos e metas semanais já atingidas não geram lembretes.</p>
@@ -2633,6 +2633,8 @@ function applyTheme(t){
    valor fica alinhado à esquerda como nos demais campos */
 .frow>*,.add-grid>*{min-width:0}
 .field>input,.field>select,.field>textarea{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+/* Começa em / Termina em: as duas colunas de .frow ficam com ~134–142px em 360–390 e cortam 12/02/2026. Só esta linha. */
+.recbox>.frow.rec-dates{grid-template-columns:minmax(0,1fr)}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block}
 input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
 .sheet label.chip{white-space:normal;align-items:center;line-height:1.3}
@@ -2678,6 +2680,8 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .q-when .fchip,.q-areas .fchip{position:relative;height:36px;padding:0 12px;border:1px solid var(--line-2);border-radius:999px;background:var(--bg);box-shadow:none;font-size:13px;font-weight:600}
 .q-when .fchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .q-when .fchip::after,.q-areas .fchip::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+/* Faz parte da meta: o chip segue com 36px de desenho; o alvo transparente cobre 44px, como os checks */
+.sheet #f-goal-menu .fchip::after{left:50%;right:auto;top:50%;bottom:auto;width:max(100%,var(--touch-min));height:max(100%,var(--touch-min));transform:translate(-50%,-50%)}
 .q-areas .fchip.area-chip[aria-pressed="true"]{background:var(--ac-pill);border-color:var(--ac-pill);color:var(--ac-ink)}
 .area-add::after{content:"";position:absolute;inset:-6px}
 .area-add:active{transform:scale(.94)}
