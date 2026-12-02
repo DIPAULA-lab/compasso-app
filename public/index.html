@@ -886,6 +886,14 @@ h1{font-size:30px}
 </style>
 
 <link rel="stylesheet" href="compasso-motion.css">
+<style>
+/* tom de destaque das áreas quando o ícone e o nome aparecem sem fundo: do vermelho ao âmbar usa a base viva
+   da paleta v4 (a tinta escurecida ficava apagada); as demais seguem a tinta. No escuro, a tinta já é viva. */
+:root{--area-vermelho-tone:var(--area-vermelho-base);--area-salmao-tone:var(--area-salmao-base);--area-laranja-tone:var(--area-laranja-base);--area-ambar-tone:var(--area-ambar-base);--area-lima-tone:var(--area-lima-ink);--area-oliva-tone:var(--area-oliva-ink);--area-verde-tone:var(--area-verde-ink);--area-menta-tone:var(--area-menta-ink);--area-turquesa-tone:var(--area-turquesa-ink);--area-azul-tone:var(--area-azul-ink);--area-indigo-tone:var(--area-indigo-ink);--area-violeta-tone:var(--area-violeta-ink);--area-lilas-tone:var(--area-lilas-ink);--area-ameixa-tone:var(--area-ameixa-ink);--area-rosa-tone:var(--area-rosa-ink);--area-carmesim-tone:var(--area-carmesim-ink)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--area-vermelho-tone:var(--area-vermelho-ink);--area-salmao-tone:var(--area-salmao-ink);--area-laranja-tone:var(--area-laranja-ink);--area-ambar-tone:var(--area-ambar-ink);--area-lima-tone:var(--area-lima-ink);--area-oliva-tone:var(--area-oliva-ink);--area-verde-tone:var(--area-verde-ink);--area-menta-tone:var(--area-menta-ink);--area-turquesa-tone:var(--area-turquesa-ink);--area-azul-tone:var(--area-azul-ink);--area-indigo-tone:var(--area-indigo-ink);--area-violeta-tone:var(--area-violeta-ink);--area-lilas-tone:var(--area-lilas-ink);--area-ameixa-tone:var(--area-ameixa-ink);--area-rosa-tone:var(--area-rosa-ink);--area-carmesim-tone:var(--area-carmesim-ink)}}
+:root[data-theme="dark"]{--area-vermelho-tone:var(--area-vermelho-ink);--area-salmao-tone:var(--area-salmao-ink);--area-laranja-tone:var(--area-laranja-ink);--area-ambar-tone:var(--area-ambar-ink);--area-lima-tone:var(--area-lima-ink);--area-oliva-tone:var(--area-oliva-ink);--area-verde-tone:var(--area-verde-ink);--area-menta-tone:var(--area-menta-ink);--area-turquesa-tone:var(--area-turquesa-ink);--area-azul-tone:var(--area-azul-ink);--area-indigo-tone:var(--area-indigo-ink);--area-violeta-tone:var(--area-violeta-ink);--area-lilas-tone:var(--area-lilas-ink);--area-ameixa-tone:var(--area-ameixa-ink);--area-rosa-tone:var(--area-rosa-ink);--area-carmesim-tone:var(--area-carmesim-ink)}
+</style>
+
 <div class="app">
   <nav class="side" aria-label="Seções">
     <div class="brand"><b>Compasso</b></div>
@@ -1065,7 +1073,7 @@ function areaColorId(category){const c=category&&typeof category==='object'?cate
 const areaVar=(c,role='graphic')=>{const id=areaColorId(c);return id?`var(--area-${id}-${role})`:role==='pill'?'var(--fill)':role==='ink'?'var(--ink)':'var(--ink-3)'};
 const cv=c=>!c?'var(--ink-3)':typeof c==='string'&&!AREA_IDS.includes(c)?`var(--${c})`:areaVar(c);
 // ícone da área (o escolhido no seletor ou o sugerido), na cor gráfica dela; sem área, em ink-3
-const catTone=c=>c&&c.id?areaVar(c,'ink'):'var(--ink-3)';
+const catTone=c=>c&&c.id?areaVar(c,'tone'):'var(--ink-3)';
 const catIcon=(c,size=12)=>`<i class="chip-ic" style="color:${catTone(c)}" aria-hidden="true">${lucide(c&&c.id?areaIconOf(c):'layers',size)}</i>`;
 const catChip=id=>{const c=catOf(id);return `<span class="chip" style="color:${catTone(c)}">${catIcon(c)}${esc(c.name)}</span>`};
 // treino: o haltere na cor do tipo de treino
@@ -1243,7 +1251,7 @@ function dueTag(x,opt={}){
 }
 const PRIO={1:'Alta',2:'Média',3:'Baixa'};
 function taskRow(x,showCategory=true){
-  const meta=`${showCategory?catChip(x.cat):''}${dueBtn(x)}${x.prio&&x.prio!=2?`<span class="prio p${x.prio}"${x.prio==1?` style="color:${areaVar(catOf(x.cat).c,'ink')}"`:''}>${x.prio==1?'▲ Alta':'▽ Baixa'}</span>`:''}${hasRec(x.rec)?`<span class="tag rec">↻ ${esc(recLabel(x.rec))}</span>`:''}${goalOf(x.goalId)?`<span class="tag goal">◎ ${esc(goalOf(x.goalId).title)}</span>`:''}${x.notes?'<span class="muted small">· nota</span>':''}`;
+  const meta=`${showCategory?catChip(x.cat):''}${dueBtn(x)}${x.prio&&x.prio!=2?`<span class="prio p${x.prio}"${x.prio==1?` style="color:${areaVar(catOf(x.cat).c,'tone')}"`:''}>${x.prio==1?'▲ Alta':'▽ Baixa'}</span>`:''}${hasRec(x.rec)?`<span class="tag rec">↻ ${esc(recLabel(x.rec))}</span>`:''}${goalOf(x.goalId)?`<span class="tag goal">◎ ${esc(goalOf(x.goalId).title)}</span>`:''}${x.notes?'<span class="muted small">· nota</span>':''}`;
   return `<div class="row ${x.done?'done':''}" data-key="t:${x.id}">
     <button class="check" role="checkbox" aria-checked="${!!x.done}" aria-label="Concluir ${esc(x.title)}" data-act="task-toggle" data-id="${x.id}">${CHECK}</button>
     <div class="main"><button class="t" data-act="task-edit" data-id="${x.id}">${esc(x.title)}</button>
@@ -1545,7 +1553,7 @@ function goalsPanel(){
   h+=`<div class="gl">`+gs.map(g=>{
     const p=goalProg(g);const c=catOf(g.cat);const gd=gDeadline(g);const dd=gd?pd(gd):null;
     const prazo=isPer(g)?`${PERN[g.period]} · até ${pad(dd.getDate())}/${pad(dd.getMonth()+1)}`:dd?`prazo ${pad(dd.getDate())}/${pad(dd.getMonth()+1)}/${dd.getFullYear()}`:'sem prazo';
-    return `<div class="gl-row" data-key="g:${g.id}" style="--gc:${cv(c.c)};--gi:${areaVar(c,'ink')}" title="${esc(prazo)}">
+    return `<div class="gl-row" data-key="g:${g.id}" style="--gc:${cv(c.c)};--gi:${areaVar(c,'tone')}" title="${esc(prazo)}">
       <div class="gl-tw"><button class="gl-t" data-act="goal-edit" data-id="${g.id}">${tn(g.title)}</button>${goalMeta(g,dd)}</div>
       <span class="gl-c">${catIcon(c,14).replace(/ style="[^"]*"/,'')}${esc(c.name)}</span>
       <span class="gl-bar"><i style="width:${(p||0)*100}%"></i></span>
@@ -1952,13 +1960,13 @@ function vAreas(){
   const cats=catList(),c=cats.find(x=>x.id===UI.areaSel)||cats[0],tk=today();
   const chips=`<div class="st-types area-pick" role="group" aria-label="Área">${cats.map(x=>`<button class="fchip area-chip" style="--ac-pill:${areaVar(x,'pill')};--ac-ink:${areaVar(x,'ink')};--ac-g:${areaVar(x,'graphic')}" aria-pressed="${x.id===c.id}" data-act="area-pick" data-v="${esc(x.id)}">${catIcon(x,14)}<span class="fc-n" style="color:${catTone(x)}">${esc(x.name)}</span></button>`).join('')}</div>`;
   const tasks=S.tasks.filter(x=>x.cat===c.id&&!x.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
-  const habits=activeHabits().filter(x=>x.cat===c.id),goals=S.goals.filter(g=>!g.done&&g.cat===c.id),st=areaConsStats(c),tone=areaVar(c,'ink');
+  const habits=activeHabits().filter(x=>x.cat===c.id),goals=S.goals.filter(g=>!g.done&&g.cat===c.id),st=areaConsStats(c),tone=areaVar(c,'tone');
   const pct=v=>v==null?'–':Math.round(v*100)+'%';
   // cada seção: título, a consistência de 30 dias dela ao lado (na cor da área), a contagem e o + (só o símbolo)
   const sec=(title,n,kind,label,v,body,empty)=>`<section class="dp-sec area-sec"><div class="dp-sec-h"><h3>${title}</h3>${v!=null?`<span class="area-pct" style="color:${tone}" aria-label="${Math.round(v*100)}% de consistência em 30 dias" title="Consistência em 30 dias">${Math.round(v*100)}%</span>`:''}${n?`<span class="dp-badge">${n}</span>`:''}<button type="button" class="area-add" data-act="area-add" data-kind="${kind}" data-c="${esc(c.id)}" aria-label="Adicionar ${label.toLowerCase()} em ${esc(c.name)}" title="Adicionar ${label.toLowerCase()}">${ic('plus')}</button></div>${n?body:`<p class="muted small area-empty">${empty}</p>`}</section>`;
   const goalRows=goals.map(g=>{const p=goalProg(g)||0;return `<div class="hb-goal"><div class="hb-gb"><div class="hb-gt"><button class="hb-gn" data-act="goal-edit" data-id="${g.id}">${tn(g.title)}</button><span class="hb-gp" style="color:${tone}">${Math.round(p*100)}%</span></div><span class="hb-bar" style="background:${areaVar(c,'pill')}"><i style="width:${p*100}%;background:${areaVar(c,'graphic')}"></i></span></div></div>`}).join('');
   const habitRows=habits.map(x=>{const d=doneOn(x.id,tk);return `<div class="row" data-key="ah:${x.id}"><button class="check round" style="--accent:${hColor(x)};--accent-ink:var(--bg)" role="checkbox" aria-checked="${d}" aria-label="${esc(x.name)} hoje" data-act="habit-toggle" data-id="${x.id}" data-k="${tk}">${CHECK}</button><div class="main"><button class="t" data-act="habit-edit" data-id="${x.id}">${esc(x.name)}</button><div class="meta"><span class="muted small">${esc(habFreqLabel(x))}</span></div></div></div>`}).join('');
-  return chips+`<section class="card area-card"><div class="area-h"><span class="area-pill" style="--ap:${areaVar(c,'pill')};--ai:${tone}">${lucide(areaIconOf(c))}</span><h2 style="color:${tone}">${esc(c.name)}</h2><button type="button" class="btn small" data-act="area-edit" data-id="${esc(c.id)}">${ic('edit')}Editar</button></div>
+  return chips+`<section class="card area-card"><div class="area-h"><span class="area-pill" style="--ap:${areaVar(c,'pill')};--ai:${areaVar(c,'ink')}">${lucide(areaIconOf(c))}</span><h2 style="color:${tone}">${esc(c.name)}</h2><button type="button" class="btn small" data-act="area-edit" data-id="${esc(c.id)}">${ic('edit')}Editar</button></div>
    <div class="area-stats"><div><b>${tasks.length}</b><span>${tasks.length===1?'tarefa aberta':'tarefas abertas'}</span></div><div><b>${habits.length}</b><span>${habits.length===1?'hábito':'hábitos'}</span></div><div><b>${goals.length}</b><span>${goals.length===1?'meta ativa':'metas ativas'}</span></div></div>
    ${sec('Metas',goals.length,'goal','Meta',st.g,`<div class="hb-goals area-goals">${goalRows}</div>`,'Nenhuma meta nesta área.')}
    ${sec('Hábitos',habits.length,'habit','Hábito',st.h,`<div class="list">${habitRows}</div>`,'Nenhum hábito nesta área.')}
@@ -2182,7 +2190,7 @@ function settingsModal(){
 function renderSettings(){
   openModal(`<h2>Ajustes</h2><form class="form" data-form="settings">
    <div class="lbl">Áreas (tarefas, hábitos, eventos e metas)</div>
-   <div class="cat-list">${catList().map(c=>`<button type="button" class="cat-row" data-act="category-edit" data-id="${esc(c.id)}" aria-label="Editar área ${esc(c.name)}"><span class="area-pill" style="--ap:${areaVar(c,'pill')};--ai:${areaVar(c,'ink')}">${lucide(areaIconOf(c))}</span><span class="cat-row-n" style="color:${areaVar(c,'ink')}">${esc(c.name)}</span>${ic('right')}</button>`).join('')}</div>
+   <div class="cat-list">${catList().map(c=>`<button type="button" class="cat-row" data-act="category-edit" data-id="${esc(c.id)}" aria-label="Editar área ${esc(c.name)}"><span class="area-pill" style="--ap:${areaVar(c,'pill')};--ai:${areaVar(c,'ink')}">${lucide(areaIconOf(c))}</span><span class="cat-row-n" style="color:${areaVar(c,'tone')}">${esc(c.name)}</span>${ic('right')}</button>`).join('')}</div>
    <div><button type="button" class="btn" data-act="category-new" data-from="settings">${ic('plus')}Área</button></div>
    ${localPanel()}
    <div class="sheet-foot"><div class="r"><button type="button" class="btn" data-act="close">Cancelar</button><button type="submit" class="btn primary">Salvar</button></div></div></form>`);
