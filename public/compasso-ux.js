@@ -195,24 +195,33 @@ function quickSave(form){
  closeModal();toast(QUICK[q.kind][3]);
 }
 
-/* Área nos formulários (meta, hábito, tarefa, compromisso): em vez da lista do sistema, os chips das áreas
-   com ícone e cor (o mesmo seletor do adicionar rápido). O <select> continua no formulário, escondido,
-   como fonte do valor salvo; o seletor ocupa a largura toda, fora da grade de duas colunas. */
+/* Área nos formulários (meta, hábito, tarefa, compromisso): o campo continua no mesmo lugar e com o mesmo
+   desenho de campo, mostrando a área escolhida (ícone + nome na cor dela). Ao tocar, as áreas aparecem
+   logo abaixo da linha como chips com ícone e cor; escolher uma fecha a lista. O <select> fica escondido
+   como fonte do valor salvo. */
+function compassoAreaChip(c,id,pressed){return `<button type="button" class="fchip area-chip" style="--ac-pill:${areaVar(c,'pill')};--ac-ink:${areaVar(c,'ink')}" aria-pressed="${pressed}" data-act="form-area" data-for="${id}" data-v="${esc(c.id)}">${catIcon(c,14)}<span class="fc-n" style="color:${catTone(c)}">${esc(c.name)}</span></button>`}
+function compassoAreaFace(sel){const c=catList().find(x=>x.id===sel.value)||catOf(sel.value);
+ return `${catIcon(c,16)}<span class="as-n" style="color:${catTone(c)}">${esc(c.name||'Escolher área')}</span>${ic('down')}`}
 function compassoAreaPicker(){
  document.querySelectorAll('#sheet select#f-cat,#sheet select#f-hcat').forEach(sel=>{
   if(sel.dataset.picker)return;sel.dataset.picker='1';
   const field=sel.closest('.field');if(!field)return;
-  const row=field.parentElement.classList.contains('frow')?field.parentElement:null;
-  if(row){row.after(field);if(!row.querySelector('.field'))row.remove()}
-  const label=field.querySelector('label');const lid=sel.id+'-l';
-  if(label){const span=document.createElement('span');span.className='lbl';span.id=lid;span.textContent=label.textContent;label.replaceWith(span)}
+  const label=field.querySelector('label');const lid=sel.id+'-l';if(label)label.id=lid;
   sel.hidden=true;sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');
-  const box=document.createElement('div');box.className='q-areas';box.setAttribute('role','group');box.setAttribute('aria-labelledby',lid);
-  box.innerHTML=[...sel.options].filter(o=>o.value).map(o=>{const c=catList().find(x=>x.id===o.value)||{id:o.value,name:o.textContent};
-   return `<button type="button" class="fchip area-chip" style="--ac-pill:${areaVar(c,'pill')};--ac-ink:${areaVar(c,'ink')}" aria-pressed="${o.value===sel.value}" data-act="form-area" data-for="${sel.id}" data-v="${esc(o.value)}">${catIcon(c,14)}<span class="fc-n" style="color:${catTone(c)}">${esc(c.name)}</span></button>`}).join('');
-  sel.after(box);
+  const btn=document.createElement('button');btn.type='button';btn.className='area-select';btn.id=sel.id+'-btn';
+  btn.dataset.act='form-area-open';btn.dataset.for=sel.id;btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',sel.id+'-menu');
+  btn.setAttribute('aria-labelledby',lid+' '+btn.id);btn.innerHTML=compassoAreaFace(sel);if(label)label.htmlFor=btn.id;
+  sel.after(btn);
+  // a lista abre embaixo da linha do formulário (largura toda), para caber em qualquer coluna
+  const menu=document.createElement('div');menu.className='q-areas area-menu';menu.id=sel.id+'-menu';menu.hidden=true;
+  menu.setAttribute('role','group');menu.setAttribute('aria-labelledby',lid);
+  menu.innerHTML=[...sel.options].filter(o=>o.value).map(o=>compassoAreaChip(catList().find(x=>x.id===o.value)||{id:o.value,name:o.textContent},sel.id,o.value===sel.value)).join('');
+  (field.parentElement.classList.contains('frow')?field.parentElement:field).after(menu);
  });
 }
+A['form-area-open']=d=>{const m=document.getElementById(d.for+'-menu'),b=document.getElementById(d.for+'-btn');if(!m||!b)return;
+ m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden));if(!m.hidden)m.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true})};
 A['form-area']=d=>{const sel=document.getElementById(d.for);if(!sel)return;sel.value=d.v;sel.dispatchEvent(new Event('change',{bubbles:true}));
- document.querySelectorAll(`#sheet [data-act="form-area"][data-for="${d.for}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===d.v))};
+ document.querySelectorAll(`#sheet [data-act="form-area"][data-for="${d.for}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===d.v));
+ const b=document.getElementById(d.for+'-btn'),m=document.getElementById(d.for+'-menu');if(b){b.innerHTML=compassoAreaFace(sel);b.setAttribute('aria-expanded','false');b.focus({preventScroll:true})}if(m)m.hidden=true};
 {const open0=openModal;openModal=html=>{open0(html);compassoAreaPicker()}}
