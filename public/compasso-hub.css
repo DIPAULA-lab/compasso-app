@@ -96,3 +96,7 @@
 .fchip.area-chip[aria-pressed="true"],.st-types .fchip.area-chip[aria-pressed="true"]{background:var(--ac-pill);border-color:var(--ac-pill);color:var(--ac-ink)}
 .st-types .fchip.area-chip[aria-pressed="true"] i.chip-ic,.fchip.area-chip[aria-pressed="true"] i.chip-ic{color:var(--ac-ink)!important}
 .fchip.area-chip[aria-pressed="true"] .n{color:var(--ac-ink);opacity:.75}
+/* Helvetica Neue Regular nos nomes (como a trilha de início); esta folha carrega por último */
+.hb-l,.hb-gn,.hb-line,.dp .it .t,.row .t{font-weight:400}
+/* números dentro dos nomes seguem o peso do texto ao redor */
+.row .t .n,.dp .it .t .n,.hb-l .n,.hb-gn .n,.hl-t .n,.gl-t .n{font-weight:inherit}
