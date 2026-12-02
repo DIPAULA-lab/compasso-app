@@ -2594,7 +2594,9 @@ function applyTheme(t){
 /* campo de área: o mesmo desenho dos outros campos, com o ícone e o nome da área; a lista abre embaixo */
 .sheet .area-select{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;padding:13px 16px;border:0;border-radius:16px;background:var(--fill);color:var(--ink);font:inherit;font-size:17px;text-align:left;cursor:pointer}
 .sheet .area-select .as-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
-.sheet .area-select>svg:last-child{width:16px;height:16px;flex:none;color:var(--ink-3)}
+.sheet .area-select>svg:last-child{width:16px;height:16px;flex:none;color:var(--ink-3);transition:transform var(--m-base) var(--ez)}
+.sheet .area-select[aria-expanded="true"]>svg:last-child{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.sheet .area-select>svg:last-child{transition:none}}
 .sheet .area-select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .sheet .area-menu{padding:12px;border-radius:16px;background:var(--fill)}
 .sheet .area-menu .fchip:not([aria-pressed="true"]){background:var(--surface)}

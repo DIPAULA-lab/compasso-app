@@ -219,9 +219,32 @@ function compassoAreaPicker(){
   (field.parentElement.classList.contains('frow')?field.parentElement:field).after(menu);
  });
 }
+/* Movimento da troca de área, só com o padrão aprovado (COMPASSO_MOTION): a lista abre e fecha como as
+   outras áreas que se expandem (altura + opacidade, collapse 280 ms, standard ao abrir e exit ao fechar);
+   a seta gira em state 240 ms; a área escolhida dá o mesmo pulso da conclusão (check 360 ms), o nome
+   novo entra no campo com fade (state) e a lista fecha depois do pulso. Movimento reduzido: tudo instantâneo. */
+const compassoAreaAnim=new WeakMap();
+function compassoAreaMenu(m,b,open){
+ compassoAreaAnim.get(m)?.cancel();compassoAreaAnim.delete(m);b.setAttribute('aria-expanded',String(open));
+ if(!motionOK()){m.hidden=!open;return}
+ const M=COMPASSO_MOTION.duration,E=COMPASSO_MOTION.easing;
+ if(open){m.hidden=false;const h=m.offsetHeight;
+  const a=m.animate([{height:'0px',paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',opacity:0,overflow:'hidden'},{height:h+'px',opacity:1,overflow:'hidden'}],{duration:M.collapse,easing:E.standard});
+  compassoAreaAnim.set(m,a);a.finished.then(()=>compassoAreaAnim.delete(m),()=>{});
+  m.querySelectorAll('.fchip').forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],{duration:M.state,delay:Math.min(i,8)*20,easing:E.standard,fill:'backwards'}));
+ }else{const h=m.offsetHeight;
+  const a=m.animate([{height:h+'px',opacity:1,overflow:'hidden'},{height:'0px',paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',opacity:0,overflow:'hidden'}],{duration:M.collapse,easing:E.exit});
+  compassoAreaAnim.set(m,a);a.finished.then(()=>{if(compassoAreaAnim.get(m)===a){m.hidden=true;compassoAreaAnim.delete(m)}},()=>{});
+ }
+}
 A['form-area-open']=d=>{const m=document.getElementById(d.for+'-menu'),b=document.getElementById(d.for+'-btn');if(!m||!b)return;
- m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden));if(!m.hidden)m.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true})};
-A['form-area']=d=>{const sel=document.getElementById(d.for);if(!sel)return;sel.value=d.v;sel.dispatchEvent(new Event('change',{bubbles:true}));
+ const open=b.getAttribute('aria-expanded')!=='true';compassoAreaMenu(m,b,open);if(open)m.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true})};
+A['form-area']=(d,el)=>{const sel=document.getElementById(d.for);if(!sel)return;sel.value=d.v;sel.dispatchEvent(new Event('change',{bubbles:true}));
  document.querySelectorAll(`#sheet [data-act="form-area"][data-for="${d.for}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===d.v));
- const b=document.getElementById(d.for+'-btn'),m=document.getElementById(d.for+'-menu');if(b){b.innerHTML=compassoAreaFace(sel);b.setAttribute('aria-expanded','false');b.focus({preventScroll:true})}if(m)m.hidden=true};
+ const b=document.getElementById(d.for+'-btn'),m=document.getElementById(d.for+'-menu');
+ if(b){b.innerHTML=compassoAreaFace(sel);b.focus({preventScroll:true});
+  if(motionOK())b.querySelectorAll('.chip-ic,.as-n').forEach(x=>x.animate([{opacity:0},{opacity:1}],{duration:COMPASSO_MOTION.duration.state,easing:COMPASSO_MOTION.easing.standard}))}
+ if(el&&motionOK())pop(el);
+ if(m&&b){const close=()=>{if(b.getAttribute('aria-expanded')==='true')compassoAreaMenu(m,b,false)};motionOK()?setTimeout(close,COMPASSO_MOTION.duration.check):close()}
+};
 {const open0=openModal;openModal=html=>{open0(html);compassoAreaPicker()}}
