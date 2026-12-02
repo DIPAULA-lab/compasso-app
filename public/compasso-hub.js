@@ -5,7 +5,9 @@ let hubPage=0,hubFilled='',hubTarget=null,hubTargetT=0;
 const HUB_R=19,HUB_C=2*Math.PI*HUB_R;
 function hubDay(k){
   if(k>today())return null;
-  const D=dayData(k),tasks=[...D.late,...D.open,...D.done],habs=D.habits.filter(x=>x.freq!=='weekly');
+  const D=dayData(k),tasks=[...D.late,...D.open,...D.done],// hábitos do dia: os diários e programados, e os semanais que ainda faltam na semana (ou que foram feitos hoje);
+  // antes os semanais ("3x por semana") ficavam fora e o resumo mostrava menos hábitos que o plano do dia
+  habs=D.habits.filter(x=>x.freq!=='weekly'||doneOn(x.id,k)||weekCount(x,monOf(pd(k)))<(x.target||1));
   const tDone=tasks.filter(x=>x.done).length,hDone=habs.filter(x=>doneOn(x.id,k)).length,wDone=S.workouts.filter(w=>w.date===k).length;
   return {total:tasks.length+habs.length+wDone,done:tDone+hDone+wDone,tasks:[tDone,tasks.length],habs:[hDone,habs.length]};
 }
