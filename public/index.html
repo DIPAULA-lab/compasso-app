@@ -1112,12 +1112,21 @@ const INICIO_COR={fin:'verde',saude:'azul',vida:'carmesim',trab:'ambar',casa:'ve
 const INICIO_ICONE={fin:'wallet',saude:'heart-pulse',vida:'user',trab:'briefcase',casa:'house',estudo:'book',lazer:'football'};
 function applyInicio(){
   let p=null;try{p=JSON.parse(localStorage.getItem('compasso:inicio:escolhas')||'null');localStorage.removeItem('compasso:inicio:escolhas')}catch{}
-  if(!p||!Array.isArray(p.habitos)||!p.habitos.length||S.habits.length)return;
+  if(!p||S.habits.length)return;
+  const areas=Array.isArray(p.areas)?p.areas:[],habitos=Array.isArray(p.habitos)?p.habitos:[];
+  if(!habitos.length&&!areas.length)return;
   const cats=S.cats.slice(),t=today(),now=new Date().toISOString();
-  const catFor=h=>{const name=String(h.area||'Geral').slice(0,60);let c=cats.find(x=>String(x.name).toLowerCase()===name.toLowerCase());
-    if(!c){c={id:uid(),name,c:INICIO_COR[h.pal]||'azul',icon:INICIO_ICONE[h.pal]||'layers'};cats.push(c)}return c.id};
+  // v2 traz a cor e o ícone escolhidos; o localStorage é entrada não confiável: só vale cor da paleta e ícone que existe,
+  // senão cai no balde (v1). Uma área que a conta já tem (mesmo nome) é reaproveitada como está.
+  const corDe=o=>AREA_IDS.includes(o.cor)?o.cor:(INICIO_COR[o.pal]||'azul');
+  const iconeDe=o=>(typeof o.icone==='string'&&Object.prototype.hasOwnProperty.call(LUCIDE,o.icone))?o.icone:(INICIO_ICONE[o.pal]||'layers');
+  const catNamed=(nome,o)=>{const name=String(nome||'Geral').slice(0,60);let c=cats.find(x=>String(x.name).toLowerCase()===name.toLowerCase());
+    if(!c){c={id:uid(),name,c:corDe(o),icon:iconeDe(o)};cats.push(c)}return c.id};
+  // áreas escolhidas na trilha viram categorias mesmo sem hábito
+  areas.slice(0,50).forEach(a=>{if(a&&typeof a==='object'&&String(a.nome||'').trim())catNamed(a.nome,a)});
+  const catFor=h=>catNamed(h.area,h);
   const days=a=>(Array.isArray(a)?a:[]).map(Number).filter(d=>Number.isInteger(d));
-  p.habitos.slice(0,50).forEach((h,i)=>{
+  habitos.slice(0,50).forEach((h,i)=>{
     const name=String(h.nome||'').trim().slice(0,120);if(!name)return;
     let freq='daily',rec=null;const wd=days(h.dias).filter(d=>d>=0&&d<7);
     if(h.freq==='weekly'&&wd.length&&wd.length<7){freq='sched';rec={freq:'weekly',every:1,days:[...new Set(wd)].sort((a,b)=>a-b),start:t,until:''}}
@@ -1131,7 +1140,7 @@ function applyInicio(){
     put('habits',uid(),{name,freq,rec,target:3,cat:catFor(h),autoW:'',c:7,goalId:'',goalW:1,goalTarget:null,archived:false,order:i,reminderEnabled:!!h.lembrete,reminderTime:time,createdAt:now});
   });
   if(cats.length!==S.cats.length)putMeta('categories',{items:cats});
-  toast('Seus hábitos da trilha de início foram criados.');
+  toast(habitos.length?'Seus hábitos da trilha de início foram criados.':'Suas áreas da trilha de início foram criadas.');
 }
 let inicioChecked=false;
 
