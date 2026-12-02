@@ -26,6 +26,8 @@ function hubRing(p,stroke,inner,size,w){
   return `<span class="hb-ring" style="width:${size}px;height:${size}px"><svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" class="hb-tr" style="stroke-width:${w}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" class="hb-arc" stroke="${stroke}" stroke-dasharray="${c.toFixed(2)}" style="stroke-width:${w};stroke-dashoffset:${(c*(1-clamp(p,0,1))).toFixed(2)}"/></svg><span class="hb-ctr">${inner}</span></span>`;
 }
 const hubCount=(a,b)=>`<span class="hb-n"><b>${a}</b><span>/${b}</span></span>`;
+// a página que não está na tela sai do foco e da árvore de acessibilidade (o leitor só anuncia a visível)
+const hubPageAttrs=i=>i===hubPage?'':' inert aria-hidden="true"';
 function hubMini(label,icon,done,total,go){
   return `<button type="button" class="card hb-mini" data-act="bf-go" data-t="${go}" aria-label="${label}: ${done} de ${total}">${hubCount(done,total)}<span class="hb-l">${label}</span>${hubRing(total?done/total:0,'var(--ink)',ic(icon),56,5)}</button>`;
 }
@@ -36,7 +38,7 @@ function hubPageDay(k){
   const left=[tLeft?`<b>${tLeft} ${tLeft===1?'tarefa':'tarefas'}</b>`:'',hLeft?`<b>${hLeft} ${hLeft===1?'hábito':'hábitos'}</b>`:''].filter(Boolean).join(' e ');
   const line=k>tk?'Ainda não chegou. Planeje o que quiser.':!d.total?'Nada marcado para este dia.':!left?'Tudo feito neste dia.':`Faltam ${left} para fechar ${k===tk?'o dia':'este dia'}.`;
   const ww=S.workouts.filter(w=>w.date>=dk(monOf(pd(k)))&&w.date<=k&&w.date<=tk).length;
-  return `<div class="hb-page" aria-label="Visão geral">
+  return `<div class="hb-page" aria-label="Visão geral"${hubPageAttrs(0)}>
    <section class="card hb-day"><div class="hb-day-t"><p class="hb-big-n">${hubCount(d.done,d.total)}</p><p class="hb-cap">${k===tk?'Concluídos hoje':'Concluídos no dia'}</p><p class="hb-line">${line}</p></div>${hubRing(d.total?d.done/d.total:0,'var(--ink)','<img class="hb-mark" src="inicio-mark.svg" alt="">',128,12)}</section>
    <div class="hb-minis">${hubMini('Tarefas','checks',d.tasks[0],d.tasks[1],'Tarefas')}${hubMini('Hábitos','habits',d.habs[0],d.habs[1],'Hábitos')}${hubMini('Treinos','work',ww,weekTarget(),'__treinos')}</div></div>`;
 }
@@ -51,7 +53,7 @@ function hubPageHabits(k){
   const mon=monOf(pd(k)),hs=activeHabits();
   const cards=hs.map(x=>{const c=catOf(x.cat),g=hubHabitGoal(x,mon),col=areaVar(c,'graphic');
     return `<button type="button" class="card hb-hab" data-act="bf-go" data-t="Hábitos" aria-label="${esc(x.name)}: ${g.done} de ${g.target} nesta semana">${hubCount(g.done,g.target)}<span class="hb-l">${tn(x.name)}</span>${hubRing(g.done/g.target,col,`<span style="color:${col}">${lucide(areaIconOf(c),20)}</span>`,56,5)}</button>`}).join('');
-  return `<div class="hb-page" aria-label="Hábitos da semana">${cards?`<div class="hb-habs">${cards}</div>`:'<section class="card hb-empty"><p class="hb-line">Nenhum hábito ainda. Use o + para criar um.</p></section>'}</div>`;
+  return `<div class="hb-page" aria-label="Hábitos da semana"${hubPageAttrs(1)}>${cards?`<div class="hb-habs">${cards}</div>`:'<section class="card hb-empty"><p class="hb-line">Nenhum hábito ainda. Use o + para criar um.</p></section>'}</div>`;
 }
 /* 3 · metas (as mais próximas do prazo, com a pílula da área) e treinos (gráfico neutro) */
 function hubPageGoals(){
@@ -62,7 +64,7 @@ function hubPageGoals(){
   const weeks=[...Array(12)].map((_,i)=>addD(monOf(new Date()),(i-11)*7)),inW=(d,m)=>d>=dk(m)&&d<=dk(addD(m,6));
   CH.hubw={labels:weeks.map(m=>fmtD(dk(m))),series:(typ==='all'?types:[typ]).map(t=>({name:WT[t].n,color:cv(WT[t].g),values:weeks.map(m=>S.workouts.filter(w=>w.type===t&&inW(w.date,m)).length)})),fmt:v=>nf(v),target:typ==='all'?weekTarget():0,int:true};
   const chips=types.length?`<div class="hb-chips" role="group" aria-label="Tipo de treino">${[['all','Todos'],...types.map(t=>[t,WT[t].n])].map(([t,l])=>`<button class="fchip" aria-pressed="${t===typ}" data-act="st-type" data-v="${t}">${t==='all'?'':`<i style="background:${cv(WT[t].g)}"></i>`}${l}</button>`).join('')}</div>`:'';
-  return `<div class="hb-page" aria-label="Metas e treinos">
+  return `<div class="hb-page" aria-label="Metas e treinos"${hubPageAttrs(2)}>
    <section class="card hb-goals">${rows||'<p class="hb-line">Nenhuma meta ativa. Use o + para criar uma.</p>'}</section>
    <section class="card hb-wk">${types.length?`${chips}<div class="chart" data-chart="hubw" aria-label="Treinos por semana, últimas 12 semanas"></div>`:'<p class="hb-line">Os treinos aparecem aqui quando chegarem do Strava ou forem registrados.</p>'}</section></div>`;
 }
@@ -83,6 +85,12 @@ function hubDots(){document.querySelectorAll('.hb-dots button').forEach((b,j)=>b
    Movimento reduzido: troca instantânea. Toques que viraram arraste não disparam botões nem a dica do gráfico. */
 const hubN=()=>document.querySelectorAll('.hb-pages>.hb-page').length;
 let hubAnim=[],hubDrag=null,hubSwallow=false;
+// páginas fora da tela não recebem Tab nem o leitor: focar um botão delas fazia o navegador rolar
+// .hb-pages (overflow:hidden) e o translateX não acompanhava — o cartão ficava cortado até recarregar
+function hubA11y(el){
+  [...el.children].forEach((p,i)=>{const on=i===hubPage;p.inert=!on;if(on)p.removeAttribute('aria-hidden');else p.setAttribute('aria-hidden','true')});
+}
+function hubPin(el){if(el.scrollLeft)el.scrollLeft=0}
 function hubSet(offsetPx,animate,fromH){
   const el=document.querySelector('.hb-pages');if(!el)return;const w=el.clientWidth,pages=[...el.children];
   hubAnim.forEach(a=>a.cancel());hubAnim=[];
@@ -93,6 +101,7 @@ function hubSet(offsetPx,animate,fromH){
   if(offsetPx===0){const p=pages[hubPage];if(p){const h=p.offsetHeight;
     if(anim&&fromH&&Math.abs(fromH-h)>1)hubAnim.push(el.animate([{height:fromH+'px'},{height:h+'px'}],{duration:M,easing:E}));
     hubLastH=h;el.style.height=h+'px'}}
+  hubA11y(el);
 }
 function hubGo(i,fromH){
   const el=document.querySelector('.hb-pages');const h0=fromH||(el?el.getBoundingClientRect().height:0);
@@ -104,6 +113,13 @@ function hubDots(){hubGo(hubPage)}
 A['hb-page']=d=>hubGo(+d.i);
 function hubKeep(){
   const el=document.querySelector('.hb-pages');if(!el)return;
+  // a posição é só o transform; se o foco (ou o navegador) rolar o trilho, devolve scrollLeft a 0
+  if(!el._hubPin){el._hubPin=1;const pin=()=>hubPin(el);
+    // o navegador rola o trilho depois do focusin (e o scroll pode chegar no quadro seguinte)
+    el.addEventListener('focusin',()=>{pin();requestAnimationFrame(pin)});
+    el.addEventListener('scroll',pin,{passive:true});
+  }
+  hubPin(el);hubA11y(el);
   // o render apaga o style das páginas: devolve a posição final; se a troca está animando, não a interrompe
   if(!hubDrag){if(hubAnim.some(x=>x.playState==='running')){const w=el.clientWidth;[...el.children].forEach(p=>p.style.transform=`translateX(${-hubPage*w}px)`);el.style.height=hubLastH+'px'}else hubSet(0,false)}
   if(el.dataset.on)return;el.dataset.on=1;
