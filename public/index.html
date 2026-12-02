@@ -1746,7 +1746,7 @@ function vTarefas(){
   const base=UI.taskShow==='open'?open:all.filter(x=>x.done);
   const cats=catList(),knownCats=new Set(cats.map(c=>c.id)),hasUncat=base.some(x=>!knownCats.has(x.cat));
   h+=`<div class="filters"><div class="task-cats"><button class="fchip" aria-pressed="${UI.taskCat==='all'}" data-act="task-cat" data-c="all">Todas <span class="n">${base.length}</span></button>`+
-    cats.map(c=>`<button class="fchip" aria-pressed="${UI.taskCat===c.id}" data-act="task-cat" data-c="${c.id}">${catIcon(c,14)}<span class="fc-n" style="color:${catTone(c)}">${esc(c.name)}</span> <span class="n">${base.filter(x=>x.cat===c.id).length}</span></button>`).join('')+
+    cats.map(c=>`<button class="fchip area-chip" style="--ac-pill:${areaVar(c,'pill')};--ac-ink:${areaVar(c,'ink')};--ac-g:${areaVar(c,'graphic')}" aria-pressed="${UI.taskCat===c.id}" data-act="task-cat" data-c="${c.id}">${catIcon(c,14)}<span class="fc-n" style="color:${catTone(c)}">${esc(c.name)}</span> <span class="n">${base.filter(x=>x.cat===c.id).length}</span></button>`).join('')+
     (hasUncat?`<button class="fchip" aria-pressed="${UI.taskCat==='__uncategorized'}" data-act="task-cat" data-c="__uncategorized">Sem área <span class="n">${base.filter(x=>!knownCats.has(x.cat)).length}</span></button>`:'')+
     `</div>${UI.taskShow==='open'?`<div class="seg" role="group" aria-label="Agrupar por"><button aria-pressed="${UI.taskGroup!=='due'}" data-act="task-group" data-g="cat">Área</button><button aria-pressed="${UI.taskGroup==='due'}" data-act="task-group" data-g="due">Prazo</button></div>`:''}<div class="seg" role="group" aria-label="Mostrar"><button aria-pressed="${UI.taskShow==='open'}" data-act="task-show" data-s="open">Abertas</button><button aria-pressed="${UI.taskShow==='done'}" data-act="task-show" data-s="done">Concluídas</button></div></div>`;
   if(UI.taskShow==='open')h+=quickAdd();
@@ -1939,7 +1939,7 @@ function areaConsCard(){
   const st=areaConsStats(sel),col=areaVar(sel,'graphic');
   const row=(l,sub,v)=>`<div class="hb"><span class="lb">${l}<small>${sub}</small></span><span class="tr"><i style="width:${(v||0)*100}%;background:${col}"></i></span><span class="val">${v==null?'–':Math.round(v*100)+'%'}</span></div>`;
   return `<section class="card area-cons"><div class="card-h"><h2>Consistência por área</h2><span class="muted small">30 dias</span></div>
-   <div class="st-types" role="group" aria-label="Área">${cats.map(c=>`<button class="fchip" aria-pressed="${c.id===sel.id}" data-act="cons-area" data-v="${esc(c.id)}">${catIcon(c,14)}<span class="fc-n" style="color:${catTone(c)}">${esc(c.name)}</span></button>`).join('')}</div>
+   <div class="st-types" role="group" aria-label="Área">${cats.map(c=>`<button class="fchip area-chip" style="--ac-pill:${areaVar(c,'pill')};--ac-ink:${areaVar(c,'ink')};--ac-g:${areaVar(c,'graphic')}" aria-pressed="${c.id===sel.id}" data-act="cons-area" data-v="${esc(c.id)}">${catIcon(c,14)}<span class="fc-n" style="color:${catTone(c)}">${esc(c.name)}</span></button>`).join('')}</div>
    ${row('Hábitos',`${st.hn} ${st.hn===1?'hábito':'hábitos'}`,st.h)}${row('Tarefas',`${st.tn} com prazo no período`,st.t)}${row('Metas',`${st.gn} ${st.gn===1?'ativa':'ativas'}`,st.g)}</section>`;
 }
 function chartCard(key,title,legend=false,note=''){
