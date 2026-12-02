@@ -1260,7 +1260,7 @@ function dueTag(x,opt={}){
 }
 const PRIO={1:'Alta',2:'Média',3:'Baixa'};
 function taskRow(x,showCategory=true){
-  const meta=`${showCategory?catChip(x.cat):''}${dueBtn(x)}${x.prio&&x.prio!=2?`<span class="prio p${x.prio}"${x.prio==1?` style="color:${areaVar(catOf(x.cat).c,'tone')}"`:''}>${x.prio==1?'▲ Alta':'▽ Baixa'}</span>`:''}${hasRec(x.rec)?`<span class="tag rec">↻ ${esc(recLabel(x.rec))}</span>`:''}${goalOf(x.goalId)?`<span class="tag goal">◎ ${esc(goalOf(x.goalId).title)}</span>`:''}${x.notes?'<span class="muted small">· nota</span>':''}`;
+  const meta=`${showCategory?catChip(x.cat):''}${dueBtn(x)}${x.prio&&x.prio!=2?`<span class="prio p${x.prio}"${x.prio==1?` style="color:${areaVar(catOf(x.cat).c,'tone')}"`:''}>${x.prio==1?'▲ Alta':'▽ Baixa'}</span>`:''}${hasRec(x.rec)?`<span class="tag rec">↻ ${esc(recLabel(x.rec))}</span>`:''}${goalOf(x.goalId)?`<span class="tag goal"><span style="color:${catTone(catOf(x.cat))}">◎</span> ${esc(goalOf(x.goalId).title)}</span>`:''}${x.notes?'<span class="muted small">· nota</span>':''}`;
   return `<div class="row ${x.done?'done':''}" data-key="t:${x.id}">
     <button class="check" role="checkbox" aria-checked="${!!x.done}" aria-label="Concluir ${esc(x.title)}" data-act="task-toggle" data-id="${x.id}">${CHECK}</button>
     <div class="main"><button class="t" data-act="task-edit" data-id="${x.id}">${esc(x.title)}</button>
@@ -1609,7 +1609,7 @@ function tasksByCat(open){
     const items=[...gr.items].sort(sorter);const late=items.filter(x=>x.due&&x.due<t).length;
     return `<div class="cg" data-key="cg:${gr.cat.id}" style="--gc:${cv(gr.cat.c)}"><div class="cg-h"><i></i>${esc(gr.cat.name)}<span class="mono">${items.length} aberta${items.length>1?'s':''}${late?` · <b style="color:var(--ink);font-weight:600">${late} atrasada${late>1?'s':''}</b>`:''}</span></div>
       <div class="list">${items.slice(0,5).map(x=>`<div class="row compact" data-key="t:${x.id}"><button class="check" role="checkbox" aria-checked="false" aria-label="Concluir ${esc(x.title)}" data-act="task-toggle" data-id="${x.id}">${CHECK}</button>
-        <div class="main"><button class="t" data-act="task-edit" data-id="${x.id}">${esc(x.title)}</button></div>${goalOf(x.goalId)?`<span class="goalic" title="Meta: ${esc(goalOf(x.goalId).title)}">◎</span>`:''}${hasRec(x.rec)?`<span class="recic" title="${esc(recLabel(x.rec))}">↻</span>`:''}${x.prio==1?'<span class="prio p1" title="Prioridade alta">▲</span>':''}${dueTag(x)}</div>`).join('')}</div>
+        <div class="main"><button class="t" data-act="task-edit" data-id="${x.id}">${esc(x.title)}</button></div>${goalOf(x.goalId)?`<span class="goalic" style="color:${catTone(catOf(x.cat))}" title="Meta: ${esc(goalOf(x.goalId).title)}">◎</span>`:''}${hasRec(x.rec)?`<span class="recic" title="${esc(recLabel(x.rec))}">↻</span>`:''}${x.prio==1?'<span class="prio p1" title="Prioridade alta">▲</span>':''}${dueTag(x)}</div>`).join('')}</div>
       ${items.length>5?`<button class="btn ghost small" data-act="task-go" data-c="${gr.cat.id}">+${items.length-5} em ${esc(gr.cat.name)}</button>`:''}</div>`}).join('');
   return h+`</section>`;
 }
@@ -2100,7 +2100,8 @@ function taskModal(x,date,goalId,categoryId){
    ${rangeFields('f-due',x.startDate||x.due,x.startDate?x.due:'')}
    <details class="more-opts" ${x.dueTime||x.goalId||hasRec(x.rec)||x.notes?'open':''}><summary>Mais opções <span>horário, lembrete, repetição e notas</span></summary><div class="more-body">
    <div class="frow"><div class="field"><label for="f-due-time">Horário do prazo (opcional)</label><input type="time" id="f-due-time" value="${esc(x.dueTime||'')}"><span class="muted small">Sem horário: ${esc(notificationPrefs().taskTime)}.</span></div><label class="chip"><input type="checkbox" id="f-remind" ${x.reminderEnabled!==false?'checked':''}> Lembrar desta tarefa</label></div>
-   <input type="hidden" id="f-goal" value="${esc(x.goalId||'')}"><input type="hidden" id="f-gw" value="${x.goalW||1}">
+   <div class="frow"><div class="field"><label for="f-goal">Faz parte da meta</label><select id="f-goal">${goalOptions(x.goalId)}</select></div>
+   <div class="field" data-needgoal><label for="f-gw">Peso na meta</label><select id="f-gw">${weightOptions(x.goalW)}</select></div></div>
    ${recFields('tr',x.rec,{hideStart:true,label:'Repetir tarefa'})}
    <p class="muted small" style="margin:0" data-show-note>Tarefas recorrentes: ao concluir, a próxima ocorrência é criada com o novo prazo.</p>
    <div class="field"><label for="f-notes">Notas</label><textarea id="f-notes">${esc(x.notes||'')}</textarea></div></div></details>${foot('task-del',x.id)}</form>`);
@@ -2128,7 +2129,10 @@ function habitModal(x){
    <div class="field"><label for="f-autow">Marcar com treino</label><select id="f-autow">${AUTOW.map(([v,l])=>`<option value="${v}" ${(x.autoW||'')===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
    <p class="muted small" style="margin:0">Um treino no dia marca o hábito.</p>
    <div class="frow"><label class="chip"><input type="checkbox" id="f-remind" ${x.reminderEnabled!==false?'checked':''}> Lembrar deste hábito</label><div class="field"><label for="f-remind-time">Horário do lembrete</label><input type="time" id="f-remind-time" value="${esc(x.reminderTime||notificationPrefs().habitTime)}"></div></div>
-   <input type="hidden" id="f-goal" value="${esc(x.goalId||'')}"><input type="hidden" id="f-gw" value="${x.goalW||1}"><input type="hidden" id="f-gtarget" value="${x.goalTarget||''}">
+   <div class="frow"><div class="field"><label for="f-goal">Faz parte da meta</label><select id="f-goal">${goalOptions(x.goalId)}</select></div>
+   <div class="field" data-needgoal><label for="f-gw">Peso na meta</label><select id="f-gw">${weightOptions(x.goalW)}</select></div>
+   <div class="field" data-needgoal><label for="f-gtarget">Execuções para 100%</label><input type="number" min="1" id="f-gtarget" value="${x.goalTarget||''}" placeholder="automático"></div></div>
+   <p class="muted small" style="margin:0" data-needgoal id="f-gtarget-hint"></p>
    ${x.id?`<label class="chip" style="font-size:13px"><input type="checkbox" id="f-arch" ${x.archived?'checked':''}> Arquivado (some das listas, mantém o histórico)</label>`:''}
    ${foot('habit-del',x.id)}</form>`);
 }
@@ -2720,6 +2724,12 @@ function applyTheme(t){
 .sheet .more-opts .more-body{margin-top:16px}
 .sheet .more-opts summary{flex-wrap:wrap;row-gap:2px}
 .sheet .more-opts summary span{flex-basis:100%;padding-left:15px;font-weight:500}
+/* dentro de "Mais opções" (fundo cinza) os seletores de área e de meta ficam brancos, como os outros campos */
+.sheet .more-opts .area-select,.sheet .more-opts .area-menu{background:var(--surface)}
+.sheet .area-menu .fchip:not(.area-chip):not([aria-pressed="true"]){background:var(--surface)}
+.sheet .more-opts .area-menu .fchip:not([aria-pressed="true"]){background:var(--fill);border-color:transparent}
+/* "Nenhuma" selecionada: preenchida em ink, texto no fundo (antes ficava um chip vazio) */
+.sheet .q-areas .fchip:not(.area-chip)[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .sheet .more-opts input[type=text],.sheet .more-opts input[type=number],.sheet .more-opts input[type=date],.sheet .more-opts input[type=time],.sheet .more-opts select,.sheet .more-opts textarea{background:var(--surface)}
 .sheet-foot{margin-top:24px}
 .sheet-foot [data-act="close"]{display:none}

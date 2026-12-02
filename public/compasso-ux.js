@@ -248,3 +248,29 @@ A['form-area']=(d,el)=>{const sel=document.getElementById(d.for);if(!sel)return;
  if(m&&b){const close=()=>{if(b.getAttribute('aria-expanded')==='true')compassoAreaMenu(m,b,false)};motionOK()?setTimeout(close,COMPASSO_MOTION.duration.check):close()}
 };
 {const open0=openModal;openModal=html=>{open0(html);compassoAreaPicker()}}
+
+/* "Faz parte da meta" (hábito e tarefa): o mesmo seletor da área — o campo mostra a meta escolhida com o
+   ícone e a cor da área dela; ao tocar, as metas aparecem como chips com ícone e cor. "Nenhuma" desliga. */
+function compassoGoalFace(sel){const g=goalOf(sel.value);if(!g)return `<span class="as-n" style="color:var(--ink-3)">Nenhuma</span>${ic('down')}`;
+ const c=catOf(g.cat);return `${catIcon(c,16)}<span class="as-n" style="color:${catTone(c)}">${esc(g.title)}</span>${ic('down')}`}
+function compassoGoalPicker(){
+ const sel=document.querySelector('#sheet select#f-goal');if(!sel||sel.dataset.picker)return;sel.dataset.picker='1';
+ // só aparece se a pessoa tem metas (ativas, ou a já ligada); sem metas, o campo e o peso somem
+ if(![...sel.options].some(o=>o.value&&goalOf(o.value))){const row=sel.closest('.frow')||sel.closest('.field');if(row)row.hidden=true;document.querySelectorAll('#sheet [data-needgoal]').forEach(x=>x.hidden=true);return}
+ const field=sel.closest('.field');const label=field.querySelector('label');label.id='f-goal-l';
+ sel.hidden=true;sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');
+ const btn=document.createElement('button');btn.type='button';btn.className='area-select';btn.id='f-goal-btn';btn.dataset.act='form-area-open';btn.dataset.for='f-goal';
+ btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls','f-goal-menu');btn.setAttribute('aria-labelledby','f-goal-l f-goal-btn');btn.innerHTML=compassoGoalFace(sel);label.htmlFor=btn.id;sel.after(btn);
+ const menu=document.createElement('div');menu.className='q-areas area-menu';menu.id='f-goal-menu';menu.hidden=true;menu.setAttribute('role','group');menu.setAttribute('aria-labelledby','f-goal-l');
+ menu.innerHTML=[...sel.options].map(o=>{const g=goalOf(o.value),c=g?catOf(g.cat):null,on=o.value===sel.value;
+  return g?`<button type="button" class="fchip area-chip" style="--ac-pill:${areaVar(c,'pill')};--ac-ink:${areaVar(c,'ink')}" aria-pressed="${on}" data-act="form-area" data-for="f-goal" data-v="${esc(o.value)}">${catIcon(c,14)}<span class="fc-n" style="color:${catTone(c)}">${esc(g.title)}</span></button>`
+   :`<button type="button" class="fchip" aria-pressed="${on}" data-act="form-area" data-for="f-goal" data-v="">Nenhuma</button>`}).join('');
+ (field.parentElement.classList.contains('frow')?field.parentElement:field).after(menu);
+}
+{const face0=compassoAreaFace;compassoAreaFace=sel=>sel.id==='f-goal'?compassoGoalFace(sel):face0(sel)}
+{const open1=openModal;openModal=html=>{open1(html);compassoGoalPicker()}}
+/* + universal: escolher Tarefa/Hábito/Compromisso/Meta/Área e tocar no X volta ao menu Adicionar */
+let compassoFromAdd=false;
+document.addEventListener('click',e=>{const it=e.target.closest?.('#sheet .add-it');if(it)compassoFromAdd=true},true);
+{const close0=A.close;A.close=d=>{if(compassoFromAdd&&!document.querySelector('#sheet .add-grid')){compassoFromAdd=false;return A['add-menu']()}compassoFromAdd=false;return close0(d)}}
+{const cm=closeModal;closeModal=(...a)=>{compassoFromAdd=false;return cm(...a)}}
