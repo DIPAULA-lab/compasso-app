@@ -1943,10 +1943,10 @@ function areaConsCard(){
    ${row('Hábitos',`${st.hn} ${st.hn===1?'hábito':'hábitos'}`,st.h)}${row('Tarefas',`${st.tn} com prazo no período`,st.t)}${row('Metas',`${st.gn} ${st.gn===1?'ativa':'ativas'}`,st.g)}</section>`;
 }
 /* Progresso › Áreas: o resumo de cada área e o lugar de cuidar dela — editar a área e ver, marcar e criar
-   as metas, hábitos e tarefas ligados a ela. Reusa os chips de área, as pílulas, taskRow e o check dos hábitos. */
+   as metas, hábitos e tarefas ligados a ela. Criar uma área nova fica no + universal (Área), como os outros cadastros. Reusa os chips de área, as pílulas, taskRow e o check dos hábitos. */
 function vAreas(){
   const cats=catList(),c=cats.find(x=>x.id===UI.areaSel)||cats[0],tk=today();
-  const chips=`<div class="st-types area-pick" role="group" aria-label="Área">${cats.map(x=>`<button class="fchip area-chip" style="--ac-pill:${areaVar(x,'pill')};--ac-ink:${areaVar(x,'ink')};--ac-g:${areaVar(x,'graphic')}" aria-pressed="${x.id===c.id}" data-act="area-pick" data-v="${esc(x.id)}">${catIcon(x,14)}<span class="fc-n" style="color:${catTone(x)}">${esc(x.name)}</span></button>`).join('')}<button class="fchip" data-act="area-new">${ic('plus')}Nova área</button></div>`;
+  const chips=`<div class="st-types area-pick" role="group" aria-label="Área">${cats.map(x=>`<button class="fchip area-chip" style="--ac-pill:${areaVar(x,'pill')};--ac-ink:${areaVar(x,'ink')};--ac-g:${areaVar(x,'graphic')}" aria-pressed="${x.id===c.id}" data-act="area-pick" data-v="${esc(x.id)}">${catIcon(x,14)}<span class="fc-n" style="color:${catTone(x)}">${esc(x.name)}</span></button>`).join('')}</div>`;
   const tasks=S.tasks.filter(x=>x.cat===c.id&&!x.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
   const habits=activeHabits().filter(x=>x.cat===c.id),goals=S.goals.filter(g=>!g.done&&g.cat===c.id),st=areaConsStats(c),tone=areaVar(c,'ink');
   const pct=v=>v==null?'–':Math.round(v*100)+'%';
