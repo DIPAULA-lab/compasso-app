@@ -223,16 +223,103 @@ assert.match(downIo.logs.err, /GitHub HTTP 500/);
 assert.doesNotMatch(downIo.logs.err, /Publicacao exige merge/);
 assert.equal(downIo.logs.err.includes(TOKEN), false);
 
+function dispatchEnv(extra = {}) {
+  return {GITHUB_REPOSITORY: REPO, GITHUB_SHA: SHA, GH_TOKEN: TOKEN, GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF: 'refs/heads/main', ...extra};
+}
+const manual = router([
+  {when: path => path.includes('/commits/') && path.includes('/pulls'), body: () => [pr({number: 30})]},
+  {when: path => path === `/repos/${REPO}/git/ref/heads/main`, body: () => ({object: {sha: SHA}})}
+]);
+const manualIo = capture();
+const manualCode = await run(dispatchEnv(), {fetchImpl: manual.fetchImpl, delaysMs: [0], log: () => {}});
+manualIo.restore();
+assert.equal(manualCode, 0);
+assert.match(manualIo.logs.out, /PR #30 \(commits\/pulls\) confere com o commit na main\./);
+
+const manualDirect = router([
+  {when: path => path.includes('/commits/') && path.includes('/pulls'), body: () => []},
+  {when: path => pathOf(path) === `/repos/${REPO}/commits/${SHA}`, body: () => commit('disparo sem merge')},
+  {when: path => path.startsWith('/search/issues'), body: () => ({items: []})},
+  {when: path => pathOf(path) === `/repos/${REPO}/pulls`, body: () => []}
+]);
+const manualDirectIo = capture();
+const manualDirectCode = await run(dispatchEnv(), {fetchImpl: manualDirect.fetchImpl, delaysMs: [0], log: () => {}});
+manualDirectIo.restore();
+assert.equal(manualDirectCode, 1);
+assert.match(manualDirectIo.logs.err, /Publicacao exige merge de PR na main\./);
+
+const manualStale = router([
+  {when: path => path.includes('/commits/') && path.includes('/pulls'), body: () => [pr({number: 30})]},
+  {when: path => path === `/repos/${REPO}/git/ref/heads/main`, body: () => ({object: {sha: OTHER}})}
+]);
+const manualStaleIo = capture();
+const manualStaleCode = await run(dispatchEnv(), {fetchImpl: manualStale.fetchImpl, delaysMs: [0], log: () => {}});
+manualStaleIo.restore();
+assert.equal(manualStaleCode, 1);
+assert.match(manualStaleIo.logs.err, /Execucao antiga: main ja avancou\./);
+
 const workflow = readFileSync(new URL('../.github/workflows/pages.yml', import.meta.url), 'utf8');
-const production = workflow.slice(workflow.indexOf('\n  production:'));
+const guardSource = readFileSync(new URL('./require-merged-pr.mjs', import.meta.url), 'utf8');
+function jobBlock(name, next) {
+  const start = workflow.indexOf(`\n  ${name}:`);
+  const end = next ? workflow.indexOf(`\n  ${next}:`) : workflow.length;
+  assert.ok(start !== -1 && end > start, name);
+  return workflow.slice(start, end);
+}
+function ifLine(block) {
+  const line = block.split('\n').find(item => item.startsWith('    if:'));
+  return line ? line.slice('    if:'.length).trim() : '';
+}
+const verify = jobBlock('verify', 'preview');
+const preview = jobBlock('preview', 'production');
+const production = jobBlock('production');
+const productionIf = "(github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'";
+const previewIf = "github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.COMPASSO_ENABLE_PREVIEWS == 'true'";
+assert.equal(ifLine(production), productionIf);
+assert.equal(ifLine(preview), previewIf);
+assert.equal(ifLine(verify), '');
+assert.match(workflow, /on:\n  push:\n    branches: \['\*\*'\]\n  pull_request:\n    branches: \[main\]\n  workflow_dispatch:\n/);
+assert.deepEqual(workflow.split('\n').filter(line => line.includes('workflow_dispatch')).map(line => line.trim()), [
+  'workflow_dispatch:',
+  `if: ${productionIf}`
+]);
+function publishes({eventName, ref}) {
+  return (eventName === 'push' || eventName === 'workflow_dispatch') && ref === 'refs/heads/main';
+}
+for (const [eventName, ref, expected] of [
+  ['push', 'refs/heads/main', true],
+  ['push', 'refs/heads/feature', false],
+  ['workflow_dispatch', 'refs/heads/main', true],
+  ['workflow_dispatch', 'refs/heads/cursor/pages-manual-dispatch-cba2', false],
+  ['workflow_dispatch', 'refs/tags/main', false],
+  ['pull_request', 'refs/heads/main', false],
+  ['pull_request', 'refs/pull/31/merge', false],
+  ['schedule', 'refs/heads/main', false]
+]) assert.equal(publishes({eventName, ref}), expected, `${eventName} ${ref}`);
+function previews({eventName}) {
+  return eventName === 'pull_request';
+}
+assert.equal(previews({eventName: 'workflow_dispatch'}), false);
+assert.equal(previews({eventName: 'push'}), false);
+assert.equal(previews({eventName: 'pull_request'}), true);
+assert.match(production, /needs: verify/);
 assert.match(production, /github\.ref == 'refs\/heads\/main'/);
 assert.match(production, /contents: read/);
 assert.match(production, /pull-requests: read/);
+assert.doesNotMatch(production, /contents: write|pull-requests: write|actions: write|id-token:/);
 assert.match(production, /name: Exigir merge de pull request/);
 assert.match(production, /node scripts\/require-merged-pr\.mjs/);
+assert.match(production, /environment:\n {6}name: production\n {6}url: https:\/\/compasso-dipaula\.pages\.dev\n {4}concurrency:\n {6}group: compasso-pages-production\n {6}cancel-in-progress: false/);
+assert.match(preview, /group: pages-preview-\$\{?\{ github\.event\.pull_request\.number \}\}?/);
+assert.match(preview, /cancel-in-progress: true/);
+assert.match(workflow, /permissions:\n {2}contents: read\n/);
 assert.doesNotMatch(production, /commits\/\$GITHUB_SHA\/pulls/);
 assert.doesNotMatch(workflow, /COMPASSO_SKIP_MAIN_TIP/);
 assert.doesNotMatch(workflow, /--slurp[\s\S]{0,120}--jq/);
+const guardCode = guardSource.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+assert.doesNotMatch(guardCode, /head_commit|event\.before|github\.event|GITHUB_EVENT_NAME|GITHUB_REF\b/);
+assert.match(guardSource, /git\/ref\/heads\/main/);
+assert.match(guardSource, /env\.GITHUB_SHA/);
 
 async function live() {
   const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || execFileSync('gh', ['auth', 'token'], {encoding: 'utf8'}).trim();

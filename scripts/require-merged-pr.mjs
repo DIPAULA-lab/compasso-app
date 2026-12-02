@@ -2,6 +2,9 @@
 // GET /commits/{sha}/pulls, a busca por SHA e associatedPullRequests ficam vazios
 // quando o merge é feito pela API (o objeto do PR continua correto). Push direto
 // não tem esse merge_commit_sha e é recusado. Falha fechado se a lista não fechar.
+// Push e workflow_dispatch usam o mesmo critério. O script não lê campos do evento
+// de push (github.event.before, head_commit) nem GITHUB_REF: no disparo manual,
+// GITHUB_SHA já é o commit da ref escolhida, e a ponta da main é relida na API.
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 
