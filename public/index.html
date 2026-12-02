@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset=utf8><title>Compasso</title><script>/* tema escolhido em Ajustes (padrão: claro) */try{var t=localStorage.getItem("compasso:theme")||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px);overflow-anchor:none}body{overflow-anchor:none}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="pt-BR"><head><meta charset=utf8><title>Compasso</title><script>/* tema escolhido em Ajustes (padrão: claro) */try{var t=localStorage.getItem("compasso:theme")||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px);overflow-anchor:none;overflow-x:clip}body{overflow-anchor:none;overflow-x:clip}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <style>
 /* Tokens · design 2026 (Figma "compass"): branco, cartões com sombra suave, Helvetica Neue do sistema em tudo, inclusive no logo */
 /* Fallback com as métricas da Helvetica Neue, só com fontes locais (Android não tem Helvetica Neue nem Arial).
@@ -624,12 +624,12 @@ h1,h2,h3{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 
 /* Barra do topo: logo à esquerda */
 /* cabeçalho: tema e ajustes só com ícone (24, traço 2, em ink), alvo de 44 sem fundo, borda nem sombra */
-/* lua e engrenagem a 30px de centro a centro (6px entre os desenhos), como no Figma; o alvo de 44 cresce para fora de cada lado */
-.side-foot{gap:0;margin-right:-3px}
-.hd-ic{position:relative;display:grid;place-items:center;width:30px;height:44px;padding:0;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--ink);cursor:pointer;transition:transform var(--m-fast) var(--ez)}
+/* lua e engrenagem a 36px de centro a centro (12px entre os desenhos); o alvo de 44 cresce para fora de cada lado */
+.side-foot{gap:0;margin-right:-6px}
+.hd-ic{position:relative;display:grid;place-items:center;width:36px;height:44px;padding:0;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--ink);cursor:pointer;transition:transform var(--m-fast) var(--ez)}
 .hd-ic svg{display:block;width:24px;height:24px}
-.hd-ic::after{content:"";position:absolute;top:0;bottom:0;left:-14px;right:0}
-.hd-ic:last-child::after{left:0;right:-14px}
+.hd-ic::after{content:"";position:absolute;top:0;bottom:0;left:-8px;right:0}
+.hd-ic:last-child::after{left:0;right:-8px}
 .hd-ic:active{transform:scale(.94)}
 .hd-ic:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* lua ↔ sol: as duas camadas no mesmo lugar, troca só de opacidade (sem deslocar o layout) */
@@ -2079,7 +2079,7 @@ function taskModal(x,date,goalId,categoryId){
    <div class="frow"><div class="field"><label for="f-cat">Área</label><select id="f-cat">${catOptions(x.cat)}</select></div>
    <div class="field"><label for="f-due">Prazo / início</label><input type="date" id="f-due" value="${esc(x.startDate||x.due||'')}"></div>
    <div class="field"><label for="f-prio">Prioridade</label><select id="f-prio">${[1,2,3].map(p=>`<option value="${p}" ${+x.prio===p?'selected':''}>${PRIO[p]}</option>`).join('')}</select></div></div>
-   ${formWhen()}${rangeFields('f-due',x.startDate||x.due,x.startDate?x.due:'')}
+   ${rangeFields('f-due',x.startDate||x.due,x.startDate?x.due:'')}
    <details class="more-opts" ${x.dueTime||x.goalId||hasRec(x.rec)||x.notes?'open':''}><summary>Mais opções <span>horário, lembrete, repetição e notas</span></summary><div class="more-body">
    <div class="frow"><div class="field"><label for="f-due-time">Horário do prazo (opcional)</label><input type="time" id="f-due-time" value="${esc(x.dueTime||'')}"><span class="muted small">Sem horário: ${esc(notificationPrefs().taskTime)}.</span></div><label class="chip"><input type="checkbox" id="f-remind" ${x.reminderEnabled!==false?'checked':''}> Lembrar desta tarefa</label></div>
    <input type="hidden" id="f-goal" value="${esc(x.goalId||'')}"><input type="hidden" id="f-gw" value="${x.goalW||1}">
@@ -2119,10 +2119,10 @@ function goalModal(g){
   const auto=!!g.id&&goalMode(g)==='auto';
   openModal(`<h2>${g.id?'Editar meta':'Nova meta'}</h2><form class="form" data-form="goal" data-id="${g.id||''}">
    <div class="field"><label for="f-title">Meta</label><input type="text" id="f-title" required value="${esc(g.title)}" placeholder="Ex.: Correr 200 km no ano"></div>
-   <div class="field"><label for="f-cat">Área</label><select id="f-cat">${catOptions(g.cat||catList()[0].id)}</select></div>
-   ${auto?'<p class="muted small" style="margin:0">O progresso desta meta é calculado pelos hábitos e tarefas ligados a ela.</p>':`<div class="frow"><div class="field"><label for="f-current">Atual</label><input type="number" step="any" inputmode="decimal" id="f-current" value="${g.id?gCur(g):0}"></div>
+   ${auto?'<div class="field"><label for="f-cat">Área</label><select id="f-cat">'+catOptions(g.cat||catList()[0].id)+'</select></div><p class="muted small" style="margin:0">O progresso desta meta é calculado pelos hábitos e tarefas ligados a ela.</p>':`<div class="frow"><div class="field"><label for="f-current">Atual</label><input type="number" step="any" inputmode="decimal" id="f-current" value="${g.id?gCur(g):0}"></div>
    <div class="field"><label for="f-target">Alvo</label><input type="number" step="any" inputmode="decimal" id="f-target" value="${g.target??''}"></div>
-   <div class="field"><label for="f-unit">Unidade</label><input type="text" id="f-unit" value="${esc(g.unit||'')}" placeholder="km, livros, R$"></div></div>`}
+   <div class="field"><label for="f-unit">Unidade</label><input type="text" id="f-unit" value="${esc(g.unit||'')}" placeholder="km, livros, R$"></div>
+   <div class="field"><label for="f-cat">Área</label><select id="f-cat">${catOptions(g.cat||catList()[0].id)}</select></div></div>`}
    ${isPer(g)?'':`<div class="field"><label for="f-deadline">Prazo (opcional)</label><input type="date" id="f-deadline" value="${esc(g.deadline||'')}"></div>`}
    ${g.id?`<label class="chip" style="font-size:13px"><input type="checkbox" id="f-done" ${g.done?'checked':''}> Meta concluída</label>`:''}
    ${foot('goal-del',g.id)}</form>`);
@@ -2447,6 +2447,7 @@ document.addEventListener('change',e=>{const el=e.target;if(el.dataset.change===
   const rb=el.closest&&el.closest('[data-rec]');if(rb)syncRec(rb.dataset.rec);if(['f-freq','f-period','f-mode','f-goal'].includes(el.id))syncForms();if(el.id==='f-due'||el.id==='w-date')syncAllRec()});
 document.addEventListener('submit',async e=>{
   if(e.target.dataset.form==='category'){e.preventDefault();saveCategory();return;}
+  if(e.target.dataset.form==='quick'){e.preventDefault();quickSave(e.target);return;}
   e.preventDefault();const f=e.target;const k=f.dataset.form;const id=f.dataset.id||uid();const now=new Date().toISOString();
   for(const prefix of ['f-due','f-date','w-date']){syncRange(prefix);const input=document.getElementById(prefix+'-until');if(input&&!input.reportValidity())return;}
   if(k==='quick-task'||k==='quick-task2'){
@@ -2623,8 +2624,16 @@ function applyTheme(t){
 .area-sec .dp-sec-h h3:has(+.dp-badge),.area-sec .dp-sec-h h3:has(+.area-add){margin-right:auto}
 .area-sec .dp-badge{margin-left:0}
 /* + só com o símbolo: 32 de desenho no círculo do app, 44 de alvo */
-.area-add{position:relative;display:grid;place-items:center;width:32px;height:32px;margin-left:10px;padding:0;border:1px solid var(--pill-line);border-radius:50%;background:var(--surface);box-shadow:var(--pill-shadow);color:var(--ink);cursor:pointer;transition:transform var(--m-fast) var(--ez)}
+.area-add,.q-plus{position:relative;display:grid;place-items:center;width:32px;height:32px;margin-left:10px;padding:0;border:1px solid var(--pill-line);border-radius:50%;background:var(--surface);box-shadow:var(--pill-shadow);color:var(--ink);cursor:pointer;transition:transform var(--m-fast) var(--ez)}
 .area-add svg{width:16px;height:16px}
+.dp-sec-h .q-plus{margin-left:8px;flex:none}
+.dp-sec-h h3+.q-plus{margin-left:auto}
+/* adicionar rápido */
+.q-when,.q-areas{display:flex;flex-wrap:wrap;gap:8px}
+.q-when .fchip,.q-areas .fchip{position:relative;height:36px;padding:0 12px;border:1px solid var(--line-2);border-radius:999px;background:var(--bg);box-shadow:none;font-size:13px;font-weight:600}
+.q-when .fchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.q-when .fchip::after,.q-areas .fchip::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+.q-areas .fchip.area-chip[aria-pressed="true"]{background:var(--ac-pill);border-color:var(--ac-pill);color:var(--ac-ink)}
 .area-add::after{content:"";position:absolute;inset:-6px}
 .area-add:active{transform:scale(.94)}
 .area-add:focus-visible{outline:2px solid var(--ink);outline-offset:2px}

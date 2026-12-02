@@ -160,3 +160,37 @@ function compassoUnblockForm(form){
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('#sheet button[type="submit"]');if(b)compassoUnblockForm(b.form)},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest?.('#sheet form')&&e.target.tagName==='INPUT')compassoUnblockForm(e.target.form)},true);
+
+/* Adicionar rápido (o + de cada seção do plano do dia): a versão express — título, quando (datas prontas),
+   área e, para compromissos, o horário. "Mais opções" leva o que já foi digitado para o formulário completo. */
+const QUICK={task:['Tarefa','Nova tarefa','Ex.: Pagar a luz','Tarefa adicionada'],event:['Compromisso','Novo compromisso','Ex.: Dentista','Compromisso adicionado'],habit:['Hábito','Novo hábito','Ex.: Ler 20 minutos','Hábito adicionado']};
+function quickSheet(kind,date){
+ const q=QUICK[kind];if(!q)return;const day=date||today(),cats=catList(),cat=cats.find(c=>c.id===UI.lastCat)?.id||cats[0].id;
+ const opts=whenOptions();if(!opts.some(([,v])=>v===day))opts.unshift([dayName(day),day]);
+ const area=c=>`<button type="button" class="fchip area-chip" style="--ac-pill:${areaVar(c,'pill')};--ac-ink:${areaVar(c,'ink')}" aria-pressed="${c.id===cat}" data-act="q-area" data-v="${esc(c.id)}">${catIcon(c,14)}<span class="fc-n" style="color:${catTone(c)}">${esc(c.name)}</span></button>`;
+ openModal(`<h2>${q[1]}</h2><form class="form" data-form="quick" data-kind="${kind}">
+  <div class="field"><label for="q-title">${q[0]}</label><input type="text" id="q-title" required maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="${q[2]}"></div>
+  ${kind==='habit'?'':`<div class="field"><span class="lbl" id="q-when-l">Quando</span><div class="q-when" role="group" aria-labelledby="q-when-l">${opts.map(([l,v])=>`<button type="button" class="fchip" aria-pressed="${v===day}" data-act="q-date" data-v="${v}">${esc(l)}</button>`).join('')}</div><input type="hidden" id="q-date" value="${day}"></div>`}
+  ${kind==='event'?'<div class="field"><label for="q-time">Horário (opcional)</label><input type="time" id="q-time"></div>':''}
+  <div class="field"><span class="lbl" id="q-area-l">Área</span><div class="q-areas" role="group" aria-labelledby="q-area-l">${cats.map(area).join('')}</div><input type="hidden" id="q-cat" value="${esc(cat)}"></div>
+  <div class="sheet-foot"><div class="r"><button type="button" class="btn" data-act="q-more">Mais opções</button><button type="submit" class="btn primary">Adicionar</button></div></div></form>`);
+}
+const quickPick=(sel,input,v)=>{const i=document.getElementById(input);if(i)i.value=v;document.querySelectorAll(`#sheet [data-act="${sel}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
+A['quick-add']=d=>quickSheet(d.kind,d.date);
+A['q-date']=d=>quickPick('q-date','q-date',d.v);
+A['q-area']=d=>quickPick('q-area','q-cat',d.v);
+function quickRead(){const f=$('#sheet form[data-form="quick"]');return f?{kind:f.dataset.kind,title:fv('q-title').trim(),date:fv('q-date'),time:fv('q-time'),cat:fv('q-cat')}:null}
+A['q-more']=()=>{const q=quickRead();if(!q)return;
+ if(q.kind==='task')return taskModal({title:q.title,cat:q.cat,due:q.date,prio:2,notes:'',goalId:''});
+ if(q.kind==='event')return eventModal({title:q.title,cat:q.cat,date:q.date,start:q.time,end:'',notes:''},q.date);
+ if(q.kind==='habit')return habitModal({name:q.title,freq:'daily',target:3,goalId:'',cat:q.cat});
+};
+function quickSave(form){
+ const q=quickRead(),input=document.getElementById('q-title');if(!q)return;
+ input.setCustomValidity(q.title?'':'Escreva um nome.');if(!input.reportValidity())return;
+ const now=new Date().toISOString(),id=uid();UI.lastCat=q.cat;
+ if(q.kind==='task')put('tasks',id,{title:q.title,cat:q.cat,due:q.date,startDate:'',dueTime:'',prio:2,done:false,doneAt:null,notes:'',reminderEnabled:true,goalId:'',goalW:1,rec:null,seriesId:null,createdAt:now});
+ if(q.kind==='event')put('events',id,{title:q.title,cat:q.cat,date:q.date,endDate:'',start:q.time,end:'',notes:'',reminderEnabled:true,reminderMinutes:notificationPrefs().eventLeadMinutes,createdAt:now});
+ if(q.kind==='habit')put('habits',id,{name:q.title,cat:q.cat,freq:'daily',rec:null,target:3,autoW:'',c:7,goalId:'',goalW:1,goalTarget:null,archived:false,order:S.habits.length,reminderEnabled:true,reminderTime:'',createdAt:now});
+ closeModal();toast(QUICK[q.kind][3]);
+}

@@ -94,8 +94,8 @@ function dayPlanner(k,opt={}){
    <div class="actions">${D.isToday?'':'<button class="btn small" data-act="day-today">Voltar para hoje</button>'}${opt.inAgenda?'':`<button class="btn ghost small" data-act="day-agenda">Abrir na agenda</button>`}</div></div>
   <p class="dp-sum">${next?`<b><i style="background:${next.x.cc}"></i>${esc(next.text)}</b>`:''}<span>${summary}</span></p>
   <div class="dp-body">
-   <div class="dp-col">${daySection('Compromissos',D.items.length,agenda+dayNotice(),`<button class="iconbtn" aria-label="Novo evento neste dia" title="Novo evento" data-act="event-new" data-date="${k}">${ic('plus')}</button>`)}</div>
-   <div class="dp-col">${daySection('Tarefas',pending,quickAdd({date:k})+tasks)}${habits?daySection('Hábitos',k>tk?D.habits.length:hLeft,habits):''}</div>
+   <div class="dp-col">${daySection('Compromissos',D.items.length,agenda+dayNotice(),`<button type="button" class="area-add q-plus" data-act="quick-add" data-kind="event" data-date="${k}" aria-label="Adicionar compromisso rápido" title="Adicionar compromisso">${ic('plus')}</button>`)}</div>
+   <div class="dp-col">${daySection('Tarefas',pending,quickAdd({date:k})+tasks,`<button type="button" class="area-add q-plus" data-act="quick-add" data-kind="task" data-date="${k}" aria-label="Adicionar tarefa rápido" title="Adicionar tarefa">${ic('plus')}</button>`)}${habits?daySection('Hábitos',k>tk?D.habits.length:hLeft,habits,`<button type="button" class="area-add q-plus" data-act="quick-add" data-kind="habit" data-date="${k}" aria-label="Adicionar hábito rápido" title="Adicionar hábito">${ic('plus')}</button>`):''}</div>
   </div></section>`;
 }
 function daySelect(k){
