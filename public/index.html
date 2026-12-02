@@ -1139,7 +1139,7 @@ let inicioChecked=false;
 const activeHabits=()=>S.habits.filter(h=>!h.archived).sort((a,b)=>(a.order??0)-(b.order??0)||String(a.createdAt).localeCompare(String(b.createdAt)));
 function doneOn(hid,key){const l=S.logs[key.slice(0,7)];return !!(l&&l.days&&(l.days[key]||[]).includes(hid))||autoW(hid,key).length>0}
 /* hábitos marcados por treinos (Strava ou registrados à mão): calculado, não gravado no habitlog */
-const AUTOW=[['','Não, marco à mão'],['any','Qualquer treino'],['run','Corrida'],['strength','Musculação'],['swim','Natação'],['ride','Pedal'],['walk','Caminhada'],['other','Outros treinos']];
+const AUTOW=[['','Não'],['any','Qualquer treino'],['run','Corrida'],['strength','Musculação'],['swim','Natação'],['ride','Pedal'],['walk','Caminhada'],['other','Outros treinos']];
 let WD={src:null,n:-1,map:new Map()};
 function wDays(){
   if(WD.src!==S.workouts||WD.n!==S.workouts.length){const m=new Map();S.workouts.forEach(w=>{if(w.date){if(!m.has(w.date))m.set(w.date,[]);m.get(w.date).push(w)}});WD={src:S.workouts,n:S.workouts.length,map:m}}
@@ -2116,8 +2116,8 @@ function habitModal(x){
    <div class="frow"><div class="field"><label for="f-freq">Frequência</label><select id="f-freq"><option value="daily" ${!x.freq||x.freq==='daily'?'selected':''}>Todo dia</option><option value="weekly" ${x.freq==='weekly'?'selected':''}>X vezes por semana (dias livres)</option><option value="sched" ${x.freq==='sched'?'selected':''}>Programado (dias ou intervalo fixos)</option></select></div>
    <div class="field" data-hshow="weekly"><label for="f-target">Vezes por semana</label><input type="number" id="f-target" min="1" max="7" value="${x.target||3}"></div>
    </div><div data-hshow="sched">${recFields('hr',x.rec,{allowNone:false,label:'Programação',start:x.createdAt?String(x.createdAt).slice(0,10):today()})}</div><div class="frow"><div class="field"><label for="f-hcat">Área</label><select id="f-hcat">${catOptions(x.cat||catList()[0].id)}</select></div>
-   <div class="field"><label for="f-autow">Marcar sozinho quando houver treino</label><select id="f-autow">${AUTOW.map(([v,l])=>`<option value="${v}" ${(x.autoW||'')===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
-   <p class="muted small" style="margin:0">Treinos do Strava marcam o hábito no dia do treino, a partir da data de criação do hábito.</p>
+   <div class="field"><label for="f-autow">Marcar com treino</label><select id="f-autow">${AUTOW.map(([v,l])=>`<option value="${v}" ${(x.autoW||'')===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
+   <p class="muted small" style="margin:0">Um treino no dia marca o hábito.</p>
    <div class="frow"><label class="chip"><input type="checkbox" id="f-remind" ${x.reminderEnabled!==false?'checked':''}> Lembrar deste hábito</label><div class="field"><label for="f-remind-time">Horário do lembrete</label><input type="time" id="f-remind-time" value="${esc(x.reminderTime||notificationPrefs().habitTime)}"></div></div>
    <input type="hidden" id="f-goal" value="${esc(x.goalId||'')}"><input type="hidden" id="f-gw" value="${x.goalW||1}"><input type="hidden" id="f-gtarget" value="${x.goalTarget||''}">
    ${x.id?`<label class="chip" style="font-size:13px"><input type="checkbox" id="f-arch" ${x.archived?'checked':''}> Arquivado (some das listas, mantém o histórico)</label>`:''}
