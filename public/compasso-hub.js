@@ -55,7 +55,7 @@ function hubPageHabits(k){
 function hubPageGoals(){
   const gs=[...S.goals].filter(g=>!g.done).sort((a,b)=>(gDeadline(a)||'9').localeCompare(gDeadline(b)||'9')).slice(0,3);
   const rows=gs.map(g=>{const p=goalProg(g)||0,c=catOf(g.cat);
-    return `<div class="hb-goal"><span class="area-pill" style="--ap:${areaVar(c,'pill')};--ai:${areaVar(c,'ink')}">${lucide(areaIconOf(c))}</span><div class="hb-gb"><div class="hb-gt"><span class="hb-ga" style="color:${areaVar(c,'ink')}">${esc(c.name)}</span><span class="hb-gp" style="color:${areaVar(c,'ink')}">${Math.round(p*100)}%</span></div><button class="hb-gn" data-act="goal-edit" data-id="${g.id}">${tn(g.title)}</button><span class="hb-bar" style="background:${areaVar(c,'pill')}"><i style="width:${p*100}%;background:${areaVar(c,'graphic')}"></i></span></div></div>`}).join('');
+    return `<div class="hb-goal"><span class="area-pill" style="--ap:${areaVar(c,'pill')};--ai:${areaVar(c,'ink')}">${lucide(areaIconOf(c))}</span><div class="hb-gb"><div class="hb-gt"><span class="hb-ga" style="color:${areaVar(c,'tone')}">${esc(c.name)}</span><span class="hb-gp" style="color:${areaVar(c,'tone')}">${Math.round(p*100)}%</span></div><button class="hb-gn" data-act="goal-edit" data-id="${g.id}">${tn(g.title)}</button><span class="hb-bar" style="background:${areaVar(c,'pill')}"><i style="width:${p*100}%;background:${areaVar(c,'graphic')}"></i></span></div></div>`}).join('');
   const types=Object.keys(WT).filter(t=>S.workouts.some(w=>w.type===t)),typ=types.includes(UI.stType)?UI.stType:'all';
   const weeks=[...Array(12)].map((_,i)=>addD(monOf(new Date()),(i-11)*7)),inW=(d,m)=>d>=dk(m)&&d<=dk(addD(m,6));
   CH.hubw={labels:weeks.map(m=>fmtD(dk(m))),series:(typ==='all'?types:[typ]).map(t=>({name:WT[t].n,color:cv(WT[t].g),values:weeks.map(m=>S.workouts.filter(w=>w.type===t&&inW(w.date,m)).length)})),fmt:v=>nf(v),target:typ==='all'?weekTarget():0,int:true};
@@ -90,7 +90,11 @@ function hubKeep(){
   const el=document.querySelector('.hb-pages');if(!el)return;hubFit();
   if(!hubMoving&&hubTarget==null&&Math.abs(el.scrollLeft-el.clientWidth*hubPage)>1)el.scrollLeft=el.clientWidth*hubPage;
   if(!el.dataset.on){el.dataset.on=1;
-    el.addEventListener('scroll',()=>{hubMoving=true;clearTimeout(hubSettleT);hubSettleT=setTimeout(()=>hubSettle(el),140)},{passive:true});
+    // a altura acompanha o dedo: entre duas páginas de alturas diferentes, mistura as duas pela posição da rolagem
+    // (sem salto quando a página termina de entrar); um quadro por vez
+    let hubRaf=0;const hubBlend=()=>{hubRaf=0;const w=el.clientWidth;if(!w)return;const x=el.scrollLeft/w,i=Math.floor(x),f=x-i,a=el.children[i],b=el.children[i+1];
+      if(!a)return;const h=b?a.offsetHeight+(b.offsetHeight-a.offsetHeight)*f:a.offsetHeight;el.style.height=Math.round(h)+'px'};
+    el.addEventListener('scroll',()=>{hubMoving=true;if(!hubRaf)hubRaf=requestAnimationFrame(hubBlend);clearTimeout(hubSettleT);hubSettleT=setTimeout(()=>hubSettle(el),140)},{passive:true});
     el.addEventListener('scrollend',()=>{clearTimeout(hubSettleT);hubSettle(el)});
     el.addEventListener('touchstart',()=>{hubMoving=true},{passive:true});
   }
