@@ -90,7 +90,11 @@ function hubKeep(){
   const el=document.querySelector('.hb-pages');if(!el)return;hubFit();
   if(!hubMoving&&hubTarget==null&&Math.abs(el.scrollLeft-el.clientWidth*hubPage)>1)el.scrollLeft=el.clientWidth*hubPage;
   if(!el.dataset.on){el.dataset.on=1;
-    el.addEventListener('scroll',()=>{hubMoving=true;clearTimeout(hubSettleT);hubSettleT=setTimeout(()=>hubSettle(el),140)},{passive:true});
+    // a altura acompanha o dedo: entre duas páginas de alturas diferentes, mistura as duas pela posição da rolagem
+    // (sem salto quando a página termina de entrar); um quadro por vez
+    let hubRaf=0;const hubBlend=()=>{hubRaf=0;const w=el.clientWidth;if(!w)return;const x=el.scrollLeft/w,i=Math.floor(x),f=x-i,a=el.children[i],b=el.children[i+1];
+      if(!a)return;const h=b?a.offsetHeight+(b.offsetHeight-a.offsetHeight)*f:a.offsetHeight;el.style.height=Math.round(h)+'px'};
+    el.addEventListener('scroll',()=>{hubMoving=true;if(!hubRaf)hubRaf=requestAnimationFrame(hubBlend);clearTimeout(hubSettleT);hubSettleT=setTimeout(()=>hubSettle(el),140)},{passive:true});
     el.addEventListener('scrollend',()=>{clearTimeout(hubSettleT);hubSettle(el)});
     el.addEventListener('touchstart',()=>{hubMoving=true},{passive:true});
   }
