@@ -396,8 +396,10 @@ function popIn(el,delay=0,from=.4){
 }
 // toque: afunda já no aperto e volta com a mola ao soltar
 stage.addEventListener('pointerdown',e=>{
-  const b=e.target.closest('.cta,.acard,.aedit,.hp,.add,.fq button,.days button,.mdays button,.months button,.radio,.time,.acc-btn,.ipill.plus');
+  let b=e.target.closest('.cta,.acard,.aedit,.hp,.add,.fq button,.days button,.mdays button,.months button,.radio,.time,.acc-btn,.ipill.plus');
   if(!b||b.getAttribute('aria-disabled')==='true'||calm())return;
+  // cartão de área: afunda o cartão junto com o lápis (o .arow inteiro), para os dois se moverem juntos
+  if(b.matches('.acard')&&b.parentElement.matches('.arow'))b=b.parentElement;
   b._press?.cancel();
   b._press=anim(b,[{transform:'scale(1)'},{transform:'scale(.95)'}],{duration:T.tap,easing:EZ.standard,fill:'forwards'});
   const up=()=>{removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
@@ -1137,8 +1139,8 @@ function areaSheet(o){
   <form class="form" id="aform" novalidate autocomplete="off">
    <div class="field"><label for="an">Nome da área</label><input type="text" id="an" maxlength="28" autocomplete="off" enterkeyhint="done" value="${esc(name)}" aria-describedby="an-hint"><p class="hint" id="an-hint" role="status"></p></div>
    <div class="field"><span class="lbl" id="ac-l">Cor</span><div class="sw-grid" id="acolors" role="radiogroup" aria-labelledby="ac-l">${AREA_COLORS.map(([id,n])=>`<button type="button" class="sw" role="radio" aria-checked="${id===ash.color}" tabindex="${id===ash.color?0:-1}" aria-label="${n}" data-sw="${id}" style="--sw:var(--area-${id}-base)"></button>`).join('')}</div></div>
-   <div class="field"><label for="aq">Ícone</label><input type="search" id="aq" placeholder="Buscar ícone" autocomplete="off" enterkeyhint="search">
-    <div class="ic-pick" id="aicons" role="radiogroup" aria-label="Ícone da área"></div></div>
+   <div class="field"><span class="lbl" id="ai-l">Ícone</span>
+    <div class="ic-pick" id="aicons" role="radiogroup" aria-labelledby="ai-l"></div></div>
    <div class="sheet-foot"><div class="r"><button type="submit" class="btn primary" id="asave">Salvar</button></div></div>
   </form>`;
   paintSheet(true);
@@ -1148,7 +1150,7 @@ function areaSheet(o){
 function paintSheet(icons){
   AS.querySelectorAll('[data-sw]').forEach(b=>{const on=b.dataset.sw===ash.color;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
   const box=$('#aicons');box.style.setProperty('--ap',`var(--area-${ash.color}-pill)`);box.style.setProperty('--ai',`var(--area-${ash.color}-ink)`);
-  if(icons)box.innerHTML=iconGrid(ash.icon,$('#aq').value);
+  if(icons)box.innerHTML=iconGrid(ash.icon,'');
   else box.querySelectorAll('[data-ic]').forEach(b=>{const on=b.dataset.ic===ash.icon;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
   $('#asave').setAttribute('aria-disabled',String(!cleanName($('#an').value)));
 }
@@ -1188,10 +1190,8 @@ AM.addEventListener('input',e=>{
   if(e.target.id==='an'){$('#an-hint').textContent='';e.target.removeAttribute('aria-invalid');
     const name=e.target.value,redo=ash.followIcon;
     if(ash.followColor)ash.color=PAL[palFor(name)].area;if(ash.followIcon)ash.icon=suggestIcon(name);
-    paintSheet(redo&&!$('#aq').value)}
-  if(e.target.id==='aq')paintSheet(true);
+    paintSheet(redo)}
 });
-AM.addEventListener('focusin',e=>{if(e.target.id==='aq'&&!calm())setTimeout(()=>e.target.scrollIntoView({block:'start',behavior:'smooth'}),300)});
 AM.addEventListener('pointerdown',e=>{const b=e.target.closest('.sw,.ic-it,.add-x,#asave');if(!b||calm())return;b._press?.cancel();
   b._press=anim(b,[{transform:'scale(1)'},{transform:`scale(${b.matches('.sw')?.92:.94})`}],{duration:T.tap,easing:EZ.standard,fill:'forwards'});
   const up=()=>{removeEventListener('pointerup',up);removeEventListener('pointercancel',up);b._press?.cancel()};addEventListener('pointerup',up);addEventListener('pointercancel',up)});
