@@ -145,3 +145,18 @@ document.addEventListener('input',event=>{
   if(!compassoCatIconPicked){const name=areaIconOf({name:event.target.value});if(name!=='layers'||!event.target.value.trim())categoryPickIcon(name)}}
  if(event.target.id==='f-category-icon-q'){const box=document.getElementById('f-category-icons');box.innerHTML=categoryIconGrid(fv('f-category-icon'))}
 });
+
+/* Salvar nunca trava sem aviso: um campo inválido escondido (opção fechada ou desligada) impede o envio
+   e o navegador não mostra nada. Antes do envio, abre o "Mais opções" que tiver o campo; se o campo está
+   escondido por uma opção desligada, ele deixa de contar (fica desabilitado). */
+function compassoUnblockForm(form){
+ if(!form)return;
+ form.querySelectorAll('input,select,textarea').forEach(el=>{
+  if(el.disabled||el.type==='hidden'||el.checkValidity())return;
+  if(el.getClientRects().length)return;
+  const closed=el.closest('details:not([open])');if(closed){closed.open=true;if(el.getClientRects().length)return}
+  el.disabled=true;
+ });
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('#sheet button[type="submit"]');if(b)compassoUnblockForm(b.form)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest?.('#sheet form')&&e.target.tagName==='INPUT')compassoUnblockForm(e.target.form)},true);
