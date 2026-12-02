@@ -232,6 +232,7 @@ assert.match(production, /name: Exigir merge de pull request/);
 assert.match(production, /node scripts\/require-merged-pr\.mjs/);
 assert.doesNotMatch(production, /commits\/\$GITHUB_SHA\/pulls/);
 assert.doesNotMatch(workflow, /COMPASSO_SKIP_MAIN_TIP/);
+assert.doesNotMatch(workflow, /--slurp[\s\S]{0,120}--jq/);
 
 async function live() {
   const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || execFileSync('gh', ['auth', 'token'], {encoding: 'utf8'}).trim();

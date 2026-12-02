@@ -126,7 +126,7 @@ jobs:
             printf '%s\n' 'A prévia usa o Supabase de produção. Use somente para conferir o visual e o carregamento. Não faça login nem crie dados.'
           } > "${body_file}"
           comment_id=$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
-            --jq 'flatten | map(select(.user.login == "github-actions[bot]" and ((.body // "") | contains("<!-- compasso-preview -->")))) | .[0].id // empty')
+            | jq -r 'flatten | map(select(.user.login == "github-actions[bot]" and ((.body // "") | contains("<!-- compasso-preview -->")))) | .[0].id // empty')
           if [ -n "${comment_id}" ]; then
             gh api --method PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${comment_id}" -F "body=@${body_file}"
           else
