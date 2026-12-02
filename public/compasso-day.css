@@ -17,8 +17,11 @@
 .dp .group-h:first-child{margin-top:0}
 /* faixa da semana */
 .dp-strip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.dp-strip .iconbtn{background:none}
-.dp-strip .iconbtn:hover{background:var(--fill)}
+/* setas da semana: só o chevron (20px, ink-3), sem fundo, borda nem sombra; o alvo de 44 cresce para fora, sem invadir os dias */
+.dp-strip .iconbtn{position:relative;background:none;border:0;box-shadow:none;border-radius:0;color:var(--ink-3)}
+.dp-strip .iconbtn:hover{background:none}
+.dp-strip .iconbtn::after{content:"";position:absolute;top:0;bottom:0;left:-20px;right:0}
+.dp-strip .iconbtn:last-child::after{left:0;right:-20px}
 .dp-days{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;isolation:isolate}
 .dp-ind{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:var(--r-tile);background:var(--ink);pointer-events:none;z-index:-1}
 .dp-day{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:62px;padding:7px 2px 6px;border:0;border-radius:var(--r-tile);background:none;color:var(--ink);transition:color var(--m-base) var(--ez),background-color var(--m-fast)}
@@ -41,7 +44,7 @@
 .dp-sum{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:14px;color:var(--ink-3)}
 .dp-sum b{display:inline-flex;align-items:baseline;gap:7px;font-weight:600;color:var(--ink)}
 .dp-sum b i{width:8px;height:8px;border-radius:50%;flex:none;align-self:center}
-.dp-sum em{font-style:normal;font-weight:600;color:var(--bad)}
+.dp-sum em{font-style:normal;font-weight:600;color:var(--ink)}
 .dp-sum .n{color:var(--ink);font-weight:600}
 /* colunas */
 .dp-body{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 32px;margin-top:20px;touch-action:pan-y}
@@ -49,7 +52,8 @@
 .dp-col+.dp-col{padding-left:32px;border-left:1px solid var(--line)}
 .dp-sec-h{display:flex;align-items:center;justify-content:space-between;min-height:30px;margin-bottom:6px}
 .dp-sec-h h3{font-family:var(--f-display);font-size:17px;font-weight:700;letter-spacing:-.01em}
-.dp-sec-h .mono{margin-left:3px;font-size:13px;font-weight:600;color:var(--ink-3)}
+/* contagem da seção: bolinha preta à direita, como no Figma */
+.dp-badge{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:auto;padding:0 6px;border-radius:11px;background:var(--ink);color:var(--bg);font-family:var(--f-num);font-size:12px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums lining-nums}
 .dp-sec-h .iconbtn{width:28px;height:28px;background:none}
 .dp-sec-h .iconbtn:hover{background:var(--fill)}
 .dp-empty{margin:6px 0;font-size:14px;color:var(--ink-3)}
@@ -93,28 +97,22 @@
 .dp-notice span{flex:1;min-width:0}
 .dp-notice .btn{flex:none;background:var(--surface)}
 .agenda>.dp-notice{margin-top:14px}
-@media (pointer:coarse){.dp-day{min-height:64px}.dp-sec-h .iconbtn{width:36px;height:36px}}
-@media (max-width:1180px){
- .home-day{grid-template-columns:minmax(0,1fr)}
- .home-rail{position:static;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
- .rail-tiles .w-tile{min-height:0;gap:10px}
- .rail-tiles .tile-t{max-width:none}
-}
-@media (max-width:760px){
- .home-rail{grid-template-columns:minmax(0,1fr)}
- .home-rail .rings-w{grid-template-columns:1fr;justify-items:center}
- .dp{padding:12px 14px 18px}
- .dp-strip{gap:0;grid-template-columns:24px minmax(0,1fr) 24px}
- .dp-strip .iconbtn{width:24px;height:44px;border-radius:8px}
- .dp-strip .iconbtn svg{width:14px;height:14px}
- .dp-id h2{font-size:28px}
- .dp-body{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:16px}
- .dp-col+.dp-col{padding-left:0;border-left:0}
-}
+.dp-day{min-height:64px}.dp-sec-h .iconbtn{width:36px;height:36px}
+.home-day{grid-template-columns:minmax(0,1fr)}
+.home-rail{position:static;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.rail-tiles .w-tile{min-height:0;gap:10px}
+.rail-tiles .tile-t{max-width:none}
+.home-rail{grid-template-columns:minmax(0,1fr)}
+.home-rail .rings-w{grid-template-columns:1fr;justify-items:center}
+.dp{padding:12px 14px 18px}
+.dp-strip{gap:0;grid-template-columns:24px minmax(0,1fr) 24px}
+.dp-strip .iconbtn{width:24px;height:44px}
+.dp-strip .iconbtn svg{width:20px;height:20px}
+.dp-id h2{font-size:28px}
+.dp-body{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:16px}
+.dp-col+.dp-col{padding-left:0;border-left:0}
 @media (prefers-reduced-motion:reduce){.dp-day,.dp-dow{transition:none}}
 .dp-detail:not(:has(.dp-fact)){padding:0;background:none}
-/* prazo: texto preto no amarelo e no verde (14,8:1 e 10,6:1); as cores da regra não mudam */
-.due-yellow,.due-green{color:#000}
 
 /* Cores da paleta do design system, iguais nos dois temas.
    Categoria como rótulo fica em tinta; a cor vive no ponto e na barra. */
@@ -124,17 +122,10 @@
 .kpis-cor .k-tre .v,.kpis-cor .k-blue .v{color:var(--tre)}
 .kpis-cor .k-lime .v{color:var(--k-lime)}
 .kpis-cor .k-indigo .v{color:var(--k-indigo)}
-.gl-c,.gcat{color:var(--ink-2)}
-.gl-p{color:var(--ink)}
-.gl-dot{color:var(--gc);background:var(--gc)}
+.gl-c{color:var(--gi,var(--ink-2))}
+.gcat{color:var(--ink-2)}
+/* porcentagem da meta em destaque, no tom da área (o mesmo do nome e do ícone) */
+.gl-p{font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--gi,var(--ink))}
+.gl-p.none{color:var(--ink-3)}
 .gtitle button{color:var(--ink)}
 .dp-sum b,.dp-sum span{text-wrap:pretty}
-
-/* Início no computador: plano do dia e coluna da direita terminam na mesma linha */
-@media (min-width:1181px){
- .home-day{align-items:stretch}
- .home-day>div{display:flex;flex-direction:column;min-width:0}
- .home-day>div>.dp{flex:1}
- .home-rail{position:static}
- .home-rail .rings-w{flex:1;align-content:center}
-}

@@ -5,7 +5,7 @@ const compassoTemplate=html=>{const t=document.createElement('template');t.inner
 const compassoTasksOriginal=vTarefas;
 vTarefas=()=>{
  const t=compassoTemplate(compassoTasksOriginal()),root=t.content,empty=root.querySelector('.task-empty-cats');
- if(empty){const details=document.createElement('details');details.className='tbl';details.dataset.key='empty-categories';const summary=document.createElement('summary');summary.textContent=empty.querySelector('span')?.textContent||'Categorias sem tarefas';details.append(summary);const actions=document.createElement('div');actions.className='actions';empty.querySelectorAll('button').forEach(button=>{button.className='btn';actions.append(button);});details.append(actions);empty.replaceWith(details);}
+ if(empty){const details=document.createElement('details');details.className='tbl';details.dataset.key='empty-categories';const summary=document.createElement('summary');summary.textContent=empty.querySelector('span')?.textContent||'Áreas sem tarefas';details.append(summary);const actions=document.createElement('div');actions.className='actions';empty.querySelectorAll('button').forEach(button=>{button.className='btn';actions.append(button);});details.append(actions);empty.replaceWith(details);}
  return t.innerHTML;
 };
 const compassoHabitsOriginal=vHabitos;
@@ -36,7 +36,7 @@ vStats=()=>{
  const t=compassoTemplate(compassoStatsOriginal()),root=t.content,kpis=root.querySelector('.kpis');
  if(kpis){const labels=kpis.querySelectorAll('.l');labels[0].textContent='consistência média dos hábitos · últimos 30 dias';labels[2].textContent='tarefas concluídas · últimos 7 dias';labels[3].textContent='treinos · últimos 30 dias';}
  const card=root.querySelector('[data-heat-weeks]')?.closest('section');
- if(card){const controls=document.createElement('div');controls.className='card-h';controls.innerHTML=`<div class="seg" role="group" aria-label="Período dos mapas de hábitos"><button data-act="compasso-period" data-weeks="8" aria-pressed="${compassoMapWeeks===8}">8 semanas</button><button data-act="compasso-period" data-weeks="53" aria-pressed="${compassoMapWeeks===53}">Longo prazo</button></div>`;card.querySelector('.card-h').after(controls);}
+ if(card){const controls=document.createElement('div');controls.className='card-h';controls.innerHTML=`<div class="seg nav-seg" role="group" aria-label="Período dos mapas de hábitos"><button data-act="compasso-period" data-weeks="8" aria-pressed="${compassoMapWeeks===8}">8 semanas</button><button data-act="compasso-period" data-weeks="53" aria-pressed="${compassoMapWeeks===53}">Longo prazo</button></div>`;card.querySelector('.card-h').after(controls);}
  return t.innerHTML;
 };
 A['compasso-period']=d=>{compassoMapWeeks=+d.weeks;quietRender();};
@@ -60,29 +60,88 @@ document.addEventListener('keydown',e=>{
  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}
 });
 
-/* Approved category creation. Reuse the existing model, palette and form components. */
-const COMPASSO_CATEGORY_COLORS=['Azul','Laranja','Verde-água','Amarelo','Rosa','Verde','Violeta','Vermelho'];
-function categoryModal(){
- const used=catList().map(category=>+category.c);
- const color=COMPASSO_CATEGORY_COLORS.findIndex((_,i)=>!used.includes(i+1))+1||1;
- openModal(`<h2>Nova categoria</h2><form class="form" data-form="category">
-  <div class="field"><label for="f-category-name">Nome da categoria</label><input type="text" id="f-category-name" required maxlength="100" autocomplete="off"></div>
-  <div class="field"><label for="f-category-color">Cor</label><select id="f-category-color">${COMPASSO_CATEGORY_COLORS.map((name,i)=>`<option value="${i+1}" ${color===i+1?'selected':''}>${name}</option>`).join('')}</select></div>
-  ${foot('',null)}</form>`);
+/* Áreas criadas pela pessoa: nome livre, qualquer ícone Lucide e uma das 16 cores da paleta v4.
+   Reaproveita os componentes de formulário (.field, .sheet, foot()); o registro guarda o id da cor e o nome do ícone. */
+let compassoCatIconPicked=false,compassoCatIconTouched=false;
+function categoryIconGrid(selected){
+  const q=document.getElementById('f-category-icon-q')?.value||'',found=lucideSearch(q);
+  const it=(name,label)=>`<button type="button" class="ic-it" role="radio" aria-checked="${name===selected}" aria-label="${esc(label||name)}" data-act="cat-icon" data-v="${name}">${lucide(name)}</button>`;
+  if(found)return found.length?`<div class="ic-grid">${found.map(n=>it(n,(LUCIDE_WORDS[n]||[])[0]||n)).join('')}</div>`:'<p class="ic-none">Nenhum ícone encontrado.</p>';
+  return AREA_CATALOG.map(g=>`<div class="ic-group"><span class="lbl">${esc(g.nome)}</span><div class="ic-grid">${g.itens.map(([nome,icone])=>it(icone,nome)).join('')}</div></div>`).join('');
 }
+// c: a categoria a editar (ou nada, para criar); from: 'settings' quando vem de Ajustes, para voltar para lá
+function categoryModal(c,from){
+  const edit=!!c;UI.catFrom=from||'';
+  const used=catList().filter(x=>!edit||x.id!==c.id).map(category=>areaColorId(category));
+  const color=edit?(areaColorId(c)||'azul'):(AREA_IDS.find(id=>!used.includes(id))||'azul'),icon=edit?areaIconOf(c):'layers';
+  // ao editar, o ícone não acompanha mais o nome; ao criar, acompanha até a pessoa escolher
+  compassoCatIconPicked=edit;compassoCatIconTouched=false;
+  const foot=`<div class="sheet-foot">${edit?`<button type="button" class="btn danger" data-act="cat-arm" data-id="${esc(c.id)}">Excluir</button>`:''}<div class="r">${UI.catFrom==='settings'?'<button type="button" class="btn" data-act="settings-back">Voltar</button>':'<button type="button" class="btn" data-act="close">Cancelar</button>'}<button type="submit" class="btn primary">Salvar</button></div></div>`;
+  openModal(`<h2>${edit?'Editar área':'Nova área'}</h2><form class="form" data-form="category" data-id="${edit?esc(c.id):''}">
+  <div class="field"><label for="f-category-name">Nome da área</label><input type="text" id="f-category-name" required maxlength="100" autocomplete="off" value="${edit?esc(c.name):''}"></div>
+  <div class="field"><span class="lbl" id="f-category-color-l">Cor</span><div class="sw-grid" role="radiogroup" aria-labelledby="f-category-color-l">${AREA_COLORS.map(([id,nome])=>`<button type="button" class="sw" role="radio" aria-checked="${id===color}" aria-label="${nome}" data-act="cat-color" data-v="${id}" style="--sw:var(--area-${id}-base)"></button>`).join('')}</div><input type="hidden" id="f-category-color" value="${color}"></div>
+  <div class="field"><label for="f-category-icon-q">Ícone</label><input type="search" id="f-category-icon-q" placeholder="Buscar ícone" autocomplete="off" enterkeyhint="search" data-keep="no">
+   <div class="ic-pick" id="f-category-icons" role="radiogroup" aria-label="Ícone da área" style="--ap:var(--area-${color}-pill);--ai:var(--area-${color}-ink)">${categoryIconGrid(icon)}</div><input type="hidden" id="f-category-icon" value="${icon}"></div>
+  ${foot}</form>`);
+}
+function categoryPickIcon(name){
+  const box=document.getElementById('f-category-icons');if(!box)return;document.getElementById('f-category-icon').value=name;
+  box.querySelectorAll('[data-act="cat-icon"]').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===name));
+}
+A['cat-color']=d=>{
+  const input=document.getElementById('f-category-color');if(!input)return;input.value=d.v;
+  document.querySelectorAll('#sheet [data-act="cat-color"]').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===d.v));
+  const box=document.getElementById('f-category-icons');box.style.setProperty('--ap',`var(--area-${d.v}-pill)`);box.style.setProperty('--ai',`var(--area-${d.v}-ink)`);
+};
+A['cat-icon']=d=>{compassoCatIconPicked=true;compassoCatIconTouched=true;categoryPickIcon(d.v)};
 function saveCategory(){
- const input=$('#f-category-name'),name=input.value.trim();
+ const input=$('#f-category-name'),name=input.value.trim(),id=$('#sheet form[data-form="category"]')?.dataset.id||'';
  const existing=catList();
- const duplicate=existing.some(category=>category.name.trim().normalize('NFC').toLocaleLowerCase('pt-BR')===name.normalize('NFC').toLocaleLowerCase('pt-BR'));
- input.setCustomValidity(!name?'Informe o nome da categoria.':duplicate?'Já existe uma categoria com esse nome.':'');
+ const duplicate=existing.some(category=>category.id!==id&&category.name.trim().normalize('NFC').toLocaleLowerCase('pt-BR')===name.normalize('NFC').toLocaleLowerCase('pt-BR'));
+ input.setCustomValidity(!name?'Informe o nome da área.':duplicate?'Já existe uma área com esse nome.':'');
  if(!input.reportValidity())return false;
- const category={id:'c'+uid(),name,c:+fv('f-category-color')};
- // Preserve the implicit Geral category as well as all explicit categories.
- putMeta('categories',{items:[...existing,category]});
- UI.taskCat=category.id;UI.lastCat=category.id;UI.taskShow='open';
- closeModal();toast('Categoria criada.');return true;
+ const color=fv('f-category-color');
+ if(id){
+  // edição: só grava o que mudou; a cor antiga (1..8) continua sendo lida pelo mapa até a pessoa trocar
+  const old=existing.find(x=>x.id===id);if(!old)return false;const upd={...old,name};
+  if(color!==areaColorId(old))upd.c=AREA_IDS.includes(color)?color:'azul';
+  if(compassoCatIconTouched)upd.icon=fv('f-category-icon');
+  putMeta('categories',{items:existing.map(x=>x.id===id?upd:x)});
+ }else{
+  const category={id:'c'+uid(),name,c:AREA_IDS.includes(color)?color:'azul',icon:fv('f-category-icon')||areaIconOf({name})};
+  // Preserve the implicit Geral category as well as all explicit categories.
+  putMeta('categories',{items:[...existing,category]});
+  UI.taskCat=category.id;UI.lastCat=category.id;UI.taskShow='open';
+ }
+ const msg=id?'Área salva.':'Área criada.';
+ if(UI.catFrom==='settings'){UI.catFrom='';renderSettings();toast(msg);return true}
+ closeModal();toast(msg);return true;
 }
-A['category-new']=()=>categoryModal();
+// Ajustes guarda o que ainda não foi salvo (conexões) antes de abrir o seletor
+function settingsStash(){if($('#sheet form[data-form="settings"]'))readCatDraft()}
+A['category-new']=d=>{const from=d&&d.from==='settings'?'settings':'';if(from)settingsStash();categoryModal(null,from)};
+A['category-edit']=d=>{const c=catList().find(x=>x.id===d.id);if(!c)return;settingsStash();categoryModal(c,'settings')};
+// Progresso › Áreas: escolher, criar e editar a área; criar meta, hábito ou tarefa já nela
+A['area-pick']=d=>{UI.areaSel=d.v;quietRender();document.querySelector('.area-pick [aria-pressed="true"]')?.scrollIntoView({inline:'nearest',block:'nearest',behavior:motionOK()?'smooth':'auto'})};
+A['area-new']=()=>categoryModal(null,'');
+A['area-edit']=d=>{const c=catList().find(x=>x.id===d.id);if(c)categoryModal(c,'')};
+A['area-add']=d=>{
+ if(d.kind==='task')return taskModal(null,'',null,d.c);
+ if(d.kind==='habit')return habitModal({name:'',freq:'daily',target:3,goalId:'',cat:d.c});
+ if(d.kind==='goal')return goalModal({title:'',deadline:'',target:'',current:0,unit:'',notes:'',done:false,period:'none',mode:'manual',cat:d.c});
+};
+// Resumo › Consistência por área: troca a área mostrada
+A['cons-area']=d=>{UI.consArea=d.v;quietRender()};
+A['settings-back']=()=>{UI.catFrom='';renderSettings()};
+// excluir: o mesmo "Confirmar exclusão" dos outros formulários; as tarefas da área ficam sem categoria, como antes
+A['cat-arm']=(d,el)=>{
+ if(!el.classList.contains('armed')){el.classList.add('armed');el.textContent='Confirmar exclusão';setTimeout(()=>{if(el.isConnected){el.classList.remove('armed');el.textContent='Excluir'}},4000);return}
+ putMeta('categories',{items:catList().filter(x=>x.id!==d.id)});if(UI.taskCat===d.id)UI.taskCat='all';if(UI.lastCat===d.id)UI.lastCat='';
+ if(UI.catFrom==='settings'){UI.catFrom='';renderSettings()}else closeModal();toast('Área excluída.');
+};
 document.addEventListener('input',event=>{
- if(event.target.id==='f-category-name')event.target.setCustomValidity('');
+ if(event.target.id==='f-category-name'){event.target.setCustomValidity('');
+  // enquanto a pessoa não escolhe, o ícone acompanha o nome (catálogo sugerido)
+  if(!compassoCatIconPicked){const name=areaIconOf({name:event.target.value});if(name!=='layers'||!event.target.value.trim())categoryPickIcon(name)}}
+ if(event.target.id==='f-category-icon-q'){const box=document.getElementById('f-category-icons');box.innerHTML=categoryIconGrid(fv('f-category-icon'))}
 });

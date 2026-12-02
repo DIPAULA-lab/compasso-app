@@ -8,7 +8,40 @@ function compassoPaintLabels(nav,pill){
  nav.style.setProperty('--compasso-pill-right',(box.right-bounds.left)+'px');
  nav.querySelectorAll('button>span').forEach(label=>label.style.setProperty('--compasso-label-left',(label.getBoundingClientRect().left-bounds.left)+'px'));
 }
-placeNavInd=()=>{
+/* segmentados no padrão da barra (.nav-seg): o mesmo marcador, que desliza por trás dos rótulos em selection/standard,
+   a partir da posição atual (um toque no meio do movimento recomeça dali). Fica no DOM entre renders (data-persist). */
+const compassoSegAnim=new WeakMap();
+function compassoPaintSeg(seg,ind){
+ const b=seg.getBoundingClientRect(),p=ind.getBoundingClientRect();
+ seg.style.setProperty('--compasso-pill-left',(p.left-b.left)+'px');seg.style.setProperty('--compasso-pill-right',(p.right-b.left)+'px');
+ seg.querySelectorAll(':scope>button').forEach(x=>x.style.setProperty('--compasso-label-left',x.offsetLeft+'px'));
+}
+function compassoPlaceSegInd(seg){
+ let ind=seg.querySelector(':scope>.seg-ind');
+ if(!ind){ind=document.createElement('i');ind.className='seg-ind';ind.setAttribute('aria-hidden','true');ind.setAttribute('data-persist','');seg.prepend(ind);}
+ const on=seg.querySelector(':scope>button[aria-pressed="true"]');
+ if(!on||!on.offsetWidth){ind.style.visibility='hidden';seg.classList.remove('has-ind');return;}
+ ind.style.visibility='';seg.classList.add('has-ind');
+ const x=on.offsetLeft,w=on.offsetWidth,placed=!!ind.dataset.x;
+ // o render apaga os estilos postos aqui: repinta sempre, e quadro a quadro enquanto o marcador desliza
+ if(ind.dataset.x===String(x)&&ind.dataset.w===String(w)){compassoPaintSeg(seg,ind);return;}
+ const cs=getComputedStyle(ind),from={transform:cs.transform,width:cs.width};
+ compassoSegAnim.get(ind)?.cancel();compassoSegAnim.delete(ind);
+ ind.style.width=w+'px';ind.style.transform=`translateX(${x}px)`;ind.dataset.x=x;ind.dataset.w=w;
+ if(placed&&motionOK()){
+  const a=ind.animate([from,{transform:`translateX(${x}px)`,width:w+'px'}],{duration:COMPASSO_MOTION.duration.selection,easing:COMPASSO_MOTION.easing.standard});compassoSegAnim.set(ind,a);
+  const paint=()=>{if(!seg.isConnected)return;compassoPaintSeg(seg,ind);if(a.playState==='running')requestAnimationFrame(paint)};paint();
+  a.finished.then(()=>{if(compassoSegAnim.get(ind)===a){compassoSegAnim.delete(ind);compassoPaintSeg(seg,ind)}},()=>{});
+ }else compassoPaintSeg(seg,ind);
+}
+const compassoPlaceSegs=()=>document.querySelectorAll('.seg').forEach(compassoPlaceSegInd);
+// segmentados fora do render (Ajustes, formulários): reposiciona quando um aparece ou quando aria-pressed muda
+{let queued=false;const touches=m=>m.type==='attributes'?m.target.parentElement?.classList.contains('seg'):[...m.addedNodes].some(n=>n.nodeType===1&&!n.classList.contains('seg-ind')&&(n.matches('.seg')||n.querySelector('.seg')));
+ new MutationObserver(ms=>{if(queued||!ms.some(touches))return;queued=true;requestAnimationFrame(()=>{queued=false;compassoPlaceSegs()})})
+  .observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed']});}
+// chamado ao fim de cada render, no resize e quando as fontes carregam, junto com o marcador da barra
+placeNavInd=()=>{compassoPlaceNavInd();compassoPlaceSegs();};
+function compassoPlaceNavInd(){
  const nav=$('#nav');let pill=nav.querySelector('.nav-ind');
  if(!pill){pill=document.createElement('i');pill.className='nav-ind';pill.setAttribute('aria-hidden','true');pill.setAttribute('data-persist','');nav.prepend(pill);}
  const active=nav.querySelector('[aria-current="page"]');
@@ -31,7 +64,7 @@ placeNavInd=()=>{
   }else compassoMotion.pill=null;
  }
  compassoPaintLabels(nav,pill);
-};
+}
 
 // Animate the page content only. The header is never captured as an overlay.
 switchView=(v,opt={})=>{
@@ -105,8 +138,9 @@ A['habit-toggle']=(d,el)=>{
  toggleHabit(d.id,d.k);
 };
 
-// Keep the original dueLvl()/dueTag() thresholds and the original badge palette.
-// Event dates use the same existing badge component; category colors stay separate.
+// Event dates use the neutral deadline pill (getUrgency, same 5/7/8 limits); category colors stay separate.
+// Events never become "late": a past date is plain secondary text.
+function compassoEventUrgency(key){const u=getUrgency(key,today());return u.estado==='atrasada'?{estado:'passado',rotulo:fmtD(key),ariaLabel:`Evento em ${fmtD(key)}, já passou`}:u}
 const compassoAgendaDayOriginal=agendaDay;
 agendaDay=(key,label)=>{
  const t=compassoTemplate(compassoAgendaDayOriginal(key,label));
@@ -114,8 +148,8 @@ agendaDay=(key,label)=>{
   if(!row.querySelector('[data-act="event-edit"],a[href]'))return;
   const source=row.querySelector('.src');if(!source)return;
   const event=S.events.find(e=>e.id===row.querySelector('[data-act="event-edit"]')?.dataset.id);const deadline=event?.endDate||event?.date||key;
-  const badge=compassoTemplate(dueTag({due:deadline}).replace('atrasada','atrasado')).content.firstElementChild;
-  if(badge){badge.classList.add('sm');badge.dataset.deadline=deadline;badge.setAttribute('aria-label','Prazo do evento: '+fmtD(deadline));source.append(' · ',badge);}
+  const u=compassoEventUrgency(deadline),badge=compassoTemplate(urgPill(u,'',true)).content.firstElementChild;
+  if(badge){badge.dataset.deadline=deadline;badge.removeAttribute('aria-hidden');badge.setAttribute('aria-label','Prazo do evento: '+u.ariaLabel);source.append(' · ',badge);}
  });return t.innerHTML;
 };
 function compassoEventTimeBadges(html){
@@ -123,7 +157,7 @@ function compassoEventTimeBadges(html){
  t.content.querySelectorAll('.cday[data-k],.sd').forEach(day=>{
   const key=day.dataset.k||day.querySelector('.sd-h')?.dataset.k;if(!key)return;
   day.querySelectorAll('.ci:not(.task):not(.plan)>.mono,.si[data-act="event-edit"]>.mono,.si[href]>.mono').forEach(time=>{
-   time.className='due sm due-'+dueLvl(key);time.dataset.deadline=key;
+   time.className='due sm due-'+compassoEventUrgency(key).estado;time.dataset.deadline=key;
   });
  });return t.innerHTML;
 }
@@ -203,45 +237,3 @@ A['cal-sel']=data=>{
  }
  compassoCalendarSelect(data);
 };
-
-/* Approved: balance sparse screens vertically without scaling their contents. */
-function compassoLayoutTop(element){
- let top=0;for(let node=element;node;node=node.offsetParent)top+=node.offsetTop;
- return top;
-}
-function compassoBalanceSpace(){
- const main=$('#main');
- main.removeAttribute('data-space-balance');
- main.style.removeProperty('--balanced-calendar-height');
- main.style.removeProperty('--balanced-goal-height');
- main.style.removeProperty('--balanced-habit-height');
- if(!matchMedia('(min-width:1101px) and (min-height:900px)').matches)return;
- if(UI.view==='calendario'&&(UI.calMode||'month')==='month'){
-  const wrap=main.querySelector('.cal-wrap');if(!wrap)return;
-  const available=Math.max(0,innerHeight-compassoLayoutTop(wrap)-parseFloat(getComputedStyle(main).paddingBottom)-8);
-  const natural=wrap.querySelector('.cal').offsetHeight;
-  main.dataset.spaceBalance='calendar';
-  main.style.setProperty('--balanced-calendar-height',Math.max(natural,available)+'px');
- }else if(UI.view==='habitos'){
-  const count=activeHabits().length;
-  if(count>0&&count<=6&&S.goals.length<=3){
-   const rows=[...main.querySelectorAll('.hab-table>.hab:has(.name)')];
-   const goals=[...main.querySelectorAll('.grid3>.goal')];
-   const naturalGoal=goals.length?Math.max(...goals.map(goal=>goal.offsetHeight)):0;
-   const naturalRow=Math.min(...rows.map(row=>row.offsetHeight));
-   const extra=Math.max(0,innerHeight-compassoLayoutTop(main)-main.offsetHeight-8);
-   const goalGrowth=goals.length?Math.min(extra*.3,Math.max(0,Math.min(360,innerHeight*.25)-naturalGoal)):0;
-   const rowGrowth=Math.min(Math.max(0,144-naturalRow),(extra-goalGrowth)/count);
-   main.dataset.spaceBalance='habits';
-   main.style.setProperty('--balanced-goal-height',(naturalGoal+goalGrowth)+'px');
-   main.style.setProperty('--balanced-habit-height',(naturalRow+rowGrowth)+'px');
-  }
- }
-}
-const compassoSpaceRender=render;
-render=()=>{compassoSpaceRender();compassoBalanceSpace();};
-let compassoSpaceFrame=0;
-function compassoScheduleSpace(){cancelAnimationFrame(compassoSpaceFrame);compassoSpaceFrame=requestAnimationFrame(compassoBalanceSpace);}
-window.addEventListener('resize',compassoScheduleSpace);
-new ResizeObserver(compassoScheduleSpace).observe(document.querySelector('.side'));
-document.fonts?.ready.then(compassoScheduleSpace);

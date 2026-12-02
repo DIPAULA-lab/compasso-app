@@ -2,7 +2,7 @@
 
 Instrução permanente do usuário para este projeto:
 
-- Não alterar cores, fontes, padrões, desenhos, ícones, formatos, raios, sombras, proporções de componentes nem a identidade visual existente.
+- Não alterar cores, fontes, padrões, desenhos, ícones, formatos, raios, sombras, proporções de componentes nem a identidade visual existente. Tipografia: Helvetica Neue em tudo, inclusive no logo.
 - Implementar funcionalidades e protótipos usando os componentes, estilos e recursos gráficos que o aplicativo já utiliza.
 - Alterar o visual somente quando o usuário pedir essa alteração explicitamente. Pedidos de features, correções, UX ou protótipos não autorizam um redesenho.
 - Demonstrar mudanças em uma prévia separada quando houver validação pendente; não aplicar nem publicar antes dessa validação.
@@ -22,5 +22,5 @@ Esta é uma regra permanente para novas funcionalidades, protótipos e alteraç�
 - Navegação: o indicador se move atrás dos nomes sem ocultá-los. Animar somente o conteúdo da página, mantendo logo, cabeçalho e navegação fixos. Reservar espaço consistente para a barra de rolagem.
 - Interações rápidas devem cancelar/reaproveitar a animação anterior a partir da posição atual, sem duplicar controles ou registros. Desfazer durante a saída deve restaurar a mesma linha.
 - Respeitar `prefers-reduced-motion`: manter feedback e estado corretos sem exigir animação. Preservar foco de teclado e acessibilidade; camadas de animação não recebem eventos nem entram na árvore de acessibilidade.
-- A animação não autoriza mudar a identidade visual. Reutilizar cores, fontes, ícones, espessura do risco e estados existentes, incluindo os prazos vermelho (vencido ou até 5 dias), amarelo (6–7) e verde (8+).
-- Antes de entregar uma mudança que envolva conclusão, conferir nomes curtos, longos, números e múltiplas linhas; computador e celular; marcar, desmarcar, trocar de tela e desfazer durante a animação. As linhas animadas devem terminar no texto, inclusive na Agenda.
+- A animação não autoriza mudar a identidade visual. Reutilizar cores (a paleta de áreas v4, com 16 cores, no lugar de `--c1…--c8`), fontes, ícones, espessura do risco e estados existentes, incluindo a urgência de prazo neutra (direção B, mesmos limites): atrasada preenchida em tinta com alerta, hoje em cinza, até 5 dias com contorno forte, 6–7 com contorno cinza e 8+ só a data.
+- Antes de entregar uma mudança que envolva conclusão, conferir nomes curtos, longos, números e múltiplas linhas; celular (375×667 e 390×844); marcar, desmarcar, trocar de tela e desfazer durante a animação. As linhas animadas devem terminar no texto, inclusive na Agenda.

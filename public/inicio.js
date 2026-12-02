@@ -7,6 +7,8 @@ const T=MO.duration,EZ=MO.easing;
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const Q=new URLSearchParams(location.search);
 const STILL=Q.has('still');
+// tela opcional de prova social, atrás da flag (?prova=1); sem ela a trilha segue com as 7 telas
+const PROVA=Q.get('prova')==='1';
 // no app (public/inicio.html) a trilha envia o link de verdade pela página do Compasso; na prévia nada sai daqui
 const APP=!!window.COMPASSO_INICIO;
 const calm=()=>STILL||RM.matches;
@@ -31,7 +33,7 @@ const easeInOut=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
    derivam do Feather (MIT, Copyright (c) 2013-present Cole Bemis).
    viewBox 24, fill none, stroke currentColor, stroke-width 2, linecap e linejoin round.
    A trilha desenha as 7 áreas atuais e os controles. AREA_ICONES guarda as outras 49
-   no mesmo formato, sem mostrá-las. inkIcon é o forte escurecido até ≥ 3:1 sobre o suave. */
+   no mesmo formato, sem mostrá-las. As cores vêm dos tokens da paleta v4 (inicio.css). */
 const IC={
   'wallet':'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />',
   'heart-pulse':'<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" />',
@@ -156,14 +158,17 @@ const AREA_ICONES={
 
 /* ---------- áreas, cores e sugestões (cores medidas nas telas do Figma) ---------- */
 const PAL={
-  fin:{icon:'wallet',pill:'#8dcbad',ink:'#008947',inkIcon:'#00783e',light:'#a6d6bf'},
-  saude:{icon:'heart-pulse',pill:'#cde5ff',ink:'#4589d1',inkIcon:'#4384ca',light:'#97caff'},
-  vida:{icon:'user',pill:'#ffd9e4',ink:'#d6003d',light:'#ffbed0'},
-  trab:{icon:'briefcase',pill:'#fff2c9',ink:'#f2ba00',inkIcon:'#af8600',light:'#f9d978'},
-  casa:{icon:'house',pill:'#ffc4c5',ink:'#ff2729',inkIcon:'#e62325',light:'#ffa1a2'},
-  estudo:{icon:'book',pill:'#ffe1b5',ink:'#ff9900',inkIcon:'#bd7100',light:'#ffc878'},
-  lazer:{icon:'football',pill:'#c5c5ff',ink:'#7c7aff',inkIcon:'#6563d0',light:'#a7a6ff'}
+  fin:{icon:'wallet',area:'verde'},
+  saude:{icon:'heart-pulse',area:'azul'},
+  vida:{icon:'user',area:'carmesim'},
+  trab:{icon:'briefcase',area:'ambar'},
+  casa:{icon:'house',area:'vermelho'},
+  estudo:{icon:'book',area:'laranja'},
+  lazer:{icon:'football',area:'violeta'}
 };
+/* paleta v4 (inicio.css): pill = fundo tingido, ink = texto, ícone e pílula de hábito marcada; a desmarcada usa o graphic
+   clareado sobre o fundo, para continuar diferente da marcada nas cores em que graphic e ink coincidem (Verde, Índigo, Carmesim) */
+Object.values(PAL).forEach(p=>Object.assign(p,{pill:`var(--area-${p.area}-pill)`,ink:`var(--area-${p.area}-ink)`,inkIcon:`var(--area-${p.area}-ink)`,light:`color-mix(in srgb,var(--area-${p.area}-graphic) 50%,var(--bg))`}));
 const SUG={
   fin:['Revisar gastos do dia','Guardar dinheiro','Anotar despesas'],
   saude:['Treino de Força (Superiores)','Beber 4L de água','Sessão de Alongamento','Caminhar 20 min.'],
@@ -410,7 +415,7 @@ function buildEnergy(){
     const mk=(len,w,color,op,shift)=>{const e=document.createElementNS(ns,'ellipse');
       Object.entries({cx:o.cx,cy:o.cy,rx:o.rx,ry:o.ry,pathLength:100,'stroke-dasharray':`${len} ${100-len}`,'stroke-width':w,stroke:color,opacity:op,fill:'none','stroke-linecap':'round',transform:`${shift?'translate(0 -.45) ':''}rotate(${o.rot} ${o.cx} ${o.cy})`}).forEach(([k,v])=>e.setAttribute(k,v));
       grp.append(e);return{e,len}};
-    pu.parts=SWELL.map(l=>mk(l.len,l.w,'#000',1,false));
+    pu.parts=SWELL.map(l=>mk(l.len,l.w,'currentColor',1,false));
   });
 }
 function startEnergy(){
@@ -432,7 +437,7 @@ function stopEnergy(now){
 
 /* ---------- navegação ---------- */
 const top=$('#top'),cta=$('#cta'),skip=$('#skip'),logo=$('#logo');
-const SCR={w:$('#s-w'),a:$('#s-a'),b:$('#s-b'),c:$('#s-c'),d:$('#s-d'),e:$('#s-e'),f:$('#s-f')};
+const SCR={w:$('#s-w'),a:$('#s-a'),b:$('#s-b'),c:$('#s-c'),d:$('#s-d'),e:$('#s-e'),p:$('#s-p'),f:$('#s-f')};
 function chrome(name){
   top.classList.toggle('on',name!=='w'&&name!=='e');
   skip.classList.toggle('off',name==='f');
@@ -891,7 +896,7 @@ function organize(){
   // se ainda havia ícone por aparecer, ele termina de aparecer já flutuando
   $$('#chips .chip').forEach(c=>c.getAnimations().forEach(a=>{if(!(window.CSSAnimation&&a instanceof CSSAnimation))a.finish()}));
   wander();
-  setTimeout(()=>{organize.busy=false;if(alive(id))go('f',{keepChips:true})},calm()?0:120);
+  setTimeout(()=>{organize.busy=false;if(alive(id))go(PROVA?'p':'f',{keepChips:!PROVA})},calm()?0:120);
 }
 let wanderRAF=0;
 function stopWander(){cancelAnimationFrame(wanderRAF);wanderRAF=0}
@@ -998,6 +1003,7 @@ const ENTER={
   c:(id,dir,cont)=>{renderC();const d=enterStd(SCR.c,cont),secs=$$('#c-list .sec');secs.forEach((s,i)=>riseIn(s,(calm()?0:d+300)+i*90));revealCta(d+300+secs.length*90+450)},
   d:()=>{renderD();const d=enterStd(SCR.d),secs=$$('#d-list .sec');secs.forEach((s,i)=>riseIn(s,(calm()?0:d+300)+i*90));revealCta(d+300+secs.length*90+450)},
   e:id=>enterE(id),
+  p:()=>{const d=enterStd(SCR.p);fadeIn($('.src',SCR.p),d+360);revealCta(d+900)},
   f:()=>enterF()
 };
 
@@ -1014,9 +1020,10 @@ cta.addEventListener('click',()=>{
   else if(c==='c'){commitEdits();go(chosen().length?'d':'e')}
   else if(c==='d')go('e');
   else if(c==='e')organize();
+  else if(c==='p')go('f');
 });
 $('#back').addEventListener('click',()=>{
-  const c=st.cur,back=chosen().length?'d':st.sel.size?'c':'a',to={a:'w',b:'a',c:'b',d:'c',e:back,f:back}[c];
+  const c=st.cur,back=chosen().length?'d':st.sel.size?'c':'a',to={a:'w',b:'a',c:'b',d:'c',e:back,p:back,f:back}[c];
   if(to)go(to,{dir:-1});
 });
 skip.addEventListener('click',()=>go('f'));
@@ -1085,7 +1092,7 @@ $('#again').addEventListener('click',mailStep);
 try{const p=JSON.parse(localStorage.getItem(PEND)||'null');
   if(p&&p.email&&Date.now()-p.at<3600000){$('#mail').value=p.email;codeStep(p.email)}}catch{}
 function result(){
-  return{categorias:orderedSel().map(a=>({nome:a.name,cor:palOf(a).ink,icone:palOf(a).icon})),
+  return{categorias:orderedSel().map(a=>({nome:a.name,cor:palOf(a).area,icone:palOf(a).icon})),
     habitos:chosen().map(h=>({nome:h.name,area:areaOf(h.area).name,frequencia:h.freq,
       dias:h.freq==='weekly'?[...h.days].sort().map(i=>DAYN[i]):h.freq==='monthly'?[...h.mdays].sort((a,b)=>a-b):'todos',
       meses:h.freq==='monthly'?[...h.months].sort((a,b)=>a-b).map(i=>MESN[i]):undefined,
