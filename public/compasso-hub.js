@@ -1,7 +1,7 @@
 /* Início · visão geral: faixa da semana com o anel de cada dia e o cartão em três páginas
    (o dia, os hábitos da semana, metas e treinos). Reaproveita dayData, dayStrip, doneOn, goalProg,
    o gráfico de barras (drawBars) e os componentes .card, .fchip, .area-pill e o enchimento dos anéis. */
-let hubPage=0,hubFilled='',hubTarget=null,hubTargetT=0;
+let hubPage=0,hubFilled='';
 const HUB_R=19,HUB_C=2*Math.PI*HUB_R;
 function hubDay(k){
   if(k>today())return null;
@@ -77,29 +77,49 @@ function hubCard(k){
 let hubLastH=0;
 function hubFit(){const el=document.querySelector('.hb-pages');if(!el)return;const p=el.children[hubPage];if(p){hubLastH=p.offsetHeight;el.style.height=hubLastH+'px'}}
 function hubDots(){document.querySelectorAll('.hb-dots button').forEach((b,j)=>b.setAttribute('aria-selected',j===hubPage));hubFit()}
-// toque na bolinha: a página escolhida vale já; a rolagem suave até ela não muda a escolha no caminho
-A['hb-page']=d=>{const el=document.querySelector('.hb-pages');hubPage=+d.i;hubTarget=hubPage;clearTimeout(hubTargetT);hubTargetT=setTimeout(()=>{hubTarget=null},900);hubDots();if(el)el.scrollTo({left:el.clientWidth*hubPage,behavior:motionOK()?'smooth':'auto'})};
-/* a página só muda quando a rolagem para (nunca no meio do gesto, que mudava a altura e travava o encaixe);
-   se a rolagem parar entre duas páginas, termina o encaixe na mais próxima. Um render durante o gesto não mexe na posição. */
-let hubMoving=false,hubSettleT=0;
-function hubSettle(el){
-  hubMoving=false;const w=el.clientWidth;if(!w)return;const i=clamp(Math.round(el.scrollLeft/w),0,el.children.length-1);
-  if(Math.abs(el.scrollLeft-w*i)>1){hubMoving=true;el.scrollTo({left:w*i,behavior:motionOK()?'smooth':'auto'});return}
-  if(hubTarget!=null&&i===hubTarget)hubTarget=null;
-  if(i!==hubPage){hubPage=i;hubDots()}
+/* Carrossel controlado pelo app (sem rolagem nativa): cada gesto move no máximo UMA página, não importa a força;
+   pular várias páginas só pela bolinha. O dedo arrasta as páginas e a altura acompanha; ao soltar, passa para a
+   vizinha se arrastou 20% da largura (ou foi um gesto rápido), senão volta. Movimento: selection 300 ms, standard.
+   Movimento reduzido: troca instantânea. Toques que viraram arraste não disparam botões nem a dica do gráfico. */
+const hubN=()=>document.querySelectorAll('.hb-pages>.hb-page').length;
+let hubAnim=[],hubDrag=null,hubSwallow=false;
+function hubSet(offsetPx,animate,fromH){
+  const el=document.querySelector('.hb-pages');if(!el)return;const w=el.clientWidth,pages=[...el.children];
+  hubAnim.forEach(a=>a.cancel());hubAnim=[];
+  const x=-hubPage*w+offsetPx,tf=`translateX(${x}px)`;
+  const M=COMPASSO_MOTION.duration.selection,E=COMPASSO_MOTION.easing.standard,anim=animate&&motionOK();
+  pages.forEach(p=>{const from=getComputedStyle(p).transform;p.style.transform=tf;
+    if(anim&&from&&from!=='none')hubAnim.push(p.animate([{transform:from},{transform:tf}],{duration:M,easing:E}))});
+  if(offsetPx===0){const p=pages[hubPage];if(p){const h=p.offsetHeight;
+    if(anim&&fromH&&Math.abs(fromH-h)>1)hubAnim.push(el.animate([{height:fromH+'px'},{height:h+'px'}],{duration:M,easing:E}));
+    hubLastH=h;el.style.height=h+'px'}}
 }
+function hubGo(i,fromH){
+  const el=document.querySelector('.hb-pages');const h0=fromH||(el?el.getBoundingClientRect().height:0);
+  hubPage=clamp(i,0,hubN()-1);document.querySelectorAll('.hb-dots button').forEach((b,j)=>b.setAttribute('aria-selected',j===hubPage));
+  hubSet(0,true,h0);requestAnimationFrame(hubFill);
+}
+function hubFit(){hubSet(0,false)}
+function hubDots(){hubGo(hubPage)}
+A['hb-page']=d=>hubGo(+d.i);
 function hubKeep(){
-  const el=document.querySelector('.hb-pages');if(!el)return;hubFit();
-  if(!hubMoving&&hubTarget==null&&Math.abs(el.scrollLeft-el.clientWidth*hubPage)>1)el.scrollLeft=el.clientWidth*hubPage;
-  if(!el.dataset.on){el.dataset.on=1;
-    // a altura acompanha o dedo: entre duas páginas de alturas diferentes, mistura as duas pela posição da rolagem
-    // (sem salto quando a página termina de entrar); um quadro por vez
-    let hubRaf=0;const hubBlend=()=>{hubRaf=0;const w=el.clientWidth;if(!w)return;const x=el.scrollLeft/w,i=Math.floor(x),f=x-i,a=el.children[i],b=el.children[i+1];
-      if(!a)return;const h=b?a.offsetHeight+(b.offsetHeight-a.offsetHeight)*f:a.offsetHeight;el.style.height=Math.round(h)+'px'};
-    el.addEventListener('scroll',()=>{hubMoving=true;if(!hubRaf)hubRaf=requestAnimationFrame(hubBlend);clearTimeout(hubSettleT);hubSettleT=setTimeout(()=>hubSettle(el),140)},{passive:true});
-    el.addEventListener('scrollend',()=>{clearTimeout(hubSettleT);hubSettle(el)});
-    el.addEventListener('touchstart',()=>{hubMoving=true},{passive:true});
-  }
+  const el=document.querySelector('.hb-pages');if(!el)return;
+  // o render apaga o style das páginas: devolve a posição final; se a troca está animando, não a interrompe
+  if(!hubDrag){if(hubAnim.some(x=>x.playState==='running')){const w=el.clientWidth;[...el.children].forEach(p=>p.style.transform=`translateX(${-hubPage*w}px)`);el.style.height=hubLastH+'px'}else hubSet(0,false)}
+  if(el.dataset.on)return;el.dataset.on=1;
+  el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;hubDrag={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId,on:false,h:el.getBoundingClientRect().height}});
+  el.addEventListener('pointermove',e=>{const d=hubDrag;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+    if(!d.on){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*1.2){if(Math.abs(dy)>10)hubDrag=null;return}d.on=true;el.setPointerCapture(e.pointerId);const tip=document.getElementById('tip');if(tip)tip.hidden=true}
+    const w=el.clientWidth,edge=(hubPage===0&&dx>0)||(hubPage===hubN()-1&&dx<0),off=edge?dx/3:clamp(dx,-w,w);
+    hubSet(off,false);
+    // altura misturada entre a página atual e a vizinha, pelo quanto já foi arrastado
+    const a=el.children[hubPage],b=el.children[hubPage+(dx<0?1:-1)];if(a&&b&&!edge){const f=Math.min(1,Math.abs(dx)/w);el.style.height=Math.round(a.offsetHeight+(b.offsetHeight-a.offsetHeight)*f)+'px'}});
+  const end=e=>{const d=hubDrag;hubDrag=null;if(!d||!d.on)return;hubSwallow=true;setTimeout(()=>{hubSwallow=false},350);
+    const dx=e.clientX-d.x,v=Math.abs(dx)/Math.max(1,performance.now()-d.t),w=el.clientWidth;
+    const step=(Math.abs(dx)>w*.2||v>.35)?(dx<0?1:-1):0;hubGo(hubPage+step,el.getBoundingClientRect().height)};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  el.addEventListener('click',e=>{if(hubSwallow){e.stopPropagation();e.preventDefault()}},true);
+  el.addEventListener('pointerover',e=>{if(hubDrag&&hubDrag.on)e.stopPropagation()},true);
 }
 // anéis: o mesmo enchimento aprovado do Início (fillRings: 900 ms, curva padrão), na primeira vez que o dia aparece
 function hubFill(){

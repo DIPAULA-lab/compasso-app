@@ -13,9 +13,10 @@
 .dp-day[aria-pressed="true"] .hb-tr,.dp-day[aria-pressed="true"] .hb-fut{stroke:color-mix(in srgb,var(--bg) 30%,transparent)}
 /* carrossel de três páginas; cada página tem os seus cartões */
 .hub{margin-bottom:4px}
-.hb-pages{display:grid;grid-auto-flow:column;grid-auto-columns:100%;align-items:start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin:-8px;padding:0}
+/* sem rolagem nativa: as páginas andam por transform (compasso-hub.js); o gesto vertical continua com a página */
+.hb-pages{display:grid;grid-auto-flow:column;grid-auto-columns:100%;align-items:start;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin:-8px;padding:0}
 .hb-pages::-webkit-scrollbar{display:none}
-.hb-page{scroll-snap-align:start;scroll-snap-stop:always;min-width:0;display:flex;flex-direction:column;gap:12px;padding:8px}
+.hb-page{will-change:transform;min-width:0;display:flex;flex-direction:column;gap:12px;padding:8px}
 .hub .card{padding:18px 20px;border-radius:24px}
 /* 1 · o dia */
 .hb-day{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -83,7 +84,7 @@
 .chip-ic svg{display:block}
 .chip{gap:4px}
 .gl-c{display:inline-flex;align-items:center;gap:6px}
-@media (prefers-reduced-motion:reduce){.hb-bar i{transition:none}.hb-pages{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){.hb-bar i{transition:none}}
 /* chips com o ícone da área (Consistência por área): no selecionado, o ícone vai para a cor do fundo */
 .st-types .fchip i.chip-ic{width:auto;height:auto;border-radius:0;background:none!important}
 .st-types .fchip[aria-pressed="true"] i.chip-ic{background:none!important;color:var(--bg)!important}
