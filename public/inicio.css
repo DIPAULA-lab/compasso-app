@@ -316,7 +316,8 @@ button{cursor:pointer;touch-action:manipulation}
 
 /* ---------- cartão de área com lápis (dentro do quadro: px do quadro 402×874) ---------- */
 .arow{position:relative;width:224px}
-.arow .acard .lbl{right:40px}
+/* o nome fica entre a pílula do ícone (até 48,5px) e o lápis (a partir de 192px); sem encostar em nenhum dos dois */
+.arow .acard .lbl{left:49px;right:34px;padding:0 4px}
 .aedit{position:absolute;right:8px;top:50%;translate:0 -50%;width:24px;height:24px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--ink-icon,var(--ink));z-index:1;cursor:pointer}
 .aedit svg{width:12px;height:12px;display:block}
 .aedit::after{content:"";position:absolute;left:50%;top:50%;width:calc(44px / var(--s));height:calc(44px / var(--s));translate:-50% -50%}
