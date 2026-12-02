@@ -1251,7 +1251,7 @@ function dueTag(x,opt={}){
 }
 const PRIO={1:'Alta',2:'Média',3:'Baixa'};
 function taskRow(x,showCategory=true){
-  const meta=`${showCategory?catChip(x.cat):''}${dueBtn(x)}${x.prio&&x.prio!=2?`<span class="prio p${x.prio}"${x.prio==1?` style="color:${areaVar(catOf(x.cat).c,'tone')}"`:''}>${x.prio==1?'▲ Alta':'▽ Baixa'}</span>`:''}${hasRec(x.rec)?`<span class="tag rec">↻ ${esc(recLabel(x.rec))}</span>`:''}${goalOf(x.goalId)?`<span class="tag goal">◎ ${esc(goalOf(x.goalId).title)}</span>`:''}${x.notes?'<span class="muted small">· nota</span>':''}`;
+  const meta=`${showCategory?catChip(x.cat):''}${dueBtn(x)}${x.prio&&x.prio!=2?`<span class="prio p${x.prio}"${x.prio==1?` style="color:${areaVar(catOf(x.cat).c,'tone')}"`:''}>${x.prio==1?'▲ Alta':'▽ Baixa'}</span>`:''}${hasRec(x.rec)?`<span class="tag rec">↻ ${esc(recLabel(x.rec))}</span>`:''}${goalOf(x.goalId)?`<span class="tag goal"><span style="color:${catTone(catOf(x.cat))}">◎</span> ${esc(goalOf(x.goalId).title)}</span>`:''}${x.notes?'<span class="muted small">· nota</span>':''}`;
   return `<div class="row ${x.done?'done':''}" data-key="t:${x.id}">
     <button class="check" role="checkbox" aria-checked="${!!x.done}" aria-label="Concluir ${esc(x.title)}" data-act="task-toggle" data-id="${x.id}">${CHECK}</button>
     <div class="main"><button class="t" data-act="task-edit" data-id="${x.id}">${esc(x.title)}</button>
@@ -1600,7 +1600,7 @@ function tasksByCat(open){
     const items=[...gr.items].sort(sorter);const late=items.filter(x=>x.due&&x.due<t).length;
     return `<div class="cg" data-key="cg:${gr.cat.id}" style="--gc:${cv(gr.cat.c)}"><div class="cg-h"><i></i>${esc(gr.cat.name)}<span class="mono">${items.length} aberta${items.length>1?'s':''}${late?` · <b style="color:var(--ink);font-weight:600">${late} atrasada${late>1?'s':''}</b>`:''}</span></div>
       <div class="list">${items.slice(0,5).map(x=>`<div class="row compact" data-key="t:${x.id}"><button class="check" role="checkbox" aria-checked="false" aria-label="Concluir ${esc(x.title)}" data-act="task-toggle" data-id="${x.id}">${CHECK}</button>
-        <div class="main"><button class="t" data-act="task-edit" data-id="${x.id}">${esc(x.title)}</button></div>${goalOf(x.goalId)?`<span class="goalic" title="Meta: ${esc(goalOf(x.goalId).title)}">◎</span>`:''}${hasRec(x.rec)?`<span class="recic" title="${esc(recLabel(x.rec))}">↻</span>`:''}${x.prio==1?'<span class="prio p1" title="Prioridade alta">▲</span>':''}${dueTag(x)}</div>`).join('')}</div>
+        <div class="main"><button class="t" data-act="task-edit" data-id="${x.id}">${esc(x.title)}</button></div>${goalOf(x.goalId)?`<span class="goalic" style="color:${catTone(catOf(x.cat))}" title="Meta: ${esc(goalOf(x.goalId).title)}">◎</span>`:''}${hasRec(x.rec)?`<span class="recic" title="${esc(recLabel(x.rec))}">↻</span>`:''}${x.prio==1?'<span class="prio p1" title="Prioridade alta">▲</span>':''}${dueTag(x)}</div>`).join('')}</div>
       ${items.length>5?`<button class="btn ghost small" data-act="task-go" data-c="${gr.cat.id}">+${items.length-5} em ${esc(gr.cat.name)}</button>`:''}</div>`}).join('');
   return h+`</section>`;
 }
