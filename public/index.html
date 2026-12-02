@@ -171,7 +171,8 @@ h3{font-size:15px;font-weight:600}
 .small{font-size:13px}
 
 /* Shell só celular: cabeçalho no topo e barra de abas flutuante, ancorados à coluna do app (--app-max) */
-.app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+/* nada pode alargar a página (no iPhone isso afasta o zoom e muda o tamanho da barra); clip não quebra o cabeçalho fixo */
+.app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:clip}
 .side{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;width:100%;max-width:var(--app-max);margin-inline:auto;padding:calc(12px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) 10px calc(16px + env(safe-area-inset-left,0px));background:var(--bg);border-bottom:.5px solid transparent}
 .brand{display:flex;align-items:center;gap:9px}
 .brand svg{width:24px;height:24px;flex:none}
@@ -286,7 +287,7 @@ main{width:100%;max-width:var(--app-max);min-width:0;margin:0 auto;padding:6px c
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .quick input[type=text]{flex:1 1 200px}
 .quick .btn.primary{padding:8px 12px}
-input[type=text],input[type=search],input[type=password],input[type=number],input[type=date],input[type=time],select,textarea{background:var(--fill);border:0;border-radius:var(--r-ctl);padding:10px 12px;min-width:0;max-width:100%;font-size:15px}
+input[type=text],input[type=search],input[type=password],input[type=number],input[type=date],input[type=time],select,textarea{background:var(--fill);border:0;border-radius:var(--r-ctl);padding:10px 12px;min-width:0;max-width:100%;font-size:17px}
 input::placeholder,textarea::placeholder{color:var(--ink-3)}
 input:focus,select:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px var(--accent-soft),inset 0 0 0 1.5px var(--accent)}
 textarea{width:100%;min-height:80px;resize:vertical}
@@ -624,12 +625,12 @@ h1,h2,h3{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 
 /* Barra do topo: logo à esquerda */
 /* cabeçalho: tema e ajustes só com ícone (24, traço 2, em ink), alvo de 44 sem fundo, borda nem sombra */
-/* lua e engrenagem a 30px de centro a centro (6px entre os desenhos), como no Figma; o alvo de 44 cresce para fora de cada lado */
-.side-foot{gap:0;margin-right:-3px}
-.hd-ic{position:relative;display:grid;place-items:center;width:30px;height:44px;padding:0;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--ink);cursor:pointer;transition:transform var(--m-fast) var(--ez)}
+/* lua e engrenagem a 36px de centro a centro (12px entre os desenhos); o alvo de 44 cresce para fora de cada lado */
+.side-foot{gap:0;margin-right:-6px}
+.hd-ic{position:relative;display:grid;place-items:center;width:36px;height:44px;padding:0;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--ink);cursor:pointer;transition:transform var(--m-fast) var(--ez)}
 .hd-ic svg{display:block;width:24px;height:24px}
-.hd-ic::after{content:"";position:absolute;top:0;bottom:0;left:-14px;right:0}
-.hd-ic:last-child::after{left:0;right:-14px}
+.hd-ic::after{content:"";position:absolute;top:0;bottom:0;left:-8px;right:0}
+.hd-ic:last-child::after{left:0;right:-8px}
 .hd-ic:active{transform:scale(.94)}
 .hd-ic:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* lua ↔ sol: as duas camadas no mesmo lugar, troca só de opacidade (sem deslocar o layout) */
@@ -942,7 +943,7 @@ const I={
   stats:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
   plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',flag:'<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
   check:'<path d="m4 12 5 5L20 6"/>',
-  left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',
+  left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',down:'<path d="m6 9 6 6 6-6"/>',
   sync:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
   edit:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   settings:'<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0a2.34 2.34 0 0 0 3.319 1.915a2.34 2.34 0 0 1 2.33 4.033a2.34 2.34 0 0 0 0 3.831a2.34 2.34 0 0 1-2.33 4.033a2.34 2.34 0 0 0-3.319 1.915a2.34 2.34 0 0 1-4.659 0a2.34 2.34 0 0 0-3.32-1.915a2.34 2.34 0 0 1-2.33-4.033a2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
@@ -1192,9 +1193,12 @@ const habFreqLabel=x=>x.freq==='weekly'?`${x.target||1}× por semana`:x.freq==='
 const calendarOn=(x,key,task=false)=>{const end=task?x.due:(x.endDate||x.date);const start=task?(x.startDate||x.due):x.date;return !!start&&start<=key&&key<=end};
 const rangeLabel=(start,end)=>start&&end&&start!==end?`${fmtD(start)} – ${fmtD(end)}`:'';
 function rangeFields(prefix,start,end){return `<label class="chip"><input type="checkbox" id="${prefix}-multi" data-range="${prefix}" ${end&&start!==end?'checked':''}> Mais de um dia</label><div class="frow" id="${prefix}-range" ${end&&start!==end?'':'hidden'}><div class="field"><label for="${prefix}-until">Até (inclusive)</label><input type="date" id="${prefix}-until" value="${esc(end||start||'')}" min="${esc(start||'')}"></div></div>`}
-function syncRange(prefix){const multi=document.getElementById(prefix+'-multi'),end=document.getElementById(prefix+'-until'),start=document.getElementById(prefix);if(!multi||!end||!start)return;document.getElementById(prefix+'-range').hidden=!multi.checked;end.required=multi.checked;start.required=multi.checked||prefix!=='f-due';end.min=start.value;end.setCustomValidity(multi.checked&&end.value<start.value?'A data final deve ser igual ou posterior à inicial.':'')}
+function syncRange(prefix){const multi=document.getElementById(prefix+'-multi'),end=document.getElementById(prefix+'-until'),start=document.getElementById(prefix);if(!multi||!end||!start)return;document.getElementById(prefix+'-range').hidden=!multi.checked;end.required=multi.checked;start.required=multi.checked||prefix!=='f-due';// "até" só vale (e só é validado) com "Mais de um dia" marcado; fora disso fica desligado, para nunca
+  // travar o Salvar sem mensagem. Se o início passar do fim, o fim acompanha o início.
+  end.disabled=!multi.checked;end.min=multi.checked?start.value:'';if(multi.checked&&start.value&&end.value<start.value)end.value=start.value;
+  end.setCustomValidity(multi.checked&&end.value&&end.value<start.value?'A data final deve ser igual ou posterior à inicial.':'')}
 const rangeEnd=prefix=>document.getElementById(prefix+'-multi')?.checked?fv(prefix+'-until'):'';
-document.addEventListener('change',e=>{for(const prefix of ['f-due','f-date','w-date'])if(e.target.id.startsWith(prefix))syncRange(prefix)});
+for(const ev of ['change','input'])document.addEventListener(ev,e=>{for(const prefix of ['f-due','f-date','w-date'])if(e.target.id&&e.target.id.startsWith(prefix))syncRange(prefix)});
 
 /* ============ tasks ============ */
 /* seções da lista de tarefas, pelos mesmos limites da urgência: atrasadas · hoje · amanhã · 2–5 · 6–7 · 8+ · sem data */
@@ -2048,7 +2052,7 @@ function openModal(html){
   clearTimeout(modalT);M.classList.remove('closing');
   $('#sheet').innerHTML=html;M.hidden=false;
   if(!wasOpen){modalFrom=document.activeElement;try{if(!(history.state&&history.state.modal))history.pushState({...(history.state||{}),modal:1},'')}catch{}}
-  syncAllRec();syncForms();const f=$('#sheet').querySelector('input,select,textarea');if(f)setTimeout(()=>f.focus(),30)}
+  syncAllRec();syncForms();['f-due','f-date','w-date'].forEach(syncRange);const f=$('#sheet').querySelector('input,select,textarea');if(f)setTimeout(()=>f.focus(),30)}
 function closeModal(fromPop){
   const M=$('#modal');UI.draft=null;UI.draftMode='log';
   if(M.hidden||M.classList.contains('closing'))return;
@@ -2076,7 +2080,7 @@ function taskModal(x,date,goalId,categoryId){
    <div class="frow"><div class="field"><label for="f-cat">Área</label><select id="f-cat">${catOptions(x.cat)}</select></div>
    <div class="field"><label for="f-due">Prazo / início</label><input type="date" id="f-due" value="${esc(x.startDate||x.due||'')}"></div>
    <div class="field"><label for="f-prio">Prioridade</label><select id="f-prio">${[1,2,3].map(p=>`<option value="${p}" ${+x.prio===p?'selected':''}>${PRIO[p]}</option>`).join('')}</select></div></div>
-   ${formWhen()}${rangeFields('f-due',x.startDate||x.due,x.startDate?x.due:'')}
+   ${rangeFields('f-due',x.startDate||x.due,x.startDate?x.due:'')}
    <details class="more-opts" ${x.dueTime||x.goalId||hasRec(x.rec)||x.notes?'open':''}><summary>Mais opções <span>horário, lembrete, repetição e notas</span></summary><div class="more-body">
    <div class="frow"><div class="field"><label for="f-due-time">Horário do prazo (opcional)</label><input type="time" id="f-due-time" value="${esc(x.dueTime||'')}"><span class="muted small">Sem horário: ${esc(notificationPrefs().taskTime)}.</span></div><label class="chip"><input type="checkbox" id="f-remind" ${x.reminderEnabled!==false?'checked':''}> Lembrar desta tarefa</label></div>
    <input type="hidden" id="f-goal" value="${esc(x.goalId||'')}"><input type="hidden" id="f-gw" value="${x.goalW||1}">
@@ -2116,10 +2120,10 @@ function goalModal(g){
   const auto=!!g.id&&goalMode(g)==='auto';
   openModal(`<h2>${g.id?'Editar meta':'Nova meta'}</h2><form class="form" data-form="goal" data-id="${g.id||''}">
    <div class="field"><label for="f-title">Meta</label><input type="text" id="f-title" required value="${esc(g.title)}" placeholder="Ex.: Correr 200 km no ano"></div>
-   <div class="field"><label for="f-cat">Área</label><select id="f-cat">${catOptions(g.cat||catList()[0].id)}</select></div>
-   ${auto?'<p class="muted small" style="margin:0">O progresso desta meta é calculado pelos hábitos e tarefas ligados a ela.</p>':`<div class="frow"><div class="field"><label for="f-current">Atual</label><input type="number" step="any" inputmode="decimal" id="f-current" value="${g.id?gCur(g):0}"></div>
+   ${auto?'<div class="field"><label for="f-cat">Área</label><select id="f-cat">'+catOptions(g.cat||catList()[0].id)+'</select></div><p class="muted small" style="margin:0">O progresso desta meta é calculado pelos hábitos e tarefas ligados a ela.</p>':`<div class="frow"><div class="field"><label for="f-current">Atual</label><input type="number" step="any" inputmode="decimal" id="f-current" value="${g.id?gCur(g):0}"></div>
    <div class="field"><label for="f-target">Alvo</label><input type="number" step="any" inputmode="decimal" id="f-target" value="${g.target??''}"></div>
-   <div class="field"><label for="f-unit">Unidade</label><input type="text" id="f-unit" value="${esc(g.unit||'')}" placeholder="km, livros, R$"></div></div>`}
+   <div class="field"><label for="f-unit">Unidade</label><input type="text" id="f-unit" value="${esc(g.unit||'')}" placeholder="km, livros, R$"></div>
+   <div class="field"><label for="f-cat">Área</label><select id="f-cat">${catOptions(g.cat||catList()[0].id)}</select></div></div>`}
    ${isPer(g)?'':`<div class="field"><label for="f-deadline">Prazo (opcional)</label><input type="date" id="f-deadline" value="${esc(g.deadline||'')}"></div>`}
    ${g.id?`<label class="chip" style="font-size:13px"><input type="checkbox" id="f-done" ${g.done?'checked':''}> Meta concluída</label>`:''}
    ${foot('goal-del',g.id)}</form>`);
@@ -2444,6 +2448,7 @@ document.addEventListener('change',e=>{const el=e.target;if(el.dataset.change===
   const rb=el.closest&&el.closest('[data-rec]');if(rb)syncRec(rb.dataset.rec);if(['f-freq','f-period','f-mode','f-goal'].includes(el.id))syncForms();if(el.id==='f-due'||el.id==='w-date')syncAllRec()});
 document.addEventListener('submit',async e=>{
   if(e.target.dataset.form==='category'){e.preventDefault();saveCategory();return;}
+  if(e.target.dataset.form==='quick'){e.preventDefault();quickSave(e.target);return;}
   e.preventDefault();const f=e.target;const k=f.dataset.form;const id=f.dataset.id||uid();const now=new Date().toISOString();
   for(const prefix of ['f-due','f-date','w-date']){syncRange(prefix);const input=document.getElementById(prefix+'-until');if(input&&!input.reportValidity())return;}
   if(k==='quick-task'||k==='quick-task2'){
@@ -2586,6 +2591,17 @@ function applyTheme(t){
 .seg>button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 /* formulários: linha com caixa de seleção (Lembrar…) empilha; o rótulo quebra em vez de invadir a coluna vizinha */
 .sheet .frow:has(>label.chip){grid-template-columns:minmax(0,1fr)}
+/* campo de área: o mesmo desenho dos outros campos, com o ícone e o nome da área; a lista abre embaixo */
+.sheet .area-select{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;padding:13px 16px;border:0;border-radius:16px;background:var(--fill);color:var(--ink);font:inherit;font-size:17px;text-align:left;cursor:pointer}
+.sheet .area-select .as-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.sheet .area-select>svg:last-child{width:16px;height:16px;flex:none;color:var(--ink-3);transition:transform var(--m-base) var(--ez)}
+.sheet .area-select[aria-expanded="true"]>svg:last-child{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.sheet .area-select>svg:last-child{transition:none}}
+.sheet .area-select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sheet .area-menu{padding:12px;border-radius:16px;background:var(--fill)}
+.sheet .area-menu .fchip:not([aria-pressed="true"]){background:var(--surface)}
+/* campo que sobra sozinho na última linha da grade ocupa a largura toda (sem buraco ao lado) */
+.sheet .frow>.field:last-child:nth-child(odd){grid-column:1/-1}
 .sheet label.chip{white-space:normal;align-items:center;line-height:1.3}
 /* filtros de Tarefas: os dois segmentados continuam na mesma linha em 375/390 */
 .filters .seg>button{padding-inline:11px}
@@ -2620,8 +2636,16 @@ function applyTheme(t){
 .area-sec .dp-sec-h h3:has(+.dp-badge),.area-sec .dp-sec-h h3:has(+.area-add){margin-right:auto}
 .area-sec .dp-badge{margin-left:0}
 /* + só com o símbolo: 32 de desenho no círculo do app, 44 de alvo */
-.area-add{position:relative;display:grid;place-items:center;width:32px;height:32px;margin-left:10px;padding:0;border:1px solid var(--pill-line);border-radius:50%;background:var(--surface);box-shadow:var(--pill-shadow);color:var(--ink);cursor:pointer;transition:transform var(--m-fast) var(--ez)}
+.area-add,.q-plus{position:relative;display:grid;place-items:center;width:32px;height:32px;margin-left:10px;padding:0;border:1px solid var(--pill-line);border-radius:50%;background:var(--surface);box-shadow:var(--pill-shadow);color:var(--ink);cursor:pointer;transition:transform var(--m-fast) var(--ez)}
 .area-add svg{width:16px;height:16px}
+.dp-sec-h .q-plus{margin-left:8px;flex:none}
+.dp-sec-h h3+.q-plus{margin-left:auto}
+/* adicionar rápido */
+.q-when,.q-areas{display:flex;flex-wrap:wrap;gap:8px}
+.q-when .fchip,.q-areas .fchip{position:relative;height:36px;padding:0 12px;border:1px solid var(--line-2);border-radius:999px;background:var(--bg);box-shadow:none;font-size:13px;font-weight:600}
+.q-when .fchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.q-when .fchip::after,.q-areas .fchip::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+.q-areas .fchip.area-chip[aria-pressed="true"]{background:var(--ac-pill);border-color:var(--ac-pill);color:var(--ac-ink)}
 .area-add::after{content:"";position:absolute;inset:-6px}
 .area-add:active{transform:scale(.94)}
 .area-add:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -2688,7 +2712,8 @@ button.t,.hl-t,.hab .name>button{padding-block:3px}
 .days{grid-template-columns:repeat(7,1fr);gap:6px}.dcell{width:100%;max-width:40px;height:auto;aspect-ratio:1;justify-self:center}
 /* links em tinta, sublinhados: o azul da paleta não tem contraste para texto pequeno */
 details.tbl summary{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-/* bateria 2: texto de lista no padrão do iPhone; campos com 17 pt não disparam o zoom do Safari */
+/* bateria 2: texto de lista no padrão do iPhone; campos com 17 pt não disparam o zoom do Safari
+   (todo campo precisa de 16px ou mais: abaixo disso o iPhone dá zoom ao focar e o zoom fica, encolhendo a barra de abas) */
 .row .t,.hl-t{font-size:17px}
 .dp-sum{font-size:15px}
 input,select,textarea{font-size:17px}

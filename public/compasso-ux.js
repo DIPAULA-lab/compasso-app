@@ -145,3 +145,106 @@ document.addEventListener('input',event=>{
   if(!compassoCatIconPicked){const name=areaIconOf({name:event.target.value});if(name!=='layers'||!event.target.value.trim())categoryPickIcon(name)}}
  if(event.target.id==='f-category-icon-q'){const box=document.getElementById('f-category-icons');box.innerHTML=categoryIconGrid(fv('f-category-icon'))}
 });
+
+/* Salvar nunca trava sem aviso: um campo inválido escondido (opção fechada ou desligada) impede o envio
+   e o navegador não mostra nada. Antes do envio, abre o "Mais opções" que tiver o campo; se o campo está
+   escondido por uma opção desligada, ele deixa de contar (fica desabilitado). */
+function compassoUnblockForm(form){
+ if(!form)return;
+ form.querySelectorAll('input,select,textarea').forEach(el=>{
+  if(el.disabled||el.type==='hidden'||el.checkValidity())return;
+  if(el.getClientRects().length)return;
+  const closed=el.closest('details:not([open])');if(closed){closed.open=true;if(el.getClientRects().length)return}
+  el.disabled=true;
+ });
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('#sheet button[type="submit"]');if(b)compassoUnblockForm(b.form)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest?.('#sheet form')&&e.target.tagName==='INPUT')compassoUnblockForm(e.target.form)},true);
+
+/* Adicionar rápido (o + de cada seção do plano do dia): a versão express — título, quando (datas prontas),
+   área e, para compromissos, o horário. "Mais opções" leva o que já foi digitado para o formulário completo. */
+const QUICK={task:['Tarefa','Nova tarefa','Ex.: Pagar a luz','Tarefa adicionada'],event:['Compromisso','Novo compromisso','Ex.: Dentista','Compromisso adicionado'],habit:['Hábito','Novo hábito','Ex.: Ler 20 minutos','Hábito adicionado']};
+function quickSheet(kind,date){
+ const q=QUICK[kind];if(!q)return;const day=date||today(),cats=catList(),cat=cats.find(c=>c.id===UI.lastCat)?.id||cats[0].id;
+ const opts=whenOptions();if(!opts.some(([,v])=>v===day))opts.unshift([dayName(day),day]);
+ const area=c=>`<button type="button" class="fchip area-chip" style="--ac-pill:${areaVar(c,'pill')};--ac-ink:${areaVar(c,'ink')}" aria-pressed="${c.id===cat}" data-act="q-area" data-v="${esc(c.id)}">${catIcon(c,14)}<span class="fc-n" style="color:${catTone(c)}">${esc(c.name)}</span></button>`;
+ openModal(`<h2>${q[1]}</h2><form class="form" data-form="quick" data-kind="${kind}">
+  <div class="field"><label for="q-title">${q[0]}</label><input type="text" id="q-title" required maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="${q[2]}"></div>
+  ${kind==='habit'?'':`<div class="field"><span class="lbl" id="q-when-l">Quando</span><div class="q-when" role="group" aria-labelledby="q-when-l">${opts.map(([l,v])=>`<button type="button" class="fchip" aria-pressed="${v===day}" data-act="q-date" data-v="${v}">${esc(l)}</button>`).join('')}</div><input type="hidden" id="q-date" value="${day}"></div>`}
+  ${kind==='event'?'<div class="field"><label for="q-time">Horário (opcional)</label><input type="time" id="q-time"></div>':''}
+  <div class="field"><span class="lbl" id="q-area-l">Área</span><div class="q-areas" role="group" aria-labelledby="q-area-l">${cats.map(area).join('')}</div><input type="hidden" id="q-cat" value="${esc(cat)}"></div>
+  <div class="sheet-foot"><div class="r"><button type="button" class="btn" data-act="q-more">Mais opções</button><button type="submit" class="btn primary">Adicionar</button></div></div></form>`);
+}
+const quickPick=(sel,input,v)=>{const i=document.getElementById(input);if(i)i.value=v;document.querySelectorAll(`#sheet [data-act="${sel}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
+A['quick-add']=d=>quickSheet(d.kind,d.date);
+A['q-date']=d=>quickPick('q-date','q-date',d.v);
+A['q-area']=d=>quickPick('q-area','q-cat',d.v);
+function quickRead(){const f=$('#sheet form[data-form="quick"]');return f?{kind:f.dataset.kind,title:fv('q-title').trim(),date:fv('q-date'),time:fv('q-time'),cat:fv('q-cat')}:null}
+A['q-more']=()=>{const q=quickRead();if(!q)return;
+ if(q.kind==='task')return taskModal({title:q.title,cat:q.cat,due:q.date,prio:2,notes:'',goalId:''});
+ if(q.kind==='event')return eventModal({title:q.title,cat:q.cat,date:q.date,start:q.time,end:'',notes:''},q.date);
+ if(q.kind==='habit')return habitModal({name:q.title,freq:'daily',target:3,goalId:'',cat:q.cat});
+};
+function quickSave(form){
+ const q=quickRead(),input=document.getElementById('q-title');if(!q)return;
+ input.setCustomValidity(q.title?'':'Escreva um nome.');if(!input.reportValidity())return;
+ const now=new Date().toISOString(),id=uid();UI.lastCat=q.cat;
+ if(q.kind==='task')put('tasks',id,{title:q.title,cat:q.cat,due:q.date,startDate:'',dueTime:'',prio:2,done:false,doneAt:null,notes:'',reminderEnabled:true,goalId:'',goalW:1,rec:null,seriesId:null,createdAt:now});
+ if(q.kind==='event')put('events',id,{title:q.title,cat:q.cat,date:q.date,endDate:'',start:q.time,end:'',notes:'',reminderEnabled:true,reminderMinutes:notificationPrefs().eventLeadMinutes,createdAt:now});
+ if(q.kind==='habit')put('habits',id,{name:q.title,cat:q.cat,freq:'daily',rec:null,target:3,autoW:'',c:7,goalId:'',goalW:1,goalTarget:null,archived:false,order:S.habits.length,reminderEnabled:true,reminderTime:'',createdAt:now});
+ closeModal();toast(QUICK[q.kind][3]);
+}
+
+/* Área nos formulários (meta, hábito, tarefa, compromisso): o campo continua no mesmo lugar e com o mesmo
+   desenho de campo, mostrando a área escolhida (ícone + nome na cor dela). Ao tocar, as áreas aparecem
+   logo abaixo da linha como chips com ícone e cor; escolher uma fecha a lista. O <select> fica escondido
+   como fonte do valor salvo. */
+function compassoAreaChip(c,id,pressed){return `<button type="button" class="fchip area-chip" style="--ac-pill:${areaVar(c,'pill')};--ac-ink:${areaVar(c,'ink')}" aria-pressed="${pressed}" data-act="form-area" data-for="${id}" data-v="${esc(c.id)}">${catIcon(c,14)}<span class="fc-n" style="color:${catTone(c)}">${esc(c.name)}</span></button>`}
+function compassoAreaFace(sel){const c=catList().find(x=>x.id===sel.value)||catOf(sel.value);
+ return `${catIcon(c,16)}<span class="as-n" style="color:${catTone(c)}">${esc(c.name||'Escolher área')}</span>${ic('down')}`}
+function compassoAreaPicker(){
+ document.querySelectorAll('#sheet select#f-cat,#sheet select#f-hcat').forEach(sel=>{
+  if(sel.dataset.picker)return;sel.dataset.picker='1';
+  const field=sel.closest('.field');if(!field)return;
+  const label=field.querySelector('label');const lid=sel.id+'-l';if(label)label.id=lid;
+  sel.hidden=true;sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');
+  const btn=document.createElement('button');btn.type='button';btn.className='area-select';btn.id=sel.id+'-btn';
+  btn.dataset.act='form-area-open';btn.dataset.for=sel.id;btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',sel.id+'-menu');
+  btn.setAttribute('aria-labelledby',lid+' '+btn.id);btn.innerHTML=compassoAreaFace(sel);if(label)label.htmlFor=btn.id;
+  sel.after(btn);
+  // a lista abre embaixo da linha do formulário (largura toda), para caber em qualquer coluna
+  const menu=document.createElement('div');menu.className='q-areas area-menu';menu.id=sel.id+'-menu';menu.hidden=true;
+  menu.setAttribute('role','group');menu.setAttribute('aria-labelledby',lid);
+  menu.innerHTML=[...sel.options].filter(o=>o.value).map(o=>compassoAreaChip(catList().find(x=>x.id===o.value)||{id:o.value,name:o.textContent},sel.id,o.value===sel.value)).join('');
+  (field.parentElement.classList.contains('frow')?field.parentElement:field).after(menu);
+ });
+}
+/* Movimento da troca de área, só com o padrão aprovado (COMPASSO_MOTION): a lista abre e fecha como as
+   outras áreas que se expandem (altura + opacidade, collapse 280 ms, standard ao abrir e exit ao fechar);
+   a seta gira em state 240 ms; a área escolhida dá o mesmo pulso da conclusão (check 360 ms), o nome
+   novo entra no campo com fade (state) e a lista fecha depois do pulso. Movimento reduzido: tudo instantâneo. */
+const compassoAreaAnim=new WeakMap();
+function compassoAreaMenu(m,b,open){
+ compassoAreaAnim.get(m)?.cancel();compassoAreaAnim.delete(m);b.setAttribute('aria-expanded',String(open));
+ if(!motionOK()){m.hidden=!open;return}
+ const M=COMPASSO_MOTION.duration,E=COMPASSO_MOTION.easing;
+ if(open){m.hidden=false;const h=m.offsetHeight;
+  const a=m.animate([{height:'0px',paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',opacity:0,overflow:'hidden'},{height:h+'px',opacity:1,overflow:'hidden'}],{duration:M.collapse,easing:E.standard});
+  compassoAreaAnim.set(m,a);a.finished.then(()=>compassoAreaAnim.delete(m),()=>{});
+  m.querySelectorAll('.fchip').forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],{duration:M.state,delay:Math.min(i,8)*20,easing:E.standard,fill:'backwards'}));
+ }else{const h=m.offsetHeight;
+  const a=m.animate([{height:h+'px',opacity:1,overflow:'hidden'},{height:'0px',paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',opacity:0,overflow:'hidden'}],{duration:M.collapse,easing:E.exit});
+  compassoAreaAnim.set(m,a);a.finished.then(()=>{if(compassoAreaAnim.get(m)===a){m.hidden=true;compassoAreaAnim.delete(m)}},()=>{});
+ }
+}
+A['form-area-open']=d=>{const m=document.getElementById(d.for+'-menu'),b=document.getElementById(d.for+'-btn');if(!m||!b)return;
+ const open=b.getAttribute('aria-expanded')!=='true';compassoAreaMenu(m,b,open);if(open)m.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true})};
+A['form-area']=(d,el)=>{const sel=document.getElementById(d.for);if(!sel)return;sel.value=d.v;sel.dispatchEvent(new Event('change',{bubbles:true}));
+ document.querySelectorAll(`#sheet [data-act="form-area"][data-for="${d.for}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===d.v));
+ const b=document.getElementById(d.for+'-btn'),m=document.getElementById(d.for+'-menu');
+ if(b){b.innerHTML=compassoAreaFace(sel);b.focus({preventScroll:true});
+  if(motionOK())b.querySelectorAll('.chip-ic,.as-n').forEach(x=>x.animate([{opacity:0},{opacity:1}],{duration:COMPASSO_MOTION.duration.state,easing:COMPASSO_MOTION.easing.standard}))}
+ if(el&&motionOK())pop(el);
+ if(m&&b){const close=()=>{if(b.getAttribute('aria-expanded')==='true')compassoAreaMenu(m,b,false)};motionOK()?setTimeout(close,COMPASSO_MOTION.duration.check):close()}
+};
+{const open0=openModal;openModal=html=>{open0(html);compassoAreaPicker()}}

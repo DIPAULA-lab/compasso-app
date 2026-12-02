@@ -77,10 +77,23 @@ function hubFit(){const el=document.querySelector('.hb-pages');if(!el)return;con
 function hubDots(){document.querySelectorAll('.hb-dots button').forEach((b,j)=>b.setAttribute('aria-selected',j===hubPage));hubFit()}
 // toque na bolinha: a página escolhida vale já; a rolagem suave até ela não muda a escolha no caminho
 A['hb-page']=d=>{const el=document.querySelector('.hb-pages');hubPage=+d.i;hubTarget=hubPage;clearTimeout(hubTargetT);hubTargetT=setTimeout(()=>{hubTarget=null},900);hubDots();if(el)el.scrollTo({left:el.clientWidth*hubPage,behavior:motionOK()?'smooth':'auto'})};
+/* a página só muda quando a rolagem para (nunca no meio do gesto, que mudava a altura e travava o encaixe);
+   se a rolagem parar entre duas páginas, termina o encaixe na mais próxima. Um render durante o gesto não mexe na posição. */
+let hubMoving=false,hubSettleT=0;
+function hubSettle(el){
+  hubMoving=false;const w=el.clientWidth;if(!w)return;const i=clamp(Math.round(el.scrollLeft/w),0,el.children.length-1);
+  if(Math.abs(el.scrollLeft-w*i)>1){hubMoving=true;el.scrollTo({left:w*i,behavior:motionOK()?'smooth':'auto'});return}
+  if(hubTarget!=null&&i===hubTarget)hubTarget=null;
+  if(i!==hubPage){hubPage=i;hubDots()}
+}
 function hubKeep(){
   const el=document.querySelector('.hb-pages');if(!el)return;hubFit();
-  if(Math.round(el.scrollLeft/el.clientWidth)!==hubPage)el.scrollLeft=el.clientWidth*hubPage;
-  if(!el.dataset.on){el.dataset.on=1;el.addEventListener('scroll',()=>{const i=Math.round(el.scrollLeft/el.clientWidth);if(hubTarget!=null){if(i===hubTarget&&Math.abs(el.scrollLeft-el.clientWidth*i)<2)hubTarget=null;return}if(i!==hubPage){hubPage=i;hubDots()}},{passive:true})}
+  if(!hubMoving&&hubTarget==null&&Math.abs(el.scrollLeft-el.clientWidth*hubPage)>1)el.scrollLeft=el.clientWidth*hubPage;
+  if(!el.dataset.on){el.dataset.on=1;
+    el.addEventListener('scroll',()=>{hubMoving=true;clearTimeout(hubSettleT);hubSettleT=setTimeout(()=>hubSettle(el),140)},{passive:true});
+    el.addEventListener('scrollend',()=>{clearTimeout(hubSettleT);hubSettle(el)});
+    el.addEventListener('touchstart',()=>{hubMoving=true},{passive:true});
+  }
 }
 // anéis: o mesmo enchimento aprovado do Início (fillRings: 900 ms, curva padrão), na primeira vez que o dia aparece
 function hubFill(){
