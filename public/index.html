@@ -2626,6 +2626,13 @@ function applyTheme(t){
 .sheet .area-menu .fchip:not([aria-pressed="true"]){background:var(--surface)}
 /* campo que sobra sozinho na última linha da grade ocupa a largura toda (sem buraco ao lado) */
 .sheet .frow>.field:last-child:nth-child(odd){grid-column:1/-1}
+/* campos lado a lado nunca se sobrepõem: o iOS dá largura própria aos campos de data e hora e eles
+   vazavam da coluna, colando no vizinho. A coluna pode encolher, o campo ocupa só a sua coluna e o
+   valor fica alinhado à esquerda como nos demais campos */
+.frow>*,.add-grid>*{min-width:0}
+.field>input,.field>select,.field>textarea{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
 .sheet label.chip{white-space:normal;align-items:center;line-height:1.3}
 /* filtros de Tarefas: os dois segmentados continuam na mesma linha em 375/390 */
 .filters .seg>button{padding-inline:11px}
