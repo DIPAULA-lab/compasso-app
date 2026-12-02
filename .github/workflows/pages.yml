@@ -28,6 +28,8 @@ jobs:
         run: node scripts/verify-pages.mjs
       - name: Validar intervalos de datas
         run: node scripts/verify-date-ranges.mjs
+      - name: Validar guard de merge
+        run: node scripts/verify-merged-pr.mjs
 
   preview:
     name: Previa Pages
@@ -124,7 +126,7 @@ jobs:
             printf '%s\n' 'A prévia usa o Supabase de produção. Use somente para conferir o visual e o carregamento. Não faça login nem crie dados.'
           } > "${body_file}"
           comment_id=$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
-            --jq 'flatten | map(select(.user.login == "github-actions[bot]" and ((.body // "") | contains("<!-- compasso-preview -->")))) | .[0].id // empty')
+            | jq -r 'flatten | map(select(.user.login == "github-actions[bot]" and ((.body // "") | contains("<!-- compasso-preview -->")))) | .[0].id // empty')
           if [ -n "${comment_id}" ]; then
             gh api --method PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${comment_id}" -F "body=@${body_file}"
           else
@@ -147,22 +149,16 @@ jobs:
       group: compasso-pages-production
       cancel-in-progress: false
     steps:
-      - name: Exigir merge de pull request
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          count=$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq "[.[] | select(.merged_at != null and .base.ref == \"main\" and .merge_commit_sha == \"$GITHUB_SHA\")] | length" | awk '{s+=$1} END {print s}')
-          test "$count" -gt 0 || { echo 'Publicacao exige merge de PR na main.'; exit 1; }
-          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
-          test "$latest" = "$GITHUB_SHA" || { echo 'Execucao antiga: main ja avancou.'; exit 1; }
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
+      - name: Exigir merge de pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/require-merged-pr.mjs
       - name: Conferir credencial
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
