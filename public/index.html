@@ -2091,7 +2091,8 @@ function taskModal(x,date,goalId,categoryId){
    ${rangeFields('f-due',x.startDate||x.due,x.startDate?x.due:'')}
    <details class="more-opts" ${x.dueTime||x.goalId||hasRec(x.rec)||x.notes?'open':''}><summary>Mais opções <span>horário, lembrete, repetição e notas</span></summary><div class="more-body">
    <div class="frow"><div class="field"><label for="f-due-time">Horário do prazo (opcional)</label><input type="time" id="f-due-time" value="${esc(x.dueTime||'')}"><span class="muted small">Sem horário: ${esc(notificationPrefs().taskTime)}.</span></div><label class="chip"><input type="checkbox" id="f-remind" ${x.reminderEnabled!==false?'checked':''}> Lembrar desta tarefa</label></div>
-   <input type="hidden" id="f-goal" value="${esc(x.goalId||'')}"><input type="hidden" id="f-gw" value="${x.goalW||1}">
+   <div class="frow"><div class="field"><label for="f-goal">Faz parte da meta</label><select id="f-goal">${goalOptions(x.goalId)}</select></div>
+   <div class="field" data-needgoal><label for="f-gw">Peso na meta</label><select id="f-gw">${weightOptions(x.goalW)}</select></div></div>
    ${recFields('tr',x.rec,{hideStart:true,label:'Repetir tarefa'})}
    <p class="muted small" style="margin:0" data-show-note>Tarefas recorrentes: ao concluir, a próxima ocorrência é criada com o novo prazo.</p>
    <div class="field"><label for="f-notes">Notas</label><textarea id="f-notes">${esc(x.notes||'')}</textarea></div></div></details>${foot('task-del',x.id)}</form>`);
@@ -2119,7 +2120,10 @@ function habitModal(x){
    <div class="field"><label for="f-autow">Marcar com treino</label><select id="f-autow">${AUTOW.map(([v,l])=>`<option value="${v}" ${(x.autoW||'')===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
    <p class="muted small" style="margin:0">Um treino no dia marca o hábito.</p>
    <div class="frow"><label class="chip"><input type="checkbox" id="f-remind" ${x.reminderEnabled!==false?'checked':''}> Lembrar deste hábito</label><div class="field"><label for="f-remind-time">Horário do lembrete</label><input type="time" id="f-remind-time" value="${esc(x.reminderTime||notificationPrefs().habitTime)}"></div></div>
-   <input type="hidden" id="f-goal" value="${esc(x.goalId||'')}"><input type="hidden" id="f-gw" value="${x.goalW||1}"><input type="hidden" id="f-gtarget" value="${x.goalTarget||''}">
+   <div class="frow"><div class="field"><label for="f-goal">Faz parte da meta</label><select id="f-goal">${goalOptions(x.goalId)}</select></div>
+   <div class="field" data-needgoal><label for="f-gw">Peso na meta</label><select id="f-gw">${weightOptions(x.goalW)}</select></div>
+   <div class="field" data-needgoal><label for="f-gtarget">Execuções para 100%</label><input type="number" min="1" id="f-gtarget" value="${x.goalTarget||''}" placeholder="automático"></div></div>
+   <p class="muted small" style="margin:0" data-needgoal id="f-gtarget-hint"></p>
    ${x.id?`<label class="chip" style="font-size:13px"><input type="checkbox" id="f-arch" ${x.archived?'checked':''}> Arquivado (some das listas, mantém o histórico)</label>`:''}
    ${foot('habit-del',x.id)}</form>`);
 }
