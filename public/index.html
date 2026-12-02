@@ -2591,6 +2591,8 @@ function applyTheme(t){
 .seg>button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 /* formulários: linha com caixa de seleção (Lembrar…) empilha; o rótulo quebra em vez de invadir a coluna vizinha */
 .sheet .frow:has(>label.chip){grid-template-columns:minmax(0,1fr)}
+/* campo que sobra sozinho na última linha da grade ocupa a largura toda (sem buraco ao lado) */
+.sheet .frow>.field:last-child:nth-child(odd){grid-column:1/-1}
 .sheet label.chip{white-space:normal;align-items:center;line-height:1.3}
 /* filtros de Tarefas: os dois segmentados continuam na mesma linha em 375/390 */
 .filters .seg>button{padding-inline:11px}

@@ -194,3 +194,25 @@ function quickSave(form){
  if(q.kind==='habit')put('habits',id,{name:q.title,cat:q.cat,freq:'daily',rec:null,target:3,autoW:'',c:7,goalId:'',goalW:1,goalTarget:null,archived:false,order:S.habits.length,reminderEnabled:true,reminderTime:'',createdAt:now});
  closeModal();toast(QUICK[q.kind][3]);
 }
+
+/* Área nos formulários (meta, hábito, tarefa, compromisso): em vez da lista do sistema, os chips das áreas
+   com ícone e cor (o mesmo seletor do adicionar rápido). O <select> continua no formulário, escondido,
+   como fonte do valor salvo; o seletor ocupa a largura toda, fora da grade de duas colunas. */
+function compassoAreaPicker(){
+ document.querySelectorAll('#sheet select#f-cat,#sheet select#f-hcat').forEach(sel=>{
+  if(sel.dataset.picker)return;sel.dataset.picker='1';
+  const field=sel.closest('.field');if(!field)return;
+  const row=field.parentElement.classList.contains('frow')?field.parentElement:null;
+  if(row){row.after(field);if(!row.querySelector('.field'))row.remove()}
+  const label=field.querySelector('label');const lid=sel.id+'-l';
+  if(label){const span=document.createElement('span');span.className='lbl';span.id=lid;span.textContent=label.textContent;label.replaceWith(span)}
+  sel.hidden=true;sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');
+  const box=document.createElement('div');box.className='q-areas';box.setAttribute('role','group');box.setAttribute('aria-labelledby',lid);
+  box.innerHTML=[...sel.options].filter(o=>o.value).map(o=>{const c=catList().find(x=>x.id===o.value)||{id:o.value,name:o.textContent};
+   return `<button type="button" class="fchip area-chip" style="--ac-pill:${areaVar(c,'pill')};--ac-ink:${areaVar(c,'ink')}" aria-pressed="${o.value===sel.value}" data-act="form-area" data-for="${sel.id}" data-v="${esc(o.value)}">${catIcon(c,14)}<span class="fc-n" style="color:${catTone(c)}">${esc(c.name)}</span></button>`}).join('');
+  sel.after(box);
+ });
+}
+A['form-area']=d=>{const sel=document.getElementById(d.for);if(!sel)return;sel.value=d.v;sel.dispatchEvent(new Event('change',{bubbles:true}));
+ document.querySelectorAll(`#sheet [data-act="form-area"][data-for="${d.for}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===d.v))};
+{const open0=openModal;openModal=html=>{open0(html);compassoAreaPicker()}}
