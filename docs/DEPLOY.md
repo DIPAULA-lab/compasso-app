@@ -4,7 +4,7 @@
 
 GitHub é a fonte do código. O workflow `.github/workflows/pages.yml` verifica branches e pull requests. Depois do merge de um PR na `main`, ou num disparo manual com a branch `main` selecionada, repete as verificações e envia somente `public/` ao projeto Cloudflare Pages existente `compasso-dipaula`. Não há compilação de frontend. O backend Supabase e a instalação Python/SQLite não são publicados nem modificados pelo pipeline.
 
-O schema e as políticas de RLS estão em `supabase/migrations/`. O banco local sobe com a CLI (`supabase start` e `supabase db reset`); o passo a passo, o deploy manual das Edge Functions e o aviso de produção estão em [supabase/README.md](../supabase/README.md). `functions/compasso-cloud` e `functions/compasso-installation` leem apenas `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`, injetadas pelo Supabase. Este pipeline não aplica migração, não faz seed e não publica as funções.
+O schema e as políticas de RLS estão em `supabase/migrations/`. O banco local sobe com a CLI (`supabase start` e `supabase db reset`); o passo a passo, o deploy manual das Edge Functions e o aviso de produção estão em [supabase/README.md](../supabase/README.md). `functions/compasso-cloud` e `functions/compasso-installation` leem apenas `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`, injetadas pelo Supabase. Este pipeline não aplica migração, não faz seed e não publica as funções. A rota de exclusão de conta e a migração `20261208223000` também ficam de fora até o deploy manual descrito em `supabase/README.md`.
 
 O projeto usa Direct Upload, sem integração Git nativa. GitHub Actions mantém o projeto e seu domínio, sem migração ou recriação. O tipo de trigger no Cloudflare pode continuar aparecendo como `ad_hoc`: isso descreve o upload via API, mesmo quando iniciado automaticamente pelo Actions.
 
@@ -22,7 +22,7 @@ Os conectores usados na preparação não permitem cadastrar secrets ou alterar 
 
 ## Desenvolver e revisar
 
-Criar uma branch a partir da main atualizada. Respeitar `AGENTS.md`, preservar a identidade visual e manter dados reais fora do Git. Rodar `node scripts/verify-ux.mjs`, `node scripts/verify-pages.mjs` e `node scripts/verify-date-ranges.mjs`. O job **Verificacoes** executa os três e também analisa a sintaxe Python sem iniciar o servidor nem abrir banco de dados.
+Criar uma branch a partir da main atualizada. Respeitar `AGENTS.md`, preservar a identidade visual e manter dados reais fora do Git. Rodar os `scripts/verify-*.mjs`, entre eles `verify-ux.mjs`, `verify-pages.mjs`, `verify-date-ranges.mjs` e `verify-account-delete.mjs`. O job **Verificacoes** executa esses scripts. A exclusão de conta abre um SQLite temporário; não usa `~/Compasso/dados`, não sobe o servidor e não fala com o Supabase.
 
 Abrir PR para `main`. Conferir o job **Verificacoes**, revisar o diff e validar visualmente mudanças de interface. Os testes automatizados não substituem a revisão visual e não fazem login nem gravam no Supabase.
 

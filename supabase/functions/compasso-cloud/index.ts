@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import webpush from 'npm:web-push@3.6.7';
 import { preferences, reminders } from './reminders.mjs';
+import { deleteAccount } from './account-delete.mjs';
 
 const BASE = Deno.env.get('SUPABASE_URL')!;
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -14,14 +15,18 @@ async function body(req:Request) {
   const text=await req.text();if(text.length>16000)throw problem(413,'invalid_argument','Solicitação muito grande.');
   try{return text?JSON.parse(text):{};}catch{throw problem(400,'invalid_argument','Solicitação inválida.');}
 }
-async function user(req:Request,db:any) {
+async function sessionUser(req:Request,db:any) {
   const token=(req.headers.get('Authorization')||'').replace(/^Bearer\s+/i,'');
   if(!token)throw problem(401,'not_authenticated','Entre no Compasso.');
   const {data,error}=await db.auth.getUser(token);
   if(error||!data.user)throw problem(401,'not_authenticated','Sua sessão expirou. Entre novamente.');
-  const member=check(await db.from('app_members').select('user_id').eq('user_id',data.user.id).maybeSingle());
-  if(!member)throw problem(403,'not_granted','Esta conta ainda não tem acesso ao Compasso.');
   return data.user;
+}
+async function user(req:Request,db:any) {
+  const account=await sessionUser(req,db);
+  const member=check(await db.from('app_members').select('user_id').eq('user_id',account.id).maybeSingle());
+  if(!member)throw problem(403,'not_granted','Esta conta ainda não tem acesso ao Compasso.');
+  return account;
 }
 async function jobAuthorized(req:Request,db:any) {
   const candidate=req.headers.get('X-Compasso-Job');
@@ -197,6 +202,18 @@ async function registerWebhook(db:any) {
   const result=await created.json();check(await db.from('compasso_runtime').upsert({key:'webhook_id',value:result.id}));return {registered:true};
 }
 
+async function refreshStravaAccess(db:any,uid:string,row:any) {
+  try {
+    const app=await runtime(db,'strava_app');
+    if(!app?.client_id||!row?.data?.refresh_token)return null;
+    const data=await stravaToken(db,uid,{...row.data,expires_at:0},app);
+    return data?.access_token||null;
+  } catch {
+    console.error(JSON.stringify({path:'/account/delete',code:'strava_refresh_failed'}));
+    return null;
+  }
+}
+
 Deno.serve(async req=>{
   const db=sb(),url=new URL(req.url),path=url.pathname.split('/compasso-cloud')[1]||'/';
   const origin=req.headers.get('Origin'),origins=await runtime(db,'app_origins')||[];
@@ -265,6 +282,21 @@ Deno.serve(async req=>{
       const data={access_token:token.access_token,refresh_token:token.refresh_token,expires_at:token.expires_at,scope,athlete_id:token.athlete.id,athlete:[token.athlete.firstname,token.athlete.lastname].filter(Boolean).join(' ')};
       check(await db.from('compasso_connections').upsert({user_id:row.user_id,data,last_sync:null,last_error:null,lease_until:null}));
       target.searchParams.set('strava','conectado');return Response.redirect(target.href,303);
+    }
+    // O id é o do JWT. O corpo não escolhe outra conta.
+    if(path==='/account/delete'&&req.method==='POST') {
+      const session=await sessionUser(req,db);
+      const input=await body(req);
+      const result=await deleteAccount({
+        db,
+        user:{id:session.id,email:session.email||''},
+        confirm:input&&input.confirm,
+        googleAccessToken:input&&input.googleAccessToken,
+        fetchImpl:fetch,
+        log:(code:string)=>console.error(JSON.stringify({path,code})),
+        refreshStrava:(row:any)=>refreshStravaAccess(db,session.id,row),
+      });
+      return json(result);
     }
     const me=await user(req,db);
     if(path==='/status'&&req.method==='GET') {

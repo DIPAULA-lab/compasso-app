@@ -36,6 +36,8 @@ jobs:
         run: node scripts/verify-merged-pr.mjs
       - name: Validar integração de saúde
         run: node scripts/verify-health-sync.mjs
+      - name: Validar exclusão de conta
+        run: node scripts/verify-account-delete.mjs
 
   preview:
     name: Previa Pages

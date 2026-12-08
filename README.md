@@ -151,9 +151,10 @@ Cada atividade entra com o tipo certo: musculação, corrida, natação, pedal, 
 | Backups automáticos (1 por dia) | `~/Compasso/dados/backups/` | `C:\Users\<você>\Compasso\dados\backups\` |
 | Registro do servidor | `~/Compasso/logs/servidor.log` | `C:\Users\<você>\Compasso\logs\servidor.log` |
 
-- O Compasso faz um backup por dia sozinho. Guarda os últimos 60 dias e o primeiro backup de cada mês, para sempre.
+- O Compasso faz um backup por dia sozinho. Guarda os últimos 60 dias e o primeiro backup de cada mês, para sempre, enquanto a conta existir.
 - **Ajustes → Fazer backup agora** salva na hora. **Exportar backup** baixa um arquivo; **Importar backup** restaura.
 - De vez em quando, copie a pasta `backups` para um pendrive ou para a nuvem. Se o disco morrer, é isso que salva.
+- **Ajustes → Excluir conta** apaga o banco local, os backups automáticos e os dados deste navegador. A tela ainda é provisória. Um arquivo que você mesmo tenha colocado na pasta de backups, e o registro em `~/Compasso/logs`, não são apagados. Na versão na nuvem, o que sai e o que fica está em `docs/specs/orbit-integracao-saude.md`, seção 7.2.1. O projeto Supabase está no plano Free e não faz backup automático do banco.
 
 ### Atualizar para uma versão nova
 
