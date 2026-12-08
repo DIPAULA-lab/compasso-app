@@ -135,6 +135,7 @@
       if (userError || !user || user.id !== session.user.id) throw fail('not_authenticated', 'Sua sessão expirou. Recarregue a página para entrar novamente.');
       this.session = session;
       this.sb.auth.onAuthStateChange((event, next) => {
+        if (this.wiping) return;
         if (event === 'SIGNED_OUT' || (next && next.user.id !== this.session.user.id)) {
           resetDB({}); notifyAll(); location.reload(); return;
         }
@@ -558,11 +559,38 @@
     reveal: () => Server.req('POST', '/reveal'),
   };
 
+  const accountApi = {
+    email() { return backend === Supa && Supa.session && Supa.session.user ? (Supa.session.user.email || '') : ''; },
+    googleAccessToken() {
+      const token = Google.tok && Google.tok.t;
+      return typeof token === 'string' ? token : '';
+    },
+    async deleteRemote(confirm, googleAccessToken) {
+      const payload = {confirm};
+      if (typeof googleAccessToken === 'string' && googleAccessToken) payload.googleAccessToken = googleAccessToken;
+      if (backend === Supa && CFG.cloudEndpoint) return Cloud.request('/account/delete', 'POST', payload);
+      if (backend === Server) return Server.req('POST', '/account/delete', payload);
+      return null;
+    },
+    async releaseSession() {
+      if (backend === Supa && Supa.sb) {
+        Supa.wiping = true;
+        try { await Supa.sb.removeAllChannels(); } catch {}
+        Installation.clear();
+        try { await Supa.sb.auth.signOut({scope: 'local'}); }
+        catch { console.error(JSON.stringify({accountDelete: 'signout_failed'})); }
+      }
+      resetDB({});
+      subs.clear();
+    },
+  };
+
   window.CompassoLocal = {
     backend: backend.name,
     online: () => backend !== Server || Server.online,
     server: backend === Server ? serverApi : null,
     cloud: backend === Supa && CFG.cloudEndpoint ? Cloud : null,
+    account: accountApi,
     user: () => backend.user(),
     signOut: () => backend.signOut && backend.signOut(),
     download,

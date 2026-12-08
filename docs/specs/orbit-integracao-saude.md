@@ -171,17 +171,17 @@ Padrão para a fase 1: tipo, data, hora e duração. Distância e calorias conti
 
 **ID do documento:** `health-{plataforma}-{hash}`, com hash do `platformId` nativo. Assim o ID nativo não vai para a nuvem e o mesmo treino não duplica se o mesmo aparelho sincronizar de novo.
 
-**Migration:** **não há migration nova.** Reutilizar `docs` é só gravar documentos com `source:'health'`; nenhuma tabela, coluna ou política nova. Também não há migration para o livro-razão de exclusões: ele fica no aparelho e, se precisar ir para a nuvem, cabe num documento da própria `docs` (coleção `meta`, por exemplo `meta/health_ledger`, só com hashes). Se algum dia surgir uma tabela nova, ela entra pelo fluxo de migrations versionadas da pasta `supabase/` do repositório, com RLS por `auth.uid()`, e só com PR e OK do Matheus.
+**Migration de saúde:** **não há migration nova para os treinos.** Reutilizar `docs` é só gravar documentos com `source:'health'`; nenhuma tabela, coluna ou política nova para essa integração. A exclusão de conta usa a migração separada `20261208223000`. Também não há migration para o livro-razão de exclusões: ele fica no aparelho e, se precisar ir para a nuvem, cabe num documento da própria `docs` (coleção `meta`, por exemplo `meta/health_ledger`, só com hashes). Se algum dia surgir uma tabela nova, ela entra pelo fluxo de migrations versionadas da pasta `supabase/` do repositório, com RLS por `auth.uid()`, e só com PR e OK do Matheus.
 
-**RLS:** as políticas atuais de `docs` bastam. Não é preciso política nova. Ponto de atenção: `public.docs.user_id` referencia `auth.users(id)` **sem** `on delete cascade` (as tabelas de Strava e push têm cascade). Apagar o usuário no Auth sem antes apagar as linhas de `docs` falha ou exige apagar antes. A exclusão de conta precisa apagar `docs` (incluindo `workouts`) explicitamente. **O fluxo de exclusão de conta ainda não existe no código** (não encontrei); é requisito das lojas (Apple 5.1.1(v)) e está no roadmap do Lançamento.
+**RLS:** as políticas atuais de `docs` bastam para o dia a dia. Não é preciso política nova de leitura. A exclusão de conta (Apple 5.1.1(v)) está no app, em tela provisória, e na função `compasso-cloud`. Ela apaga `docs` (incluindo `workouts`) antes de apagar o usuário no Auth. A migração `20261208223000_account_delete_cascade` acrescenta `on delete cascade` em `docs.user_id` e `app_members.user_id`, que hoje referenciam `auth.users(id)` sem cascade. Essa migração e o deploy da função ainda não foram aplicados em produção: o procedimento está em `supabase/README.md`.
 
 **Livro-razão de exclusões (dedup):** fica no aparelho, com os `platformId` vistos ou suprimidos. Limite: se o usuário usar dois aparelhos, o livro-razão não sincroniza e um treino apagado no Orbit pode voltar pelo outro aparelho. Se isso incomodar, a saída é um documento em `docs` (`meta/health_ledger`) só com hashes dos IDs suprimidos, também sem migration. Decisão menor para o Matheus.
 
 **Retenção:**
 - Os treinos importados ficam enquanto a conta existir, ou até o usuário apagar.
 - Ao desconectar o Apple Health ou o Health Connect em Ajustes, o Orbit pergunta se deve apagar os treinos importados (`source:'health'`) e apaga se o usuário confirmar. Revogar a permissão no sistema não apaga nada no Supabase por si só, porque o app não é avisado.
-- Exclusão de conta: apaga todos os documentos do usuário, incluindo `workouts`, e o acesso é encerrado.
-- Backups do Supabase: dependem do plano e da configuração do projeto (não verificado). A política deve dizer que cópias de backup expiram no prazo do provedor.
+- Exclusão de conta: apaga os documentos do usuário, incluindo `workouts`, as conexões, os avisos, a sessão e o usuário no Auth. O que não sai está na seção 7.2.1.
+- Backups do Supabase, conferidos em 8 de dezembro de 2026: a organização do projeto está no plano Free. A documentação atual do Supabase diz que esse plano não tem backup automático diário nem PITR. Pro guarda 7 dias, Team 14 e Enterprise até 30. Se o plano mudar, o prazo passa a ser o do plano novo.
 
 **Publicidade:** nenhum dado de saúde é usado para publicidade, marketing ou mineração, nem compartilhado com terceiros para isso (Apple 5.1.3(i) e 5.1.2(vi); Play Limited Use).
 
@@ -197,15 +197,43 @@ Padrão para a fase 1: tipo, data, hora e duração. Distância e calorias conti
 >
 > **Base legal (LGPD).** Dados de treino são dados pessoais sensíveis referentes à saúde. O tratamento se baseia no seu consentimento específico e destacado, dado quando você conecta a integração. Você pode revogar esse consentimento a qualquer momento, desconectando a integração nos Ajustes do Orbit ou retirando a permissão no Apple Saúde ou no Health Connect.
 >
-> **Com quem são compartilhados.** Com o Supabase, que hospeda o banco de dados e processa os dados em nosso nome. Não compartilhamos com anunciantes, corretores de dados ou outros terceiros. [Confirmar a região dos servidores do Supabase; se for fora do Brasil, informar a transferência internacional e a salvaguarda usada.]
+> **Com quem são compartilhados.** Com o Supabase, que hospeda o banco de dados e processa os dados em nosso nome. Não compartilhamos com anunciantes, corretores de dados ou outros terceiros. Os servidores do banco estão na região us-east-1 (Estados Unidos), conferida nos dados do projeto em 8 de dezembro de 2026. Isso é transferência internacional. [Salvaguarda contratual da transferência, a confirmar pelo Lançamento: cláusulas do contrato com o Supabase.]
 >
-> **Por quanto tempo.** Enquanto a sua conta existir ou até você apagar os treinos. Ao desconectar a integração, você pode escolher apagar os treinos importados. Ao excluir a sua conta, todos os seus dados são apagados. Cópias de segurança do provedor expiram no prazo dele.
+> **Por quanto tempo.** Enquanto a sua conta existir ou até você apagar os treinos. Ao desconectar a integração, você pode escolher apagar os treinos importados. Ao excluir a sua conta, os dados descritos na seção 7.2.1 são apagados. O projeto está no plano Free do Supabase, que não faz backup automático do banco. Se o plano for alterado, as cópias passam a seguir o prazo desse plano (Pro, 7 dias; Team, 14 dias; Enterprise, até 30 dias).
 >
-> **Seus direitos.** Você pode acessar, corrigir, exportar e apagar seus dados, e revogar o consentimento. Contato: [e-mail de privacidade].
+> **Seus direitos.** Você pode acessar, corrigir, exportar e apagar seus dados, e revogar o consentimento. A exclusão da conta está em Ajustes. Contato: [e-mail de privacidade].
+
+### 7.2.1 Exclusão da conta **[NOVO, 8 de dezembro de 2026]**
+
+A tela em Ajustes é provisória, pendente do Designer. A pessoa confirma digitando EXCLUIR ou, na nuvem, o e-mail da conta. A ação não tem desfazer.
+
+**O que a exclusão apaga na nuvem**, só da conta cujo JWT foi validado:
+
+- `public.docs`: hábitos, tarefas, metas, treinos (manuais, Strava e saúde), agenda, planos e ajustes.
+- `public.app_members`.
+- `public.compasso_connections`: token do Strava. Antes de apagar, o servidor pede ao Strava para revogar (`deauthorize`). Se o Strava não responder, a exclusão continua e o erro fica no log, sem o token.
+- `public.compasso_oauth_states`, `public.compasso_push_devices`, `public.compasso_push_deliveries` e `public.compasso_install_tickets`.
+- O usuário em Supabase Auth, com a sessão.
+- O token do Google Calendar, quando o aparelho ainda o tem: o servidor chama a revogação do Google. O Orbit não guarda esse token no banco.
+
+**O que a exclusão apaga no aparelho:** localStorage, IndexedDB, caches do service worker, o documento em memória (`compasso-shim.js`), a inscrição de push e a sessão. No fim, uma confirmação simples.
+
+**O que a exclusão apaga no servidor local** (`server/compasso.py`, um SQLite por computador, sem contas separadas): as linhas de `docs` e `settings` (tokens e segredo do Strava, calorias em cache, ID do Google), os arquivos de backup automático da pasta de dados e a revogação do Strava e do Google, quando houver token. O arquivo `compasso.db` fica vazio. Um arquivo que não seja backup do Compasso, colocado na mesma pasta, não é apagado.
+
+**O que não é apagado:**
+
+- `compasso_private.imports` e `compasso_private.import_documents`. Não têm `user_id`. São uma área interna de importação, invisível no app. Se um administrador tiver deixado ali uma cópia antiga dos documentos, ela permanece e precisa ser apagada à parte.
+- `public.compasso_runtime` e `public.compasso_cloud_jobs`: configuração do serviço, não da pessoa.
+- O projeto Supabase em si. No plano Free atual não há backup automático do banco. Um backup manual feito fora do app, ou um arquivo exportado pela pessoa, também fica onde ela o guardou.
+- Os dados que o Strava e o Google mantêm nos serviços deles. O Orbit só revoga o acesso.
+- O registro do servidor local em `~/Compasso/logs`, que pode ter o primeiro nome do atleta numa linha de conexão.
+- Logs de plataforma do Supabase e da Cloudflare. O prazo desses logs não foi medido nesta mudança; não é o prazo de backup do banco.
+
+Enquanto a conta existe, o servidor local continua guardando os últimos 60 backups diários e o primeiro de cada mês. A exclusão remove esses arquivos. Isso é diferente do backup do Supabase, que no plano Free não é feito.
 
 **Impactos nos rótulos das lojas:**
 - **Apple, App Privacy:** declarar **Health & Fitness → Fitness**, "linked to you", finalidade "App Functionality", sem "tracking". Como o dado sai do aparelho e fica no Supabase, é "coleta" e precisa ser declarado. Dados de saúde do Strava já colocam a categoria em jogo, então não é uma categoria nova.
-- **Google Play, Data safety:** declarar **Fitness info**, coletado, processado pelo provedor de serviço (Supabase, não conta como "compartilhamento"), finalidade "App functionality", criptografado em trânsito, com opção de o usuário pedir exclusão (marcar "users can request that data be deleted" só se o fluxo de exclusão existir).
+- **Google Play, Data safety:** declarar **Fitness info**, coletado, processado pelo provedor de serviço (Supabase, não conta como "compartilhamento"), finalidade "App functionality", criptografado em trânsito, com opção de o usuário pedir exclusão. O fluxo existe no app; marque "users can request that data be deleted" só depois que a função e a migração estiverem em produção.
 - **Google Play, declarações:** Health apps ("Activity and Fitness") e a declaração de tipos de dados do Health Connect (Exercise; Distance e Active calories só se forem lidos).
 - As respostas devem bater com o comportamento real e com a política acima.
 
@@ -254,7 +282,7 @@ Fontes: App Review Guidelines, atualizadas em 16/10/2026, e o Apple Developer Pr
 4. Telas mínimas para o Designer: consentimento antes de conectar (T10), item em Ajustes para conectar, desconectar e sincronizar, pergunta "apagar treinos importados?" ao desconectar, estado "Health Connect não instalado".
 5. Livro-razão de exclusões só no aparelho ou também na nuvem (documento `meta/health_ledger`, sem migration)?
 6. Aceitar o risco moderado da 5.1.1(ix) com as mitigações, ou preparar conta de organização como reserva?
-7. Região do Supabase e prazos de backup, para a política de privacidade (com o Lançamento).
+7. Região do Supabase e prazos de backup: conferidos em 8 de dezembro de 2026. Região `us-east-1`. Plano Free, sem backup automático. A salvaguarda contratual da transferência internacional continua em aberto.
 
 **Riscos:**
 - ITMS-90683 por código de escrita no plugin; mitigar com texto honesto ou fork.
@@ -262,7 +290,7 @@ Fontes: App Review Guidelines, atualizadas em 16/10/2026, e o Apple Developer Pr
 - Sem API de mudanças: exclusão só por releitura da janela.
 - Dia errado por fuso (UTC sem origem); duplicatas se a regra de sobreposição falhar; calorias e distância superestimadas no Android.
 - **Apple, pessoa física + HealthKit:** 5.1.1(ix) pode ser aplicada pela parte "sensitive user information"; 2.5.1 e o contrato pedem uso de fitness evidente. Ver seção 7.4.
-- **Dados na nuvem:** o Supabase passa a guardar dado sensível; exige consentimento específico, exclusão de conta funcionando e RLS conferida. `docs` não tem cascade com `auth.users`.
+- **Dados na nuvem:** o Supabase passa a guardar dado sensível; exige consentimento específico, exclusão de conta funcionando e RLS conferida. O cascade de `docs` entra na migração `20261208223000`, ainda não aplicada em produção.
 - Play: cláusula de sync entre plataformas (seção 7.3).
 - Dependência de plugin mantido por terceiros; o Capacitor 9 exige Node 24+, Xcode 27 e compileSdk 37.
 - O app hoje é online-only; a experiência offline depende do T18.

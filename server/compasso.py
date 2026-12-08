@@ -35,6 +35,7 @@ API (usada pelo compasso-shim.js):
   POST   /api/strava/disconnect
   POST   /api/backup              faz um backup agora
   POST   /api/reveal              abre a pasta de dados no Finder
+  POST   /api/account/delete      apaga os dados locais. Corpo: {"confirm":"EXCLUIR"}
 """
 import argparse
 import datetime as dt
@@ -185,6 +186,20 @@ class Store:
             finally:
                 self.cx.close()
 
+    def wipe(self):
+        """Apaga documentos e ajustes. O arquivo do banco continua, vazio."""
+        with self.lock:
+            self.cx.execute('BEGIN IMMEDIATE')
+            try:
+                self.cx.execute('DELETE FROM docs')
+                self.cx.execute('DELETE FROM settings')
+                self.cx.execute('COMMIT')
+            except BaseException:
+                self.cx.execute('ROLLBACK')
+                raise
+            self.cx.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+            self.cx.execute('VACUUM')
+
 
 def export_doc(store):
     return {'app': 'compasso', 'version': 1, 'exportedAt': now_iso(), 'collections': store.all()}
@@ -247,6 +262,18 @@ class Backups:
             if f not in keep:
                 f.unlink()
 
+    def wipe(self):
+        """Apaga os backups automáticos. Outros arquivos da pasta ficam."""
+        if not self.folder.is_dir():
+            return 0
+        removed = 0
+        for f in list(self.folder.iterdir()):
+            temporary = f.name.endswith('.json.tmp') and f.name.startswith('compasso-backup-')
+            if self.PATTERN.match(f.name) or temporary:
+                f.unlink()
+                removed += 1
+        return removed
+
     def loop(self, stopping):
         while not stopping.is_set():
             try:
@@ -307,6 +334,24 @@ def http_json(url, method='GET', form=None, headers=None, timeout=20):
             return e.code, None
     except (urllib.error.URLError, OSError) as e:
         raise ApiError(502, 'server_unavailable', f'Sem conexão com o Strava ({getattr(e, "reason", e)})')
+
+
+def revoke_google(token):
+    """Revoga o acesso ao Google Calendar. Falha fica no log e não interrompe a exclusão."""
+    if not isinstance(token, str):
+        return
+    token = token.strip()
+    if not token:
+        return
+    if len(token) > 4096 or any(ord(ch) < 32 or ch.isspace() for ch in token):
+        log('google_revoke_failed')
+        return
+    try:
+        status, _payload = http_json('https://oauth2.googleapis.com/revoke', 'POST', {'token': token}, timeout=10)
+        if not isinstance(status, int) or status >= 400:
+            log('google_revoke_failed', status)
+    except ApiError:
+        log('google_revoke_failed')
 
 
 class Strava:
@@ -445,15 +490,24 @@ class Strava:
                         'total_elevation_gain': a.get('total_elevation_gain') or 0},
         } for a in lst]
 
-    def disconnect(self):
+    def deauthorize(self):
+        """Revoga o token no Strava, se houver. Falha fica no log; os tokens locais saem do mesmo jeito."""
+        c = self.cfg()
+        if not (c.get('access_token') or c.get('refresh_token')):
+            return
         try:
-            http_json(self.OAUTH + '/deauthorize', 'POST', {'access_token': self.token()}, timeout=8)
+            status, _payload = http_json(self.OAUTH + '/deauthorize', 'POST', {'access_token': self.token()}, timeout=8)
+            if not isinstance(status, int) or status >= 400:
+                log('strava_deauthorize_failed', status)
         except ApiError:
-            pass  # sem internet ou token já revogado: apaga do mesmo jeito
+            log('strava_deauthorize_failed')
         c = self.cfg()
         for k in self.TOKEN_KEYS:
             c.pop(k, None)
         self.store.set('strava', c)
+
+    def disconnect(self):
+        self.deauthorize()
 
 
 # ---------------------------------------------------------------------------
@@ -501,6 +555,19 @@ class App:
     def reveal(self):
         opener = {'darwin': ['open'], 'win32': ['explorer']}.get(sys.platform, ['xdg-open'])
         subprocess.Popen(opener + [str(self.data_dir)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def delete_account(self, body):
+        """Apaga o banco local desta instalação. Exige a palavra EXCLUIR. Não aceita e-mail: aqui não há conta."""
+        if not isinstance(body, dict) or str(body.get('confirm') or '').strip() != 'EXCLUIR':
+            raise ApiError(400, 'confirm_required', 'Digite EXCLUIR para confirmar a exclusão.')
+        self.strava.deauthorize()
+        revoke_google(body.get('googleAccessToken'))
+        self.strava.states.clear()
+        self.store.wipe()
+        removed = self.backups.wipe()
+        self.bus.publish({'type': 'reload'})
+        log('conta local excluída', 'backups', removed)
+        return {'deleted': True}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -702,6 +769,10 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == 'health' and method == 'GET':
             return self.json(200, {'ok': True, 'version': VERSION, 'docs': a.store.count()})
+
+        if path == 'account/delete' and method == 'POST':
+            body = self.body_json()
+            return self.json(200, a.delete_account(body if isinstance(body, dict) else {}))
 
         raise ApiError(404, 'not_found', 'Rota inexistente')
 

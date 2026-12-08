@@ -2,6 +2,23 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {hintNumbers, qualifies, findMergedPullRequest, run, DEFAULT_DELAYS_MS} from './require-merged-pr.mjs';
+import {
+  PRODUCTION_URL,
+  assertStamp,
+  bareTag,
+  candidateTagNames,
+  formatDeployStamp,
+  markDeploy,
+  nextAvailableTag,
+  previousDeployTag,
+  pullFromCommitMessage,
+  pullsFromMessages,
+  pushRefRunsWorkflow,
+  renderReleaseNotes,
+  run as runTagDeploy,
+  shouldMarkDeploy,
+  summaryText
+} from './tag-deploy.mjs';
 
 const REPO = 'acme/app';
 const SHA = 'a'.repeat(40);
@@ -272,16 +289,21 @@ function ifLine(block) {
 }
 const verify = jobBlock('verify', 'preview');
 const preview = jobBlock('preview', 'production');
-const production = jobBlock('production');
+const production = jobBlock('production', 'deploy-tag');
+const deployTag = jobBlock('deploy-tag');
 const productionIf = "(github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'";
+const deployTagIf = `needs.production.result == 'success' && ${productionIf}`;
 const previewIf = "github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.COMPASSO_ENABLE_PREVIEWS == 'true'";
 assert.equal(ifLine(production), productionIf);
 assert.equal(ifLine(preview), previewIf);
+assert.equal(ifLine(deployTag), deployTagIf);
 assert.equal(ifLine(verify), '');
-assert.match(workflow, /on:\n  push:\n    branches: \['\*\*'\]\n  pull_request:\n    branches: \[main\]\n  workflow_dispatch:\n/);
+assert.match(workflow, /on:\n  push:\n    branches: \['\*\*'\]\n    tags-ignore: \['\*\*'\]\n  pull_request:\n    branches: \[main\]\n  workflow_dispatch:\n/);
+assert.doesNotMatch(workflow, /\n {4}tags:\n/);
 assert.deepEqual(workflow.split('\n').filter(line => line.includes('workflow_dispatch')).map(line => line.trim()), [
   'workflow_dispatch:',
-  `if: ${productionIf}`
+  `if: ${productionIf}`,
+  `if: ${deployTagIf}`
 ]);
 function publishes({eventName, ref}) {
   return (eventName === 'push' || eventName === 'workflow_dispatch') && ref === 'refs/heads/main';
@@ -316,10 +338,288 @@ assert.match(workflow, /permissions:\n {2}contents: read\n/);
 assert.doesNotMatch(production, /commits\/\$GITHUB_SHA\/pulls/);
 assert.doesNotMatch(workflow, /COMPASSO_SKIP_MAIN_TIP/);
 assert.doesNotMatch(workflow, /--slurp[\s\S]{0,120}--jq/);
+assert.equal((workflow.match(/group: compasso-pages-production/g) || []).length, 1);
+assert.equal((workflow.match(/contents: write/g) || []).length, 1);
+assert.equal((workflow.match(/tag-deploy\.mjs/g) || []).length, 1);
+assert.match(deployTag, /needs: production/);
+assert.match(deployTag, /\n {4}continue-on-error: true\n/);
+assert.match(deployTag, /\n {8}continue-on-error: true\n/);
+assert.match(deployTag, /permissions:\n {6}contents: write\n/);
+assert.match(deployTag, /persist-credentials: false/);
+assert.match(deployTag, /GH_TOKEN: \$\{\{ github\.token \}\}/);
+assert.match(deployTag, /node scripts\/tag-deploy\.mjs/);
+assert.doesNotMatch(deployTag, /concurrency:|environment:|secrets\.|wrangler|pages deploy|CLOUDFLARE|require-merged-pr|pull-requests:|actions:|id-token:/);
+const guardAt = production.indexOf('Exigir merge de pull request');
+const publishAt = production.indexOf('Publicar public no projeto existente');
+const confirmAt = production.indexOf('Confirmar deploy');
+assert.ok(guardAt !== -1 && guardAt < publishAt && publishAt < confirmAt);
+assert.doesNotMatch(production, /tag-deploy|contents: write/);
+assert.doesNotMatch(verify, /contents: write/);
+assert.doesNotMatch(preview, /contents: write/);
+assert.ok(production.includes(PRODUCTION_URL));
 const guardCode = guardSource.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 assert.doesNotMatch(guardCode, /head_commit|event\.before|github\.event|GITHUB_EVENT_NAME|GITHUB_REF\b/);
 assert.match(guardSource, /git\/ref\/heads\/main/);
 assert.match(guardSource, /env\.GITHUB_SHA/);
+
+const tagSource = readFileSync(new URL('./tag-deploy.mjs', import.meta.url), 'utf8');
+const deployDoc = readFileSync(new URL('../docs/DEPLOY.md', import.meta.url), 'utf8');
+assert.doesNotMatch(tagSource, /cloudflare|wrangler|child_process|git push|'PATCH'|'DELETE'|pages deploy/i);
+assert.doesNotMatch(tagSource, /git\/ref\/heads\/main|enforceMergedPullRequest/);
+assert.match(deployDoc, /deploy-AAAA-MM-DD-HHMM/);
+assert.match(deployDoc, /America\/Sao_Paulo/);
+assert.match(deployDoc, /tags-ignore/);
+assert.match(deployDoc, /contents: write/);
+assert.match(deployDoc, /v1\.0\.0/);
+assert.match(deployDoc, /Não criar `deploy-\*` à mão\./);
+assert.match(deployDoc, /git tag -a v1\.0\.0/);
+
+assert.equal(formatDeployStamp(new Date('2026-12-08T22:17:00Z')), '2026-12-08-1917');
+assert.equal(formatDeployStamp(new Date('2026-12-09T02:59:00Z')), '2026-12-08-2359');
+assert.equal(formatDeployStamp(new Date('2026-12-09T03:00:00Z')), '2026-12-09-0000');
+assert.equal(formatDeployStamp(new Date('2026-06-15T15:00:00Z')), '2026-06-15-1200');
+assert.equal(formatDeployStamp(new Date('2026-01-01T03:05:00Z')), '2026-01-01-0005');
+assert.equal(formatDeployStamp(new Date('2026-12-08T12:07:00Z')), '2026-12-08-0907');
+assert.throws(() => assertStamp('2026-12-08-2460'), /Stamp invalido/);
+assert.equal(bareTag('refs/tags/deploy-2026-12-08-1917'), 'deploy-2026-12-08-1917');
+const candidates = candidateTagNames('2026-12-08-1917');
+assert.equal(candidates[0], 'deploy-2026-12-08-1917');
+assert.equal(candidates[1], 'deploy-2026-12-08-1917-2');
+assert.equal(candidates.at(-1), 'deploy-2026-12-08-1917-20');
+assert.equal(nextAvailableTag('2026-12-08-1917', []), 'deploy-2026-12-08-1917');
+assert.equal(nextAvailableTag('2026-12-08-1917', ['deploy-2026-12-08-1917', 'refs/tags/deploy-2026-12-08-1917-2']), 'deploy-2026-12-08-1917-3');
+assert.throws(() => nextAvailableTag('2026-12-08-1917', candidates), /sobrescrever/);
+assert.equal(previousDeployTag([]), null);
+assert.equal(previousDeployTag(['v1.0.0', 'deploy-notes', 'refs/tags/deploy-2026-12-08-1917-10', 'deploy-2026-12-08-1917-2', 'deploy-2026-12-08-1918']), 'deploy-2026-12-08-1918');
+assert.equal(previousDeployTag(['deploy-2026-12-08-1917-10', 'deploy-2026-12-08-1917-2', 'deploy-2026-12-08-1917']), 'deploy-2026-12-08-1917-10');
+assert.equal(pullFromCommitMessage('Veja o pull request #29 no corpo\n\nMerge pull request #8'), null);
+assert.deepEqual(pullFromCommitMessage('Merge pull request #29 from DIPAULA-lab/cursor/inicio-qa-fixes-ab2b\n\nTitulo'), {number: 29, title: 'Titulo'});
+assert.deepEqual(pullFromCommitMessage('Versiona o Supabase, os docs de nuvem e os scripts de operação (#13)'), {number: 13, title: 'Versiona o Supabase, os docs de nuvem e os scripts de operação'});
+assert.deepEqual(pullsFromMessages([
+  'Ajuste interno',
+  'Merge pull request #30 from acme/a\n\nPrimeiro\n\nVeja #99',
+  'Merge pull request #30 from acme/a\n\nDuplicado',
+  'Outro (#31)'
+]), [{number: 30, title: 'Primeiro'}, {number: 31, title: 'Outro'}]);
+const noPreviousNotes = renderReleaseNotes({tag: 'deploy-2026-12-08-1917', sha: SHA, previous: null, deployPull: {number: 31, title: 'Titulo do deploy'}});
+assert.match(noPreviousNotes, /Não havia tag `deploy-\*` anterior/);
+assert.match(noPreviousNotes, /#31 Titulo do deploy/);
+assert.doesNotMatch(noPreviousNotes, /PRs incluídos/);
+const missingNotes = renderReleaseNotes({tag: 'deploy-2026-12-08-1917', sha: SHA, previous: null});
+assert.match(missingNotes, /O PR deste deploy não foi identificado/);
+assert.match(summaryText({tag: 'deploy-2026-12-08-1917', sha: SHA}), /Tag de deploy: deploy-2026-12-08-1917/);
+for (const ref of ['refs/tags/deploy-2026-12-08-1917', 'refs/tags/deploy-2026-12-08-1917-2', 'refs/tags/v1.0.0']) {
+  assert.equal(pushRefRunsWorkflow(ref), false, ref);
+  assert.equal(shouldMarkDeploy({productionResult: 'success', eventName: 'push', ref}), false, ref);
+}
+assert.equal(pushRefRunsWorkflow('refs/heads/main'), true);
+assert.equal(pushRefRunsWorkflow('refs/heads/cursor/pages-manual-dispatch-cba2'), true);
+assert.equal(shouldMarkDeploy({productionResult: 'success', eventName: 'push', ref: 'refs/heads/main'}), true);
+assert.equal(shouldMarkDeploy({productionResult: 'success', eventName: 'workflow_dispatch', ref: 'refs/heads/main'}), true);
+assert.equal(shouldMarkDeploy({productionResult: 'failure', eventName: 'push', ref: 'refs/heads/main'}), false);
+assert.equal(shouldMarkDeploy({productionResult: 'skipped', eventName: 'workflow_dispatch', ref: 'refs/heads/main'}), false);
+assert.equal(shouldMarkDeploy({productionResult: 'success', eventName: 'pull_request', ref: 'refs/heads/main'}), false);
+assert.equal(shouldMarkDeploy({productionResult: 'success', eventName: 'workflow_dispatch', ref: 'refs/heads/cursor/pages-manual-dispatch-cba2'}), false);
+
+const envTag = {GITHUB_REPOSITORY: REPO, GITHUB_SHA: SHA, GH_TOKEN: TOKEN};
+const nowTag = new Date('2026-12-08T22:17:00Z');
+function tagLogs() {
+  const logs = {out: '', err: ''};
+  return {
+    logs,
+    log: (...parts) => { logs.out += `${parts.join(' ')}\n`; },
+    error: (...parts) => { logs.err += `${parts.join(' ')}\n`; }
+  };
+}
+function routeDeploy(options = {}) {
+  const {
+    refs = [],
+    compareCommits = [],
+    compareTotal = null,
+    compareStatus = 200,
+    commitMessage = 'Merge pull request #31 from acme/branch\n\nTitulo do deploy',
+    commitStatus = 200,
+    tagStatus = 201,
+    tagSha = null,
+    releaseStatus = 201,
+    collide = [],
+    failureMessage = 'Reference already exists'
+  } = options;
+  const collisions = new Set(collide);
+  const calls = [];
+  const fetchImpl = async (url, init = {}) => {
+    assert.equal(init.headers.Authorization, `Bearer ${TOKEN}`);
+    assert.equal(String(url).includes(TOKEN), false);
+    assert.equal(String(url).startsWith('https://api.github.com/'), true);
+    const path = String(url).replace('https://api.github.com', '');
+    const body = init.body ? JSON.parse(init.body) : null;
+    const method = init.method || 'GET';
+    calls.push({method, path, body});
+    assert.notEqual(method, 'PATCH');
+    assert.notEqual(method, 'DELETE');
+    const respond = (status, payload) => new Response(payload === null ? '' : JSON.stringify(payload), {status, headers: {'content-type': 'application/json'}});
+    if (method === 'GET' && path === `/repos/${REPO}/git/matching-refs/tags/deploy-`) {
+      return respond(200, refs.map(ref => ({ref: ref.startsWith('refs/') ? ref : `refs/tags/${ref}`, object: {sha: OTHER, type: 'commit'}})));
+    }
+    if (method === 'POST' && path === `/repos/${REPO}/git/refs`) {
+      assert.equal(body.sha, SHA);
+      assert.equal(body.force, undefined);
+      assert.match(body.ref, /^refs\/tags\/deploy-\d{4}-\d{2}-\d{2}-\d{4}(?:-\d+)?$/);
+      const name = body.ref.slice('refs/tags/'.length);
+      if (collisions.has(name)) return respond(422, {message: failureMessage});
+      if (tagStatus !== 201) return respond(tagStatus, {message: failureMessage});
+      return respond(201, {ref: body.ref, object: {sha: tagSha || body.sha, type: 'commit'}});
+    }
+    if (method === 'GET' && path === `/repos/${REPO}/commits/${SHA}`) {
+      return respond(commitStatus, {sha: SHA, commit: {message: commitMessage}});
+    }
+    if (method === 'GET' && path.startsWith(`/repos/${REPO}/compare/`)) {
+      return respond(compareStatus, {total_commits: compareTotal ?? compareCommits.length, commits: compareCommits.map(message => ({sha: SHA, commit: {message}}))});
+    }
+    if (method === 'POST' && path === `/repos/${REPO}/releases`) {
+      assert.equal(body.tag_name, body.name);
+      assert.equal(body.target_commitish, SHA);
+      assert.equal(body.make_latest, false);
+      assert.equal(body.draft, false);
+      assert.equal(body.prerelease, false);
+      assert.equal(body.generate_release_notes, false);
+      if (releaseStatus === 422) return respond(422, {message: 'Validation Failed', errors: [{code: 'already_exists', field: 'tag_name'}]});
+      if (releaseStatus !== 201) return respond(releaseStatus, {message: 'release down'});
+      return respond(201, {tag_name: body.tag_name});
+    }
+    return respond(500, {message: 'not mocked'});
+  };
+  return {calls, fetchImpl};
+}
+function tagPosts(calls) {
+  return calls.filter(call => call.method === 'POST' && call.path.endsWith('/git/refs')).map(call => call.body.ref);
+}
+function releaseCall(calls) {
+  return calls.find(call => call.method === 'POST' && call.path.endsWith('/releases'));
+}
+
+const fresh = routeDeploy();
+const freshIo = tagLogs();
+const freshResult = await markDeploy(envTag, {now: nowTag, fetchImpl: fresh.fetchImpl, log: freshIo.log, error: freshIo.error});
+assert.equal(freshResult.code, 0);
+assert.equal(freshResult.tag, 'deploy-2026-12-08-1917');
+assert.deepEqual(tagPosts(fresh.calls), ['refs/tags/deploy-2026-12-08-1917']);
+assert.match(releaseCall(fresh.calls).body.body, /Não havia tag `deploy-\*` anterior/);
+assert.match(releaseCall(fresh.calls).body.body, /#31 Titulo do deploy/);
+assert.doesNotMatch(releaseCall(fresh.calls).body.body, /PRs incluídos/);
+assert.equal(fresh.calls.some(call => call.path.includes('/git/ref/heads/main') || /cloudflare|dispatch/i.test(call.path)), false);
+assert.equal(`${freshIo.logs.out}${freshIo.logs.err}`.includes(TOKEN), false);
+assert.equal(await runTagDeploy(envTag, {now: nowTag, fetchImpl: fresh.fetchImpl, log: () => {}, error: () => {}}), 0);
+
+const ranged = routeDeploy({
+  refs: ['deploy-2026-12-01-1000'],
+  compareCommits: [
+    'Ajuste interno sem numero',
+    'Merge pull request #30 from acme/a\n\nPrimeiro\n\nVeja #99',
+    'Outro (#31)'
+  ]
+});
+const rangedIo = tagLogs();
+const rangedResult = await markDeploy(envTag, {now: nowTag, fetchImpl: ranged.fetchImpl, log: rangedIo.log, error: rangedIo.error});
+assert.equal(rangedResult.code, 0);
+assert.equal(rangedResult.tag, 'deploy-2026-12-08-1917');
+assert.deepEqual(tagPosts(ranged.calls), ['refs/tags/deploy-2026-12-08-1917']);
+assert.equal(ranged.calls.find(call => call.path.includes('/compare/')).path, `/repos/${REPO}/compare/deploy-2026-12-01-1000...${SHA}`);
+const rangedNotes = releaseCall(ranged.calls).body.body;
+assert.match(rangedNotes, /Desde: `deploy-2026-12-01-1000`/);
+assert.match(rangedNotes, /PRs incluídos:/);
+assert.match(rangedNotes, /#30 Primeiro/);
+assert.match(rangedNotes, /#31 Outro/);
+assert.doesNotMatch(rangedNotes, /#99/);
+
+const sameMinute = routeDeploy({refs: ['deploy-2026-12-08-1917'], compareCommits: ['Merge pull request #31 from acme/branch\n\nTitulo do deploy']});
+const sameMinuteResult = await markDeploy(envTag, {now: nowTag, fetchImpl: sameMinute.fetchImpl, log: () => {}, error: () => {}});
+assert.equal(sameMinuteResult.tag, 'deploy-2026-12-08-1917-2');
+assert.deepEqual(tagPosts(sameMinute.calls), ['refs/tags/deploy-2026-12-08-1917-2']);
+assert.equal(sameMinute.calls.find(call => call.path.includes('/compare/')).path, `/repos/${REPO}/compare/deploy-2026-12-08-1917...${SHA}`);
+
+const raced = routeDeploy({collide: ['deploy-2026-12-08-1917']});
+const racedResult = await markDeploy(envTag, {now: nowTag, fetchImpl: raced.fetchImpl, log: () => {}, error: () => {}});
+assert.equal(racedResult.code, 0);
+assert.equal(racedResult.tag, 'deploy-2026-12-08-1917-2');
+assert.deepEqual(tagPosts(raced.calls), ['refs/tags/deploy-2026-12-08-1917', 'refs/tags/deploy-2026-12-08-1917-2']);
+assert.equal(raced.calls.some(call => call.method === 'PATCH' || call.method === 'DELETE'), false);
+
+const tagDown = routeDeploy({tagStatus: 500, failureMessage: 'tag down'});
+const tagDownIo = tagLogs();
+const tagDownResult = await markDeploy(envTag, {now: nowTag, fetchImpl: tagDown.fetchImpl, log: tagDownIo.log, error: tagDownIo.error});
+assert.equal(tagDownResult.code, 1);
+assert.equal(tagPosts(tagDown.calls).length, 1);
+assert.equal(releaseCall(tagDown.calls), undefined);
+assert.match(tagDownIo.logs.err, /ao criar a tag/);
+assert.equal(tagDownIo.logs.err.includes(TOKEN), false);
+
+const badRef = routeDeploy({tagStatus: 422, failureMessage: 'Validation Failed'});
+const badRefResult = await markDeploy(envTag, {now: nowTag, fetchImpl: badRef.fetchImpl, log: () => {}, error: () => {}});
+assert.equal(badRefResult.code, 1);
+assert.equal(tagPosts(badRef.calls).length, 1);
+assert.equal(releaseCall(badRef.calls), undefined);
+
+const wrongSha = routeDeploy({tagSha: OTHER});
+const wrongShaResult = await markDeploy(envTag, {now: nowTag, fetchImpl: wrongSha.fetchImpl, log: () => {}, error: () => {}});
+assert.equal(wrongShaResult.code, 1);
+assert.equal(releaseCall(wrongSha.calls), undefined);
+assert.equal(wrongSha.calls.some(call => call.method === 'PATCH' || call.method === 'DELETE'), false);
+
+const releaseDown = routeDeploy({releaseStatus: 500});
+const releaseDownIo = tagLogs();
+const releaseDownResult = await markDeploy(envTag, {now: nowTag, fetchImpl: releaseDown.fetchImpl, log: releaseDownIo.log, error: releaseDownIo.error});
+assert.equal(releaseDownResult.code, 1);
+assert.deepEqual(tagPosts(releaseDown.calls), ['refs/tags/deploy-2026-12-08-1917']);
+assert.match(releaseDownIo.logs.err, /A tag deploy-2026-12-08-1917 foi mantida/);
+assert.equal(releaseDown.calls.some(call => call.method === 'DELETE'), false);
+
+const releaseExists = routeDeploy({releaseStatus: 422});
+const releaseExistsIo = tagLogs();
+const releaseExistsResult = await markDeploy(envTag, {now: nowTag, fetchImpl: releaseExists.fetchImpl, log: releaseExistsIo.log, error: releaseExistsIo.error});
+assert.equal(releaseExistsResult.code, 0);
+assert.match(releaseExistsIo.logs.out, /ja existia/);
+assert.equal(releaseExists.calls.filter(call => call.path.endsWith('/releases')).length, 1);
+
+const listGap = routeDeploy({refs: ['deploy-2026-12-01-1000'], compareStatus: 500});
+const listGapResult = await markDeploy(envTag, {now: nowTag, fetchImpl: listGap.fetchImpl, log: () => {}, error: () => {}});
+assert.equal(listGapResult.code, 0);
+assert.match(releaseCall(listGap.calls).body.body, /Não foi possível listar os PRs desde a tag anterior/);
+assert.match(releaseCall(listGap.calls).body.body, /#31 Titulo do deploy/);
+
+const unnamed = routeDeploy({commitMessage: 'push direto'});
+const unnamedResult = await markDeploy(envTag, {now: nowTag, fetchImpl: unnamed.fetchImpl, log: () => {}, error: () => {}});
+assert.equal(unnamedResult.code, 0);
+assert.match(releaseCall(unnamed.calls).body.body, /Não havia tag `deploy-\*` anterior/);
+assert.match(releaseCall(unnamed.calls).body.body, /O PR deste deploy não foi identificado/);
+
+const many = Array.from({length: 51}, (_, index) => `Mudanca ${index + 1} (#${index + 1})`);
+const truncated = routeDeploy({refs: ['deploy-2026-12-01-0900'], compareCommits: many, compareTotal: 400});
+const truncatedResult = await markDeploy(envTag, {now: nowTag, fetchImpl: truncated.fetchImpl, log: () => {}, error: () => {}});
+assert.equal(truncatedResult.code, 0);
+const truncatedNotes = releaseCall(truncated.calls).body.body;
+assert.equal(truncatedNotes.split('\n').filter(line => line.startsWith('- #')).length, 50);
+assert.match(truncatedNotes, /lista pode estar incompleta/);
+assert.doesNotMatch(truncatedNotes, /- #51 /);
+
+const exhausted = routeDeploy({collide: candidateTagNames('2026-12-08-1917')});
+const exhaustedIo = tagLogs();
+const exhaustedResult = await markDeploy(envTag, {now: nowTag, fetchImpl: exhausted.fetchImpl, log: exhaustedIo.log, error: exhaustedIo.error});
+assert.equal(exhaustedResult.code, 1);
+assert.equal(tagPosts(exhausted.calls).length, candidates.length);
+assert.equal(releaseCall(exhausted.calls), undefined);
+assert.match(exhaustedIo.logs.err, /sem sobrescrever/);
+assert.equal(exhausted.calls.some(call => call.method === 'PATCH' || call.method === 'DELETE'), false);
+
+const fetched = [];
+const noToken = await markDeploy({GITHUB_REPOSITORY: REPO, GITHUB_SHA: SHA}, {
+  now: nowTag,
+  fetchImpl: () => { fetched.push(true); throw new Error('nao deveria consultar'); },
+  log: () => {},
+  error: () => {}
+});
+assert.equal(noToken.code, 1);
+assert.deepEqual(fetched, []);
 
 async function live() {
   const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || execFileSync('gh', ['auth', 'token'], {encoding: 'utf8'}).trim();
@@ -351,4 +651,4 @@ async function live() {
 }
 
 if (process.argv.includes('--live')) await live();
-console.log('OK: guard de merge exige PR mergeado em main e cobre o indice vazio da API.');
+console.log('OK: guard de merge, tag de deploy e o workflow nao republicam em tag.');

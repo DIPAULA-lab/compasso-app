@@ -4,7 +4,7 @@
 
 GitHub é a fonte do código. O workflow `.github/workflows/pages.yml` verifica branches e pull requests. Depois do merge de um PR na `main`, ou num disparo manual com a branch `main` selecionada, repete as verificações e envia somente `public/` ao projeto Cloudflare Pages existente `compasso-dipaula`. Não há compilação de frontend. O backend Supabase e a instalação Python/SQLite não são publicados nem modificados pelo pipeline.
 
-O schema e as políticas de RLS estão em `supabase/migrations/`. O banco local sobe com a CLI (`supabase start` e `supabase db reset`); o passo a passo, o deploy manual das Edge Functions e o aviso de produção estão em [supabase/README.md](../supabase/README.md). `functions/compasso-cloud` e `functions/compasso-installation` leem apenas `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`, injetadas pelo Supabase. Este pipeline não aplica migração, não faz seed e não publica as funções.
+O schema e as políticas de RLS estão em `supabase/migrations/`. O banco local sobe com a CLI (`supabase start` e `supabase db reset`); o passo a passo, o deploy manual das Edge Functions e o aviso de produção estão em [supabase/README.md](../supabase/README.md). `functions/compasso-cloud` e `functions/compasso-installation` leem apenas `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`, injetadas pelo Supabase. Este pipeline não aplica migração, não faz seed e não publica as funções. A rota de exclusão de conta e a migração `20261208223000` também ficam de fora até o deploy manual descrito em `supabase/README.md`.
 
 O projeto usa Direct Upload, sem integração Git nativa. GitHub Actions mantém o projeto e seu domínio, sem migração ou recriação. O tipo de trigger no Cloudflare pode continuar aparecendo como `ad_hoc`: isso descreve o upload via API, mesmo quando iniciado automaticamente pelo Actions.
 
@@ -22,7 +22,7 @@ Os conectores usados na preparação não permitem cadastrar secrets ou alterar 
 
 ## Desenvolver e revisar
 
-Criar uma branch a partir da main atualizada. Respeitar `AGENTS.md`, preservar a identidade visual e manter dados reais fora do Git. Rodar `node scripts/verify-ux.mjs`, `node scripts/verify-pages.mjs` e `node scripts/verify-date-ranges.mjs`. O job **Verificacoes** executa os três e também analisa a sintaxe Python sem iniciar o servidor nem abrir banco de dados.
+Criar uma branch a partir da main atualizada. Respeitar `AGENTS.md`, preservar a identidade visual e manter dados reais fora do Git. Rodar os `scripts/verify-*.mjs`, entre eles `verify-ux.mjs`, `verify-pages.mjs`, `verify-date-ranges.mjs` e `verify-account-delete.mjs`. O job **Verificacoes** executa esses scripts. A exclusão de conta abre um SQLite temporário; não usa `~/Compasso/dados`, não sobe o servidor e não fala com o Supabase.
 
 Abrir PR para `main`. Conferir o job **Verificacoes**, revisar o diff e validar visualmente mudanças de interface. Os testes automatizados não substituem a revisão visual e não fazem login nem gravam no Supabase.
 
@@ -39,6 +39,25 @@ O pipeline usa ações fixadas por SHA, Wrangler `4.152.0`, permissões GitHub m
 Acompanhar em GitHub → Actions → **Compasso CI e Pages**, no environment do repositório e em Cloudflare → Workers & Pages → compasso-dipaula → Deployments. O resumo registra URL, commit e ID. O último passo consulta o status Cloudflare e compara quatro arquivos servidos com o checkout, incluindo a configuração e o adaptador de dados. Uma falha nessa confirmação pode acontecer após o upload já ter publicado: conferir o Cloudflare antes de repetir.
 
 Produção permanece em https://compasso-dipaula.pages.dev. Para repetir um deploy que falhou, usar **Re-run failed jobs** na execução do último commit da main. Se o merge não criou execução nenhuma, usar **Run workflow** na branch `main`, como descrito acima. O disparo manual não publica outra branch.
+
+Se essa publicação termina bem, o job **Tag de deploy** grava a tag descrita abaixo. Um erro nessa gravação deixa a publicação como sucesso.
+
+## Tags de deploy e versões de marco
+
+Tags `deploy-*` são automáticas. Depois que **Producao Pages** publica com sucesso (merge na `main` ou **Run workflow** nessa branch), o job **Tag de deploy** cria `deploy-AAAA-MM-DD-HHMM` no horário de Brasília (`America/Sao_Paulo`), apontando para o commit publicado. Se esse nome já existe, acrescenta `-2`, `-3`, até `-20`, e não reescreve a tag. O mesmo job abre um GitHub Release, sem marcá-lo como Latest, listando os PRs identificados nas mensagens de commit desde a tag `deploy-*` anterior. Sem tag anterior, o Release cita o PR deste deploy ou deixa uma nota.
+
+A tag não é criada se o guard `scripts/require-merged-pr.mjs` barrar, se o upload falhar ou se a confirmação falhar. Falha da tag ou do Release não falha a publicação nem dispara outra (`continue-on-error`). A permissão `contents: write` vale só nesse job, via `GITHUB_TOKEN`, sem segredo novo. O `push` do workflow filtra branches e ignora tags (`tags-ignore: ['**']`), então o push da tag não republica.
+
+Não criar `deploy-*` à mão.
+
+Versões de marco, como a primeira enviada às lojas (`v1.0.0`), são tags manuais no commit já publicado. O push da tag não dispara este workflow:
+
+```
+git tag -a v1.0.0 <sha-publicado> -m "v1.0.0"
+git push origin v1.0.0
+```
+
+Para um Release Latest dessa versão: `gh release create v1.0.0 --target <sha-publicado> --title "v1.0.0" --latest --notes "Nota da versão."`
 
 ## Recuperação e limites
 
