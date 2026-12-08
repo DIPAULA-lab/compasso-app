@@ -1,0 +1,8 @@
+{
+  "name": "compasso-app",
+  "private": true,
+  "description": "Orbit (Compasso). Esta dependência é o plugin nativo de leitura de treinos. O site e a PWA não a empacotam, e este repositório ainda não tem projeto Capacitor.",
+  "dependencies": {
+    "@capgo/capacitor-health": "9.0.0"
+  }
+}
