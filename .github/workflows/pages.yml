@@ -34,6 +34,8 @@ jobs:
         run: node scripts/verify-date-ranges.mjs
       - name: Validar guard de merge e tag de deploy
         run: node scripts/verify-merged-pr.mjs
+      - name: Validar integração de saúde
+        run: node scripts/verify-health-sync.mjs
 
   preview:
     name: Previa Pages

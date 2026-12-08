@@ -1490,6 +1490,7 @@ async function syncStrava(manual){
     const hm=n?activeHabits().filter(h=>h.autoW&&[...nd].some(k=>autoW(h.id,k).length)).map(h=>h.name):[];
     SV.at=Date.now();SV.msg=n?`${n} atividade${n>1?'s':''} importada${n>1?'s':''} do Strava${hm.length?` · ${hm.join(', ')} marcado`:''}`:'Strava em dia';
     if(manual||n)toast(SV.msg);
+    if(window.COMPASSO_HEALTH)await COMPASSO_HEALTH.afterStrava();
   }catch(e){if(e&&e.code==='not_configured'){SV.off=true;SV.msg='';if(manual)toast('Strava não configurado. Abra Ajustes → Strava.')}else{SV.err=e;SV.msg=mcpMsg('Strava',e);if(manual)toast(SV.msg)}}
   SV.busy=false;schedule();
 }
@@ -2203,11 +2204,13 @@ function settingsModal(){
   if(L&&L.cloud)L.cloud.refresh().catch(()=>{});
 }
 function renderSettings(){
+  // PROVISÓRIO: o bloco de saúde (health-sync.js) só aparece no app nativo
   openModal(`<h2>Ajustes</h2><form class="form" data-form="settings">
    <div class="lbl">Áreas (tarefas, hábitos, eventos e metas)</div>
    <div class="cat-list">${catList().map(c=>`<button type="button" class="cat-row" data-act="category-edit" data-id="${esc(c.id)}" aria-label="Editar área ${esc(c.name)}"><span class="area-pill" style="--ap:${areaVar(c,'pill')};--ai:${areaVar(c,'ink')}">${lucide(areaIconOf(c))}</span><span class="cat-row-n" style="color:${areaVar(c,'tone')}">${esc(c.name)}</span>${ic('right')}</button>`).join('')}</div>
    <div><button type="button" class="btn" data-act="category-new" data-from="settings">${ic('plus')}Área</button></div>
    ${localPanel()}
+   ${window.COMPASSO_HEALTH?COMPASSO_HEALTH.settingsSection():''}
    <div class="sheet-foot"><div class="r"><button type="button" class="btn" data-act="close">Cancelar</button><button type="submit" class="btn primary">Salvar</button></div></div></form>`);
 }
 function localPanel(){
@@ -2519,6 +2522,7 @@ document.addEventListener('submit',async e=>{
     const doc={...wbase,planId,type:w.type,title:w.title,date:w.date,durMin:w.durMin||(WT[w.type].k==='dist'&&w.timeSec?Math.round(w.timeSec/60):0),notes:w.notes,
       exercises:w.type==='strength'?exs:(w.exercises||[]),
       km:+w.km||0,timeSec:w.timeSec||0,source:w.source||'manual',createdAt:w.createdAt||now};
+    if(doc.source==='health'&&window.COMPASSO_HEALTH)COMPASSO_HEALTH.markEdited(doc);
     put('workouts',wid,doc)}
   closeModal();
 });
@@ -2844,6 +2848,7 @@ main{padding-bottom:calc(12px + 62px + 36px + 24px + env(safe-area-inset-bottom,
 <script src="compasso-tasks.js"></script><link rel="stylesheet" href="compasso-tasks.css">
 <script src="compasso-hub.js"></script><link rel="stylesheet" href="compasso-hub.css">
 <script src="compasso-celebrate.js"></script>
+<script src="health-sync.js"></script>
 <script>
 /* ============ boot ============ */
 applyTheme(getTheme());
@@ -2863,7 +2868,8 @@ render();
         S[col]=snap.docs.filter(x=>x.exists).map(x=>({id:x.id,...x.data()})).map(col==='workouts'?normW:x=>x);
         if(!snap.metadata.fromCache){loadedCols.add(col);if(loadedCols.size>=5)dbState='ok';
           if(dbState==='ok'&&!inicioChecked){inicioChecked=true;setTimeout(applyInicio,400)}
-          if(col==='workouts'&&!SV.auto&&mcp){SV.auto=true;syncStrava(false)}}
+          if(col==='workouts'&&!SV.auto&&mcp){SV.auto=true;syncStrava(false)}
+          if(col==='workouts'&&window.COMPASSO_HEALTH){COMPASSO_HEALTH.onWorkouts();COMPASSO_HEALTH.onDataReady()}}
         schedule();
       },onErr);
     });
