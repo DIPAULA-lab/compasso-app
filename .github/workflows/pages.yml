@@ -1,8 +1,11 @@
 name: Compasso CI e Pages
 
+# Push só em branches. tags-ignore cobre deploy-* e versões de marco (v1.0.0):
+# criar a tag pela API não inicia outra publicação.
 on:
   push:
     branches: ['**']
+    tags-ignore: ['**']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -29,7 +32,7 @@ jobs:
         run: node scripts/verify-pages.mjs
       - name: Validar intervalos de datas
         run: node scripts/verify-date-ranges.mjs
-      - name: Validar guard de merge
+      - name: Validar guard de merge e tag de deploy
         run: node scripts/verify-merged-pr.mjs
       - name: Validar integração de saúde
         run: node scripts/verify-health-sync.mjs
@@ -204,3 +207,27 @@ jobs:
           DEPLOYMENT_URL: https://compasso-dipaula.pages.dev
           EXPECTED_ENVIRONMENT: production
         run: node scripts/confirm-pages.mjs
+
+  deploy-tag:
+    name: Tag de deploy
+    # Só após produção confirmada. Falha aqui não falha a publicação nem republica:
+    # a tag é criada pela API e o push de tags está fora do gatilho.
+    needs: production
+    if: needs.production.result == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    continue-on-error: true
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Criar tag e release do deploy
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/tag-deploy.mjs

@@ -40,6 +40,25 @@ Acompanhar em GitHub → Actions → **Compasso CI e Pages**, no environment do 
 
 Produção permanece em https://compasso-dipaula.pages.dev. Para repetir um deploy que falhou, usar **Re-run failed jobs** na execução do último commit da main. Se o merge não criou execução nenhuma, usar **Run workflow** na branch `main`, como descrito acima. O disparo manual não publica outra branch.
 
+Se essa publicação termina bem, o job **Tag de deploy** grava a tag descrita abaixo. Um erro nessa gravação deixa a publicação como sucesso.
+
+## Tags de deploy e versões de marco
+
+Tags `deploy-*` são automáticas. Depois que **Producao Pages** publica com sucesso (merge na `main` ou **Run workflow** nessa branch), o job **Tag de deploy** cria `deploy-AAAA-MM-DD-HHMM` no horário de Brasília (`America/Sao_Paulo`), apontando para o commit publicado. Se esse nome já existe, acrescenta `-2`, `-3`, até `-20`, e não reescreve a tag. O mesmo job abre um GitHub Release, sem marcá-lo como Latest, listando os PRs identificados nas mensagens de commit desde a tag `deploy-*` anterior. Sem tag anterior, o Release cita o PR deste deploy ou deixa uma nota.
+
+A tag não é criada se o guard `scripts/require-merged-pr.mjs` barrar, se o upload falhar ou se a confirmação falhar. Falha da tag ou do Release não falha a publicação nem dispara outra (`continue-on-error`). A permissão `contents: write` vale só nesse job, via `GITHUB_TOKEN`, sem segredo novo. O `push` do workflow filtra branches e ignora tags (`tags-ignore: ['**']`), então o push da tag não republica.
+
+Não criar `deploy-*` à mão.
+
+Versões de marco, como a primeira enviada às lojas (`v1.0.0`), são tags manuais no commit já publicado. O push da tag não dispara este workflow:
+
+```
+git tag -a v1.0.0 <sha-publicado> -m "v1.0.0"
+git push origin v1.0.0
+```
+
+Para um Release Latest dessa versão: `gh release create v1.0.0 --target <sha-publicado> --title "v1.0.0" --latest --notes "Nota da versão."`
+
 ## Recuperação e limites
 
 Antes de substituir produção, manter o ID da implantação anterior. Na preparação inicial, era `2a1251a4-ead2-4ed2-9884-84a933386eea`, commit `57b272f094f57ab85ab27967a7c773125847d374`, publicada em 22/10/2026 às 10h20 (São Paulo).
