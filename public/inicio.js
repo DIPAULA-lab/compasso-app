@@ -497,7 +497,7 @@ const wtext=$('#wtext'),word=$('#word');
 const LOGO_TOP='translateY(-266.2px) scale(.578)';
 function logoAt(topState){logo.getAnimations().forEach(a=>a.cancel());logo.style.opacity='';logo.style.transform=topState?LOGO_TOP:'none';logo.classList.add('on')}
 function setWText(html,top){wtext.getAnimations().forEach(a=>a.cancel());wtext._units=null;wtext.innerHTML=html;wtext.style.top=top+'px'}
-function showWord(type){word._units=null;word.textContent='Compasso';word.style.opacity=1;return type?typeChars(word):(splitText(word,true),0)}
+function showWord(type){word._units=null;word.textContent='Orbit';word.style.opacity=1;return type?typeChars(word):(splitText(word,true),0)}
 async function wSeq(id,step,again=false){
   st.wstep=step;if(step<5)hideCta();chrome('w');
   if(step===0){
@@ -1077,7 +1077,7 @@ $('#account').addEventListener('submit',async e=>{
     busy=true;paint();
     const r=await request({type:'compasso-inicio:verificar',email:st.sent,code});
     busy=false;
-    if(r.ok){store(PEND,null);if(!APP)say('Prévia: código aceito.<br>No app, o Compasso abriria aqui.')}
+    if(r.ok){store(PEND,null);if(!APP)say('Prévia: código aceito.<br>No app, o Orbit abriria aqui.')}
     else{say(esc(r.message||'Não foi possível entrar.').replace(/\n/g,'<br>'));shake(inp)}
     paint();return;
   }

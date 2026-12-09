@@ -90,7 +90,7 @@
       const headers={apikey:CFG.supabasePublishableKey||CFG.supabaseAnonKey,'Content-Type':'application/json'};
       if(authenticated) {
         const {data:{session},error}=await Supa.sb.auth.getSession();
-        if(error||!session)throw fail('not_authenticated','Entre novamente no Compasso.');
+        if(error||!session)throw fail('not_authenticated','Entre novamente no Orbit.');
         headers.Authorization='Bearer '+session.access_token;
       }
       let response;
@@ -116,7 +116,7 @@
       const result=await this.request('/issue',{ticket:this.read()},true);
       const ttl=Math.max(0,Math.min(600,Math.floor((Date.parse(result.expiresAt)-Date.now())/1000)));
       document.cookie=this.cookie+'='+encodeURIComponent(result.ticket)+'; Path=/; Max-Age='+ttl+'; Secure; SameSite=Strict';
-      if(this.read()!==result.ticket)throw fail('storage_unavailable','Permita os cookies do Compasso no Safari para manter o acesso ao instalar.');
+      if(this.read()!==result.ticket)throw fail('storage_unavailable','Permita os cookies do Orbit no Safari para manter o acesso ao instalar.');
     },
   };
 
@@ -230,7 +230,7 @@
       if (body !== undefined) headers['Content-Type'] = 'application/json';
       let r;
       try { r = await fetch('/api' + path, { method, headers, cache: 'no-store', body: body === undefined ? undefined : JSON.stringify(body) }); }
-      catch (e) { this.setOnline(false); throw fail('server_unavailable', 'O servidor do Compasso não está rodando neste computador.'); }
+      catch (e) { this.setOnline(false); throw fail('server_unavailable', 'O servidor do Orbit não está rodando neste computador.'); }
       this.setOnline(true);
       let j = null; try { j = await r.json(); } catch {}
       if (!r.ok) throw fail((j && j.code) || 'server_unavailable', (j && j.message) || 'HTTP ' + r.status);
@@ -295,7 +295,7 @@
 
   const dbReady = backend.init().then(() => dbApi).catch(e => {
     console.error('[compasso] dados', e);
-    if (backend === Server) fatal('Servidor do Compasso fora do ar', (e.message || String(e)) + ' Inicie o servidor (README, "Ligar e desligar") e recarregue a página.', true);
+    if (backend === Server) fatal('Servidor do Orbit fora do ar', (e.message || String(e)) + ' Inicie o servidor (README, "Ligar e desligar") e recarregue a página.', true);
     else fatal('Não foi possível abrir os dados', e.message || String(e), true);
     throw e;
   });
@@ -441,7 +441,7 @@
   }
   async function importData(obj) {
     const cols = obj && obj.collections;
-    if (!cols || typeof cols !== 'object') throw fail('invalid_argument', 'Este arquivo não é um backup do Compasso.');
+    if (!cols || typeof cols !== 'object') throw fail('invalid_argument', 'Este arquivo não é um backup do Orbit.');
     await dbReady;
     const list = [];
     Object.entries(cols).forEach(([c, docs]) => Object.entries(docs || {}).forEach(([id, d]) => list.push([c, id, d])));
@@ -456,7 +456,7 @@
     info: null, registration: null, subscription: null, error: '',
     async request(path, method = 'GET', data) {
       const {data:{session},error} = await Supa.sb.auth.getSession();
-      if(error||!session)throw fail('not_authenticated','Entre novamente no Compasso.');
+      if(error||!session)throw fail('not_authenticated','Entre novamente no Orbit.');
       let response;
       try { response = await fetch(CFG.cloudEndpoint + path, {
         method, cache:'no-store', headers:{Authorization:'Bearer '+session.access_token,apikey:CFG.supabasePublishableKey||CFG.supabaseAnonKey,'Content-Type':'application/json'},
@@ -495,11 +495,11 @@
       await this.request('/push/subscribe','POST',{subscription:subscription.toJSON(),appUrl:location.origin+'/',label:ios?'iPhone / iPad':/Mac/.test(navigator.platform)?'Mac':'Computador / celular'});
     },
     async enablePush() {
-      if(this.needsInstall())throw fail('install_required','No Safari, use Compartilhar → Adicionar à Tela de Início. Abra o Compasso pelo ícone e ative os avisos.');
-      if(!this.supported())throw fail('not_supported','Este navegador não oferece notificações para o Compasso. Use um navegador atualizado.');
+      if(this.needsInstall())throw fail('install_required','No Safari, use Compartilhar → Adicionar à Tela de Início. Abra o Orbit pelo ícone e ative os avisos.');
+      if(!this.supported())throw fail('not_supported','Este navegador não oferece notificações para o Orbit. Use um navegador atualizado.');
       // Solicitação diretamente no clique, antes de qualquer chamada à rede.
       const permission=await Notification.requestPermission();
-      if(permission!=='granted')throw fail('not_granted','Permita as notificações do Compasso nos ajustes do navegador ou do aparelho.');
+      if(permission!=='granted')throw fail('not_granted','Permita as notificações do Orbit nos ajustes do navegador ou do aparelho.');
       if(!this.registration)this.registration=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
       await navigator.serviceWorker.ready;
       if(!this.info)await this.refresh();
@@ -629,7 +629,7 @@
     return new Promise(resolve => {
       let feito = false; try { feito = localStorage.getItem('compasso:inicio:feito') === '1'; } catch {}
       const f = document.createElement('iframe');
-      f.src = 'inicio.html' + (feito ? '?etapa=conta' : ''); f.title = 'Início do Compasso';
+      f.src = 'inicio.html' + (feito ? '?etapa=conta' : ''); f.title = 'Início do Orbit';
       f.setAttribute('style', 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100;background:#fff');
       document.body.appendChild(f);
       // a trilha é desenhada no tamanho da tela: sem o zoom automático do Safari ao tocar no e-mail
@@ -665,7 +665,7 @@
           const { error } = await sb.auth.signInWithOtp({ email, options });
           if (!error) return reply(e.data.id, { ok: true, colar: Installation.standalone() });
           const code = error.code || error.message || '';
-          const message = /signup|not_allowed|otp_disabled|user_not_found/i.test(code) ? 'Este e-mail ainda não tem acesso ao Compasso.\nConfira o endereço.'
+          const message = /signup|not_allowed|otp_disabled|user_not_found/i.test(code) ? 'Este e-mail ainda não tem acesso ao Orbit.\nConfira o endereço.'
             : /rate|limit/i.test(code) ? 'Muitos envios seguidos. Aguarde um pouco\ne confira a pasta de spam.'
             : 'Não foi possível enviar o código.\nConfira o e-mail e tente de novo.';
           reply(e.data.id, { ok: false, message });
@@ -679,8 +679,8 @@
       const otp = CFG.authMethod === 'otp';
       const requestName = otp ? 'código' : 'link de acesso';
       const o = overlay(`
-        <div class="brand" style="margin-bottom:24px"><img src="logo.svg" alt="Compasso" style="width:150px;height:auto"></div>
-        <h2 style="margin:0 0 6px;font-size:24px;letter-spacing:-.03em">Entrar no Compasso</h2>
+        <div class="brand" style="margin-bottom:24px"><img src="logo.svg" alt="Orbit" style="width:150px;height:auto"></div>
+        <h2 style="margin:0 0 6px;font-size:24px;letter-spacing:-.03em">Entrar no Orbit</h2>
         <p style="margin:0 0 20px;color:var(--ink-3);font-size:14px">Acesse suas tarefas, hábitos e treinos em todos os seus dispositivos. Enviaremos um ${requestName} para o seu e-mail.</p>
         <form id="lg-f" style="display:flex;flex-direction:column;gap:10px">
           <label for="lg-e">E-mail</label>
@@ -693,7 +693,7 @@
           <button class="btn primary" type="submit" style="justify-content:center;padding:10px">Entrar</button>
         </form>
         <button class="btn ghost" id="lg-change" hidden type="button" style="justify-content:center;margin-top:12px;width:100%">Trocar e-mail</button>
-        ${otp?'':`<details style="margin-top:16px;font-size:13px"><summary>Entrar com o link recebido no e-mail</summary><p style="color:var(--ink-3)">Se o link abrir no Safari em vez deste aplicativo, peça um novo link, mantenha-o pressionado no e-mail, escolha Copiar Link e cole aqui sem abri-lo.</p><form id="lg-link-form" style="display:grid;gap:10px"><label for="lg-link">Link de acesso do Compasso</label><input id="lg-link" type="url" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Cole aqui o link do e-mail"><button type="submit" class="btn primary">Entrar neste aplicativo</button></form></details>`}
+        ${otp?'':`<details style="margin-top:16px;font-size:13px"><summary>Entrar com o link recebido no e-mail</summary><p style="color:var(--ink-3)">Se o link abrir no Safari em vez deste aplicativo, peça um novo link, mantenha-o pressionado no e-mail, escolha Copiar Link e cole aqui sem abri-lo.</p><form id="lg-link-form" style="display:grid;gap:10px"><label for="lg-link">Link de acesso do Orbit</label><input id="lg-link" type="url" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Cole aqui o link do e-mail"><button type="submit" class="btn primary">Entrar neste aplicativo</button></form></details>`}
         <p id="lg-m" role="status" aria-live="polite" style="margin:12px 0 0;font-size:13px;color:var(--ink-3)"></p>`);
       const $ = s => o.querySelector(s); const msg = t => { $('#lg-m').textContent = t; };
       let email = '', timer = null, finished = false;
@@ -768,7 +768,7 @@
     };
     if (await allowed()) return;
     await new Promise(resolve => {
-      const o = overlay('<h2 style="margin-bottom:12px">Conta confirmada</h2><p style="color:var(--ink-3)">Seu acesso está sendo preparado. O Compasso abrirá automaticamente quando seus dados estiverem prontos.</p><button class="btn" type="button">Sair desta conta</button>');
+      const o = overlay('<h2 style="margin-bottom:12px">Conta confirmada</h2><p style="color:var(--ink-3)">Seu acesso está sendo preparado. O Orbit abrirá automaticamente quando seus dados estiverem prontos.</p><button class="btn" type="button">Sair desta conta</button>');
       let checking = false;
       const timer = setInterval(async () => {
         if (checking) return;

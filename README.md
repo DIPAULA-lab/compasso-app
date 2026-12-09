@@ -1,5 +1,7 @@
 # Compasso
 
+Para colocar o Orbit no iPhone ou no Android: [INSTALL.md](INSTALL.md).
+
 > **Versão web:** publicada em https://compasso-dipaula.pages.dev, com backend Supabase.
 > O fluxo de desenvolvimento, revisão e publicação web está em [docs/DEPLOY.md](docs/DEPLOY.md).
 > As instruções abaixo continuam válidas para a versão local Python/SQLite.
