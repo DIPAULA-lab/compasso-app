@@ -1038,7 +1038,7 @@ function enterStd(scr,cont=false){
 }
 const ENTER={
   w:(id,dir)=>{if(dir<0){st.wstep=5;wtext.innerHTML='';stopEnergy(true);logoAt(2);if(!calm())anim(logo,[{opacity:0},{opacity:1}],{duration:T.state});wSeq(id,5,true)}else wSeq(id,st.wstep||0)},
-  a:()=>{renderAreas();const d=enterStd(SCR.a),els=[...$$('#areas .acard'),$('#outra-l'),$('#outra')];els.forEach((c,i)=>riseIn(c,(calm()?0:d+300)+i*60));revealCta(d+300+els.length*60+450)},
+  a:()=>{renderAreas();const d=enterStd(SCR.a),els=[...$$('#areas .arow'),$('#outra-l'),$('#outra')];els.forEach((c,i)=>riseIn(c,(calm()?0:d+300)+i*60));revealCta(d+300+els.length*60+450)},
   b:id=>enterB(id),
   c:(id,dir,cont)=>{renderC();const d=enterStd(SCR.c,cont),secs=$$('#c-list .sec');secs.forEach((s,i)=>riseIn(s,(calm()?0:d+300)+i*90));revealCta(d+300+secs.length*90+450)},
   d:()=>{renderD();const d=enterStd(SCR.d),secs=$$('#d-list .sec');secs.forEach((s,i)=>riseIn(s,(calm()?0:d+300)+i*90));revealCta(d+300+secs.length*90+450)},
