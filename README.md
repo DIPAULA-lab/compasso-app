@@ -1,4 +1,4 @@
-# Compasso
+# Orbit
 
 Para colocar o Orbit no iPhone ou no Android: [INSTALL.md](INSTALL.md).
 
