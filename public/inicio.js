@@ -1050,7 +1050,7 @@ const ENTER={
 /* ---------- botões ---------- */
 cta.addEventListener('click',()=>{
   if(cta.getAttribute('aria-disabled')==='true'){
-    if(!calm())$$('#areas .acard').forEach((c,i)=>anim(c,[{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:360,delay:i*30,easing:EZ.standard}));
+    if(!calm())$$('#areas .arow').forEach((c,i)=>anim(c,[{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:360,delay:i*30,easing:EZ.standard}));
     return;
   }
   const c=st.cur;
